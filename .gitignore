@@ -1,0 +1,9 @@
+# cache des appels API TMDB (régénérable)
+data/cache_tmdb/
+data/unmatched_*.csv
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+Thumbs.db

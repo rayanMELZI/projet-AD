@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CINÉMA 360 · Le box-office cartographié</title>
+<meta name="description" content="CINÉMA 360 — le succès des films à l'ère du numérique : box-office, genres, franchises, jeux vidéo, réseaux sociaux et streaming.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site/css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ EN-TÊTE ============ -->
+  <header id="top">
+    <div class="brand">
+      <div class="logo">CINÉMA<b>·</b>360</div>
+      <div class="kicker" id="brand-sub">BASE DE DONNÉES / 2000–2025 · ANALYSE EN COURS</div>
+    </div>
+    <div class="search">
+      <span class="slash">/</span>
+      <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="RECHERCHER UN FILM, RÉALISATEUR, ACTEUR, FRANCHISE…">
+      <div id="search-results" hidden></div>
+    </div>
+    <nav class="topnav">
+      <button class="on" data-nav="map">CARTE</button>
+      <button data-nav="index">INDEX</button>
+      <button data-nav="present">PRÉSENTATION</button>
+      <button data-nav="about">MÉTHODO</button>
+    </nav>
+  </header>
+
+  <!-- ============ COLONNE GAUCHE ============ -->
+  <aside id="left">
+    <div class="tabs">
+      <button class="tab on" data-tab="files">DOSSIERS</button>
+      <button class="tab" data-tab="filters">FILTRES <span id="filter-badge"></span></button>
+    </div>
+
+    <div class="tabpane" id="pane-files">
+      <ol id="files"></ol>
+      <p class="note">Chaque dossier isole une question de l'étude. Ouvrez-en un pour lire l'analyse complète, graphiques et tests à l'appui.</p>
+      <button class="arsenal" id="open-present">
+        <svg viewBox="0 0 48 24" aria-hidden="true"><rect x="2" y="5" width="30" height="14" rx="1.5"/><path d="M32 9l12-5v16l-12-5z"/><circle cx="9" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/></svg>
+        <span><b>PROJECTION</b> Mode présentation<br><small>diaporama de soutenance →</small></span>
+      </button>
+    </div>
+
+    <div class="tabpane" id="pane-filters" hidden>
+      <label class="fl">PÉRIODE <output id="year-out"></output></label>
+      <div class="dual">
+        <input type="range" id="y0"><input type="range" id="y1">
+      </div>
+      <label class="fl">TYPE DE FILM</label>
+      <div class="seg" id="f-type"></div>
+      <label class="fl">FAMILLES DE GENRES <small>(aucune = toutes)</small></label>
+      <div class="chips" id="f-fams"></div>
+      <label class="fl">VOTES MINIMUM <output id="votes-out"></output></label>
+      <input type="range" id="f-votes" min="0" max="5000" step="50" value="0">
+      <label class="fl">LANGUE ORIGINALE</label>
+      <div class="seg" id="f-lang"></div>
+      <label class="chk"><input type="checkbox" id="f-money"> Budget &amp; recettes connus uniquement</label>
+      <label class="chk"><input type="checkbox" id="f-infl"> Dollars constants 2025 (inflation US)</label>
+      <div class="row2">
+        <button class="ghost" id="f-reset">RÉINITIALISER</button>
+        <button class="ghost" id="f-export">EXPORT CSV ↓</button>
+      </div>
+    </div>
+
+    <div class="legend-box">
+      <div class="lh">COULEUR</div>
+      <div class="seg small" id="colorby"></div>
+      <div class="lh">MISE EN ÉVIDENCE</div>
+      <ul id="legend"></ul>
+      <div class="shapes">
+        <span><i class="sh c"></i>original</span><span><i class="sh r"></i>franchise</span><span><i class="sh d"></i>jeu vidéo</span>
+        <span class="sz">taille = nb de votes</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ CARTE ============ -->
+  <main id="stage">
+    <canvas id="map" aria-label="Carte interactive des films"></canvas>
+    <div class="stage-info">
+      <div class="kicker" id="stage-k">CARTE · TOUS LES FILMS</div>
+      <div class="kicker">NOMS <button class="tog" id="names">OFF</button></div>
+      <div class="help" id="view-help"></div>
+    </div>
+    <div class="zoombar">
+      <button id="zoom-in" title="Zoomer">+</button><button id="zoom-out" title="Dézoomer">−</button>
+      <button id="zoom-fit" title="Recentrer">◎</button><button id="zoom-shot" title="Exporter la carte en PNG">↓</button>
+    </div>
+    <div id="readout"></div>
+    <div id="views"></div>
+    <div id="demo-flag" hidden>DONNÉES DE DÉMONSTRATION · titres fictifs</div>
+  </main>
+
+  <!-- ============ COLONNE DROITE ============ -->
+  <aside id="right"></aside>
+
+  <!-- ============ DOSSIER (feuille qui glisse) ============ -->
+  <section id="dossier" hidden>
+    <div class="dossier-head">
+      <button class="back" id="dossier-close">← RETOUR À LA CARTE</button>
+      <div class="dossier-nav"><button id="dossier-prev">‹ PRÉC.</button><button id="dossier-next">SUIV. ›</button></div>
+    </div>
+    <div id="dossier-body"></div>
+  </section>
+
+  <!-- ============ PRÉSENTATION ============ -->
+  <section id="present" hidden>
+    <div class="p-top">
+      <div class="logo">CINÉMA<b>·</b>360</div>
+      <div class="kicker" id="p-count"></div>
+      <button class="ghost" id="p-close">QUITTER ✕</button>
+    </div>
+    <div id="p-slide"></div>
+    <div class="p-bottom">
+      <button class="ghost" id="p-prev">← PRÉCÉDENT</button>
+      <div id="p-dots"></div>
+      <button class="ghost" id="p-next">SUIVANT →</button>
+    </div>
+  </section>
+</div>
+
+<div id="tooltip" hidden></div>
+
+<!-- bibliothèques -->
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<!-- données (générées par scripts/*.py) -->
+<script src="data/movies.js"></script>
+<script src="data/social.js"></script>
+<script src="data/netflix.js"></script>
+<!-- application -->
+<script src="site/js/stats.js"></script>
+<script src="site/js/core.js"></script>
+<script src="site/js/map.js"></script>
+<script src="site/js/dossiers.js"></script>
+<script src="site/js/ui.js"></script>
+</body>
+</html>
