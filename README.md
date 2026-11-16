@@ -1,6 +1,6 @@
 # CINÉMA 360 — le succès des films à l'ère du numérique
 
-Site d'analyse interactif sur **5 879 films réels** sortis entre 2000 et 2025. Ouvrez **`index.html`** dans un navigateur (double-clic) : aucun serveur n'est nécessaire, mais une connexion Internet l'est pour charger D3 et Plotly.
+Site d'analyse interactif sur **5 879 films réels** sortis entre 2000 et 2025. Ouvrez **`index.html`** dans un navigateur (double-clic) : aucun serveur ni connexion n'est nécessaire (D3 et Plotly sont inclus dans `site/vendor/`).
 
 > La version de démonstration, avec des données fictives, reste disponible sur la branche [`demo`](https://github.com/rayanMELZI/projet-AD/tree/demo).
 
@@ -85,6 +85,7 @@ site/js/core.js               état, filtres, formats, thème Plotly
 site/js/map.js                carte D3 / canvas
 site/js/dossiers.js           les 12 dossiers et leurs graphiques
 site/js/ui.js                 panneaux, recherche, fiche film, présentation
+site/vendor/                  D3 7.9.0 et Plotly 2.35.2 (licences BSD / MIT)
 scripts/build_real_data.py    collecte et assemblage des données réelles
 data/                         données générées
 ```

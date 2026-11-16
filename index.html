@@ -7,7 +7,7 @@
 <meta name="description" content="CINÉMA 360 — le succès des films à l'ère du numérique : box-office, genres, franchises, jeux vidéo, réseaux sociaux et streaming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="site/css/style.css">
+<link rel="stylesheet" href="site/css/style.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -126,19 +126,29 @@
 
 <div id="tooltip" hidden></div>
 
-<!-- bibliothèques -->
-<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+<!-- affiche les erreurs au lieu d'une page vide -->
+<script>
+window.addEventListener("error", function (e) {
+  var b = document.getElementById("load-error");
+  if (!b) { b = document.createElement("div"); b.id = "load-error";
+    b.style.cssText = "position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;padding:12px 14px;background:#2a0000;border:1px solid #ff4d4d;color:#ffd6d6;font:12px/1.5 monospace";
+    document.body.appendChild(b); }
+  b.textContent = "Erreur de chargement : " + (e.message || (e.target && (e.target.src || e.target.href)) || "inconnue") + " — rechargez sans cache (Ctrl+Maj+R).";
+}, true);
+</script>
+<!-- bibliothèques (copies locales : pas de dépendance au CDN) -->
+<script src="site/vendor/d3.min.js?v=2"></script>
+<script src="site/vendor/plotly.min.js?v=2"></script>
 <!-- données (générées par scripts/*.py) -->
-<script src="data/movies.js"></script>
-<script src="data/social.js"></script>
-<script src="data/netflix.js"></script>
-<script src="data/cpi.js"></script>
+<script src="data/movies.js?v=2"></script>
+<script src="data/social.js?v=2"></script>
+<script src="data/netflix.js?v=2"></script>
+<script src="data/cpi.js?v=2"></script>
 <!-- application -->
-<script src="site/js/stats.js"></script>
-<script src="site/js/core.js"></script>
-<script src="site/js/map.js"></script>
-<script src="site/js/dossiers.js"></script>
-<script src="site/js/ui.js"></script>
+<script src="site/js/stats.js?v=2"></script>
+<script src="site/js/core.js?v=2"></script>
+<script src="site/js/map.js?v=2"></script>
+<script src="site/js/dossiers.js?v=2"></script>
+<script src="site/js/ui.js?v=2"></script>
 </body>
 </html>
