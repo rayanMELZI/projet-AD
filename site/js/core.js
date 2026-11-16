@@ -9,7 +9,11 @@
     1998: 163.0, 1999: 166.6, 2000: 172.2, 2001: 177.1, 2002: 179.9, 2003: 184.0, 2004: 188.9, 2005: 195.3, 2006: 201.6,
     2007: 207.3, 2008: 215.3, 2009: 214.5, 2010: 218.1, 2011: 224.9, 2012: 229.6, 2013: 233.0, 2014: 236.7, 2015: 237.0,
     2016: 240.0, 2017: 245.1, 2018: 251.1, 2019: 255.7, 2020: 258.8, 2021: 271.0, 2022: 292.7, 2023: 304.7, 2024: 313.7, 2025: 322.0 };
-  const cpi = y => CPI[Math.min(2025, Math.max(1990, y))];
+  // indice officiel (data/cpi.js, FRED CPIAUCNS) ; table de secours approximative sinon
+  const CPI_SRC = window.CPI_DATA && Object.keys(window.CPI_DATA).length ? window.CPI_DATA : CPI;
+  const CPI_YEARS = Object.keys(CPI_SRC).map(Number).sort((a, b) => a - b);
+  const CPI_LAST = CPI_YEARS[CPI_YEARS.length - 1];
+  const cpi = y => CPI_SRC[Math.min(CPI_LAST, Math.max(CPI_YEARS[0], y))];
 
   // palette néon sur noir
   const PAL = {
@@ -25,11 +29,15 @@
     { key: 'thriller', label: 'Thriller / Crime', color: PAL.blue, genres: ['Thriller', 'Crime', 'Mystère'] },
     { key: 'horror', label: 'Horreur', color: PAL.red, genres: ['Horreur'] },
     { key: 'comedy', label: 'Comédie', color: PAL.orange, genres: ['Comédie', 'Musique'] },
-    { key: 'drama', label: 'Drame / Romance', color: PAL.sand, genres: ['Drame', 'Romance', 'Histoire'] },
+    { key: 'drama', label: 'Drame / Romance', color: PAL.sand, genres: ['Drame', 'Romance', 'Histoire', 'Biographie'] },
     { key: 'family', label: 'Animation / Famille', color: PAL.green, genres: ['Animation', 'Familial'] },
-    { key: 'other', label: 'Documentaire & autres', color: PAL.cyan, genres: [] },
+    { key: 'other', label: 'Documentaire & autres', color: PAL.cyan, genres: ['Documentaire', 'Sport'] },
   ];
   const famOfGenre = g => (FAMILIES.find(f => f.genres.includes(g)) || FAMILIES[7]).key;
+  // IMDb liste les genres par ordre alphabétique : la famille est choisie par priorité, pas par le 1er genre
+  const FAM_PRIORITY = ['Animation', 'Documentaire', 'Horreur', 'Science-Fiction', 'Fantastique', 'Action', 'Aventure', 'Guerre', 'Western',
+    'Familial', 'Thriller', 'Crime', 'Mystère', 'Comédie', 'Musique', 'Romance', 'Biographie', 'Histoire', 'Sport', 'Drame'];
+  const mainGenre = gs => FAM_PRIORITY.find(g => gs.includes(g)) || gs[0];
   const FAM = Object.fromEntries(FAMILIES.map(f => [f.key, f]));
 
   const TYPES = [
@@ -46,7 +54,8 @@
     const o = Object.assign({}, m);
     o.idx = i;
     o.genres = o.genres && o.genres.length ? o.genres : ['Autre'];
-    o.g0 = o.genres[0];
+    o.g0 = mainGenre(o.genres);
+    o.popularity = o.popularity > 0 ? o.popularity : null;
     o.fam = famOfGenre(o.g0);
     o.type = o.is_vg ? 'Adaptation JV' : (o.collection ? 'Franchise' : 'Original');
     o.date = o.release_date ? new Date(o.release_date) : new Date(o.year, 6, 1);
@@ -146,8 +155,8 @@
 
   // export CSV des films filtrés
   function exportCSV() {
-    const cols = ['id', 'imdb_id', 'title', 'year', 'release_date', 'runtime', 'budget', 'revenue', 'vote_average', 'vote_count',
-      'popularity', 'genres', 'director', 'cast', 'collection', 'is_vg', 'type', 'original_language'];
+    const cols = ['imdb_id', 'title', 'original_title', 'year', 'release_date', 'runtime', 'budget', 'revenue', 'vote_average', 'vote_count',
+      'popularity', 'genres', 'director', 'cast', 'collection', 'is_vg', 'vg_source', 'type', 'original_language', 'wiki'];
     const q = v => { v = Array.isArray(v) ? v.join('|') : v ?? ''; v = String(v); return /[",;\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     const csv = [cols.join(','), ...state.M.map(m => cols.map(c => q(m[c])).join(','))].join('\n');
     const a = document.createElement('a');
@@ -167,6 +176,10 @@
     return names.map((n, i) => names.indexOf(n) !== i ? `${n} (${i + 1})` : n);
   }
 
-  window.C360 = { nameClusters, S, state, on, emit, applyFilters, PAL, FAMILIES, FAM, TYPES, TYP, CLUSTER_COLORS, famOfGenre,
+  const lgPop = m => m.popularity ? Math.log10(m.popularity) : null;
+  const links = m => `<a href="https://www.imdb.com/title/${esc(m.imdb_id)}/" target="_blank" rel="noopener">IMDb ↗</a>` +
+    (m.wiki ? ` · <a href="https://en.wikipedia.org/wiki/${encodeURIComponent(m.wiki)}" target="_blank" rel="noopener">Wikipédia ↗</a>` : '');
+
+  window.C360 = { lgPop, links, mainGenre, nameClusters, S, state, on, emit, applyFilters, PAL, FAMILIES, FAM, TYPES, TYP, CLUSTER_COLORS, famOfGenre,
     budget, revenue, cpi, nf, money, big, pct, esc, colorOf, groupBy, range, plot, layout, axis, FONT, MONO, exportCSV };
 })();

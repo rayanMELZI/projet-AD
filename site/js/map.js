@@ -8,7 +8,7 @@
     { key: 'clusters', label: 'Clusters', help: 'Films regroupés selon la couleur choisie (genre, type ou cluster K-means).' },
     { key: 'orbit', label: 'Orbite', help: 'Secteur = famille de genre · distance au centre = année de sortie.' },
     { key: 'boxoffice', label: 'Box-office', help: 'Budget (x) vs recettes (y), échelles log. Diagonale = recettes = budget.' },
-    { key: 'timeline', label: 'Timeline', help: 'Date de sortie (x) vs note moyenne TMDB (y).' },
+    { key: 'timeline', label: 'Timeline', help: 'Date de sortie (x) vs note moyenne IMDb (y).' },
     { key: 'acp', label: 'ACP', help: 'Projection sur les 2 premiers axes d\'une ACP normée · couleur = clusters K-means.' },
   ];
 
@@ -20,7 +20,7 @@
 
   nodes.forEach(n => {
     const v = n.m.vote_count || 1;
-    n.r = Math.max(1.1, Math.min(6.5, Math.sqrt(v) / 15));
+    n.r = Math.max(1.1, Math.min(6.5, 1.1 + (Math.log10(v) - 4.2) * 1.9));
   });
 
   // ---------- liens (chaînes chronologiques -> nb de liens ~ linéaire) ----------
@@ -62,10 +62,10 @@
   const PCA_VARS = [
     ['Budget (log)', m => Math.log10(m.budget)], ['Recettes (log)', m => Math.log10(m.revenue)],
     ['Rentabilité (log)', m => Math.log10(m.roi)], ['Note', m => m.vote_average],
-    ['Votes (log)', m => Math.log10(m.vote_count + 1)], ['Popularité (log)', m => Math.log10(m.popularity + 0.01)],
+    ['Votes (log)', m => Math.log10(m.vote_count + 1)], ['Vues Wikipédia (log)', m => Math.log10(m.popularity)],
     ['Durée', m => m.runtime || 105], ['Année', m => m.year]];
   function computeClusters(k = 5) {
-    const base = state.all.filter(m => m.hasMoney && m.vote_count > 0);
+    const base = state.all.filter(m => m.hasMoney && m.vote_count > 0 && m.popularity && m.runtime);
     const X = base.map(m => PCA_VARS.map(v => v[1](m)));
     const { Z, mu, sd } = S.standardize(X);
     const km = S.kmeans(Z, k, { seed: 11, nInit: 4 });
@@ -89,7 +89,7 @@
       buildLinks();
       sim.force('charge', d3.forceManyBody().strength(-16).distanceMax(320).theta(1.1))
         .force('link', d3.forceLink(links).distance(l => l.kind === 'franchise' ? 12 : 30).strength(l => l.kind === 'franchise' ? 0.6 : 0.12))
-        .force('x', d3.forceX(0).strength(0.03)).force('y', d3.forceY(0).strength(0.03));
+        .force('x', d3.forceX(0).strength(0.06)).force('y', d3.forceY(0).strength(0.06));
     } else {
       links = [];
       const groups = groupList(), R = 300;
@@ -144,7 +144,7 @@
     if (view === 'timeline') {
       const tx = d3.scaleTime().domain([new Date(state.Y0, 0, 1), new Date(state.Y1 + 1, 0, 1)]).range([-450, 450]);
       const ty = d3.scaleLinear().domain([2, 9]).range([360, -360]);
-      decorations = { type: 'axes', x: tx, y: ty, xl: 'DATE DE SORTIE', yl: 'NOTE TMDB', time: true };
+      decorations = { type: 'axes', x: tx, y: ty, xl: 'DATE DE SORTIE', yl: 'NOTE IMDb', time: true };
       return layoutStatic(n => n.m.vote_count >= 5 ? [tx(n.m.date), ty(n.m.vote_average + (jitter(n.m.id) - .5) * 0.09)] : null);
     }
     if (view === 'acp') {
@@ -346,7 +346,7 @@
     const el = document.getElementById('readout'); if (!el) return;
     const [wx, wy] = transform.invert(mouse);
     const vis = nodes.filter(n => n.vis && !n.hidden).length;
-    el.innerHTML = `X ${wx.toFixed(1)} · Y ${wy.toFixed(1)}<br>${VIEWS.find(v => v.key === view).label.toUpperCase()} · ×${transform.k.toFixed(2)} · ${nf(vis)} FILMS<br>DONNÉES ${esc(state.meta.source === 'demo' ? 'DÉMO' : 'TMDB')} · ${esc(state.meta.generated || '')}`;
+    el.innerHTML = `X ${wx.toFixed(1)} · Y ${wy.toFixed(1)}<br>${VIEWS.find(v => v.key === view).label.toUpperCase()} · ×${transform.k.toFixed(2)} · ${nf(vis)} FILMS<br>IMDb · WIKIDATA · ${esc(state.meta.generated || '')}`;
   }
 
   function resize() {
@@ -356,7 +356,7 @@
     draw();
   }
   function fit(animate = true) {
-    const k = Math.min(W, H) / 1000;
+    const k = Math.min(W, H) / 1250;
     const t = d3.zoomIdentity.translate(W / 2, H / 2 + 10).scale(k);
     d3.select(canvas).transition().duration(animate ? 600 : 0).call(zoom.transform, t);
   }

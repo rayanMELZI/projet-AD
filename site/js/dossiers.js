@@ -28,7 +28,7 @@
   const byType = (M, fn) => TYPES.map(t => ({ t, M: M.filter(m => m.type === t.key && fn(m)) }));
   const yearsOf = M => range(Math.min(...M.map(m => m.year)), Math.max(...M.map(m => m.year)));
   const decile = (arr, q) => S.quantile(arr, q);
-  const pctMeta = () => state.meta.source === 'demo' ? ' <span style="color:var(--orange)">(données de démo)</span>' : '';
+  const pctMeta = () => '';
 
   // =====================================================================
   const D = [];
@@ -102,8 +102,8 @@
         ctrls: [{ k: 'm', opts: [['spearman', 'Spearman'], ['pearson', 'Pearson']] }],
         render(el, c, M) {
           const V = [['Budget', m => lg(budget(m))], ['Recettes', m => lg(revenue(m))], ['Rentab.', m => lg(m.roi)], ['Note', m => m.vote_average],
-            ['Votes', m => lg(m.vote_count + 1)], ['Popularité', m => lg(m.popularity + .01)], ['Durée', m => m.runtime], ['Année', m => m.year]];
-          const mm = M.filter(m => m.hasMoney && m.runtime);
+            ['Votes', m => lg(m.vote_count + 1)], ['Vues Wiki', C.lgPop], ['Durée', m => m.runtime], ['Année', m => m.year]];
+          const mm = M.filter(m => m.hasMoney && m.runtime && m.popularity);
           const cols = V.map(v => mm.map(v[1])), fn = c.m === 'spearman' ? S.spearman : S.pearson;
           const Z = cols.map(a => cols.map(b => fn(a, b)));
           plot(el, [{ type: 'heatmap', z: Z, x: V.map(v => v[0]), y: V.map(v => v[0]), zmin: -1, zmax: 1, colorscale: DIV,
@@ -154,7 +154,7 @@
   D.push({
     key: 'genres', name: 'Genres', title: 'Les genres, entre goût et marché.',
     q: 'Quels genres obtiennent les meilleures notes, les meilleures recettes, et comment leur poids évolue-t-il ?',
-    intro: 'Un film peut avoir plusieurs genres TMDB : pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs de la carte), seul le genre principal est retenu.',
+    intro: 'Genres IMDb (jusqu\'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs de la carte), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.',
     kpis: M => {
       const g = new Map(); M.forEach(m => m.genres.forEach(x => { if (!g.has(x)) g.set(x, []); g.get(x).push(m); }));
       const arr = [...g].filter(([, a]) => a.length >= 15);
@@ -164,15 +164,15 @@
       return [[g.size, 'genres distincts'], [top ? top[0] : '—', 'genre le plus fréquent'], [bestN ? bestN[0] : '—', 'meilleure note médiane', 1], [bestR ? bestR[0] : '—', 'meilleure rentabilité médiane']];
     },
     charts: [
-      { t: 'Notes par genre', sub: 'Distribution des notes TMDB (trié par médiane). Losange = moyenne.', w: 2,
+      { t: 'Notes par genre', sub: 'Distribution des notes IMDb (trié par médiane). Losange = moyenne.', w: 2,
         render(el, c, M) {
           const g = new Map(); M.forEach(m => m.genres.forEach(x => { if (!g.has(x)) g.set(x, []); g.get(x).push(m.vote_average); }));
           const rows = [...g].filter(([, a]) => a.length >= 10).sort((a, b) => S.median(b[1]) - S.median(a[1]));
           plot(el, rows.map(([k, a]) => ({ type: 'box', name: k, y: a, marker: { color: FAM[C.famOfGenre(k)].color }, line: { color: FAM[C.famOfGenre(k)].color, width: 1.2 },
-            fillcolor: hexA(FAM[C.famOfGenre(k)].color, .14), boxpoints: false, boxmean: true })), { showlegend: false, yaxis: { title: { text: 'Note TMDB' } } });
+            fillcolor: hexA(FAM[C.famOfGenre(k)].color, .14), boxpoints: false, boxmean: true })), { showlegend: false, yaxis: { title: { text: 'Note IMDb' } } });
           const a = rows[0], z = rows[rows.length - 1];
           const mw = S.mannWhitney(a[1], z[1]);
-          return `<b>${a[0]}</b> obtient la meilleure médiane (${f2(S.median(a[1]), 1)}), <b>${z[0]}</b> la plus basse (${f2(S.median(z[1]), 1)}). Test de Mann-Whitney entre les deux : ${S.fmtP(mw.p)}. Attention : les notes TMDB reflètent les utilisateurs qui votent sur la plateforme.`;
+          return `<b>${a[0]}</b> obtient la meilleure médiane (${f2(S.median(a[1]), 1)}), <b>${z[0]}</b> la plus basse (${f2(S.median(z[1]), 1)}). Test de Mann-Whitney entre les deux : ${S.fmtP(mw.p)}. Attention : les notes IMDb reflètent les utilisateurs qui votent sur la plateforme.`;
         } },
       { t: 'Évolution du poids des familles de genres', sub: 'Films sortis chaque année, par famille (genre principal).', w: 2,
         ctrls: [{ k: 'm', opts: [['share', 'Part (%)'], ['n', 'Nombre de films']] }],
@@ -237,40 +237,40 @@
   D.push({
     key: 'popularity', name: 'Popularité', title: 'Populaire ≠ apprécié ?',
     q: 'Un film très populaire sur Internet est-il nécessairement bien noté ?',
-    intro: 'La popularité TMDB agrège consultations, votes, favoris et listes de suivi sur une période récente : elle mesure l\'attention sur la plateforme, pas le nombre de spectateurs. La note moyenne mesure l\'appréciation des votants.',
+    intro: 'La « popularité » est ici le nombre moyen de vues mensuelles de l\'article Wikipédia anglophone du film sur les 12 derniers mois (utilisateurs humains, API Wikimedia) : une mesure de l\'attention en ligne actuelle, pas du nombre de spectateurs. La note est la note moyenne IMDb ; le nombre de votes IMDb mesure l\'audience cumulée.',
     kpis: M => {
-      const a = M.filter(m => m.vote_count >= 20), p = a.map(m => lg(m.popularity + .01)), n = a.map(m => m.vote_average);
+      const a = M.filter(m => m.popularity), p = a.map(m => lg(m.popularity)), n = a.map(m => m.vote_average);
       const q9 = S.quantile(a.map(m => m.popularity), .9), mn = S.median(n);
       const top = a.filter(m => m.popularity >= q9);
-      return [['ρ ' + f2(S.spearman(p, n)), 'popularité × note', 1], ['ρ ' + f2(S.spearman(a.map(m => lg(m.vote_count)), n)), 'nb de votes × note'],
-        [pct(top.filter(m => m.vote_average >= mn).length / top.length), 'top 10 % populaires au-dessus de la note médiane'], [f2(mn, 1), 'note médiane']];
+      return [['ρ ' + f2(S.spearman(p, n)), 'vues Wikipédia × note', 1], ['ρ ' + f2(S.spearman(a.map(m => lg(m.vote_count)), n)), 'nb de votes × note'],
+        [pct(top.filter(m => m.vote_average >= mn).length / top.length), 'top 10 % les plus consultés au-dessus de la note médiane'], [f2(mn, 1), 'note médiane IMDb']];
     },
     charts: [
-      { t: 'Popularité vs note', sub: 'Lignes = médianes : quatre quadrants (populaire & apprécié, populaire & mal noté…).', w: 2, h: 'tall',
+      { t: 'Vues Wikipédia vs note IMDb', sub: 'Lignes = médianes : quatre quadrants (populaire & apprécié, populaire & mal noté…).', w: 2, h: 'tall',
         render(el, c, M) {
-          const a = M.filter(m => m.vote_count >= 20), mp = S.median(a.map(m => m.popularity)), mn = S.median(a.map(m => m.vote_average));
+          const a = M.filter(m => m.popularity), mp = S.median(a.map(m => m.popularity)), mn = S.median(a.map(m => m.vote_average));
           const tr = byType(a, () => true).map(({ t, M }) => ({ type: 'scattergl', mode: 'markers', name: t.label, x: M.map(m => m.popularity), y: M.map(m => m.vote_average),
             text: M.map(hoverFilm), hoverinfo: 'text', marker: { color: t.color, size: 5.5, opacity: .65 } }));
           const q = (fx, fy) => a.filter(m => fx(m.popularity) && fy(m.vote_average)).length;
-          const ann = [[.98, .98, 'POPULAIRE & APPRÉCIÉ', q(v => v >= mp, v => v >= mn)], [.02, .98, 'PÉPITES DISCRÈTES', q(v => v < mp, v => v >= mn)],
-            [.98, .02, 'POPULAIRE MAIS MAL NOTÉ', q(v => v >= mp, v => v < mn)], [.02, .02, 'NI L\'UN NI L\'AUTRE', q(v => v < mp, v => v < mn)]].map(([x, y, t, n]) => ({
+          const ann = [[.98, .98, 'CONSULTÉ & APPRÉCIÉ', q(v => v >= mp, v => v >= mn)], [.02, .98, 'PÉPITES DISCRÈTES', q(v => v < mp, v => v >= mn)],
+            [.98, .02, 'CONSULTÉ MAIS MAL NOTÉ', q(v => v >= mp, v => v < mn)], [.02, .02, 'NI L\'UN NI L\'AUTRE', q(v => v < mp, v => v < mn)]].map(([x, y, t, n]) => ({
               xref: 'paper', yref: 'paper', x, y, xanchor: x > .5 ? 'right' : 'left', yanchor: y > .5 ? 'top' : 'bottom', showarrow: false,
               text: `${t} · ${n}`, font: { family: C.MONO, size: 10, color: PAL.muted } }));
-          plot(el, tr, { xaxis: { type: 'log', title: { text: 'Popularité TMDB (log)' } }, yaxis: { title: { text: 'Note moyenne' } }, annotations: ann,
+          plot(el, tr, { xaxis: { type: 'log', title: { text: 'Vues Wikipédia / mois (12 derniers mois, log)' } }, yaxis: { title: { text: 'Note moyenne' } }, annotations: ann,
             shapes: [{ type: 'line', x0: mp, x1: mp, yref: 'paper', y0: 0, y1: 1, line: { color: PAL.dim, dash: 'dot', width: 1 } }, { type: 'line', y0: mn, y1: mn, xref: 'paper', x0: 0, x1: 1, line: { color: PAL.dim, dash: 'dot', width: 1 } }] });
-          return corrText(a.map(m => m.popularity), a.map(m => m.vote_average), 'Popularité', 'note') + ' Une corrélation faible signifie que la popularité <b>ne suffit pas</b> à prédire la note : de nombreux films très consultés sont moyennement notés.';
+          return corrText(a.map(m => m.popularity), a.map(m => m.vote_average), 'Vues Wikipédia', 'note IMDb') + ' Une corrélation faible signifie que la popularité <b>ne suffit pas</b> à prédire la note : de nombreux films très consultés sont moyennement notés.';
         } },
-      { t: 'Densité : nombre de votes vs note', sub: 'Contours de densité (où se concentrent les films).',
+      { t: 'Densité : nombre de votes IMDb vs note', sub: 'Contours de densité (où se concentrent les films).',
         render(el, c, M) {
           const a = M.filter(m => m.vote_count >= 5);
           plot(el, [{ type: 'histogram2dcontour', x: a.map(m => lg(m.vote_count)), y: a.map(m => m.vote_average), colorscale: SEQ, ncontours: 14,
             contours: { coloring: 'fill', showlines: false }, showscale: false, hovertemplate: 'log votes %{x:.1f} · note %{y:.1f}<extra></extra>' }],
-            { xaxis: { title: { text: 'Nombre de votes' }, tickvals: [1, 2, 3, 4, 5], ticktext: ['10', '100', '1k', '10k', '100k'] }, yaxis: { title: { text: 'Note' } } });
+            { xaxis: { title: { text: 'Nombre de votes IMDb' }, tickvals: [4, 4.5, 5, 5.5, 6, 6.5], ticktext: ['10k', '30k', '100k', '300k', '1M', '3M'] }, yaxis: { title: { text: 'Note' } } });
           return corrText(a.map(m => m.vote_count), a.map(m => m.vote_average), 'Nombre de votes', 'note') + ' Les films qui recueillent beaucoup de votes ont des notes moins dispersées.';
         } },
-      { t: 'Note moyenne par décile de popularité', sub: 'Du décile le moins populaire (D1) au plus populaire (D10), ± écart-type.',
+      { t: 'Note moyenne par décile de vues Wikipédia', sub: 'Du décile le moins consulté (D1) au plus consulté (D10), ± écart-type.',
         render(el, c, M) {
-          const a = M.filter(m => m.vote_count >= 20), qs = range(1, 9).map(i => S.quantile(a.map(m => m.popularity), i / 10));
+          const a = M.filter(m => m.popularity), qs = range(1, 9).map(i => S.quantile(a.map(m => m.popularity), i / 10));
           const dec = m => qs.filter(q => m.popularity > q).length;
           const g = range(0, 9).map(d => a.filter(m => dec(m) === d).map(m => m.vote_average));
           plot(el, [{ x: g.map((_, i) => 'D' + (i + 1)), y: g.map(S.mean), error_y: { type: 'data', array: g.map(S.std), color: PAL.dim, thickness: 1, width: 3 },
@@ -283,13 +283,13 @@
             histnorm: 'probability density', opacity: .55, marker: { color: t.color }, xbins: { size: .2 } })), { barmode: 'overlay', xaxis: { title: { text: 'Note' } }, yaxis: { title: { text: 'Densité' } } });
           return TYPES.map(t => `${t.label} : médiane <b>${f2(med(M.filter(m => m.type === t.key).map(m => m.vote_average)), 1)}</b>`).join(' · ');
         } },
-      { t: 'Les extrêmes', sub: 'Films très populaires mais mal notés / films très bien notés mais peu consultés (≥ 50 votes).', w: 2, html: true,
+      { t: 'Les extrêmes', sub: 'Films très consultés sur Wikipédia mais mal notés / très bien notés mais peu consultés.', w: 2, html: true,
         render(el, c, M) {
-          const a = M.filter(m => m.vote_count >= 50), mn = S.median(a.map(m => m.vote_average));
+          const a = M.filter(m => m.popularity), mn = S.median(a.map(m => m.vote_average));
           const r1 = a.filter(m => m.vote_average < mn - .4).sort((x, y) => y.popularity - x.popularity).slice(0, 10);
           const r2 = a.filter(m => m.vote_average >= 7).sort((x, y) => x.popularity - y.popularity).slice(0, 10);
-          const tbl = (rows, t) => `<div><div class="lh" style="margin:6px 0">${t}</div><table class="tbl"><tr><th>Film</th><th class="num">Popularité</th><th class="num">Note</th></tr>${rows.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)} <small style="color:var(--dim)">${m.year}</small></td><td class="num">${f2(m.popularity, 1)}</td><td class="num">${f2(m.vote_average, 1)}</td></tr>`).join('')}</table></div>`;
-          el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${tbl(r1, 'Populaires mais mal notés')}${tbl(r2, 'Pépites méconnues (note ≥ 7)')}</div>`;
+          const tbl = (rows, t) => `<div><div class="lh" style="margin:6px 0">${t}</div><table class="tbl"><tr><th>Film</th><th class="num">Vues Wiki / mois</th><th class="num">Note</th></tr>${rows.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)} <small style="color:var(--dim)">${m.year}</small></td><td class="num">${nf(m.popularity)}</td><td class="num">${f2(m.vote_average, 1)}</td></tr>`).join('')}</table></div>`;
+          el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${tbl(r1, 'Très consultés mais mal notés')}${tbl(r2, 'Pépites peu consultées (note ≥ 7)')}</div>`;
           return 'Cliquez sur un film pour le localiser sur la carte.';
         } },
     ]
@@ -299,7 +299,7 @@
   D.push({
     key: 'franchises', name: 'Franchises', title: 'L\'ère des franchises.',
     q: 'Les franchises (sagas, suites, univers partagés) dominent-elles toujours le cinéma ?',
-    intro: 'Un film est classé « franchise » s\'il appartient à une collection TMDB (belongs_to_collection). Les adaptations de jeux vidéo forment une catégorie à part (dossier 06).',
+    intro: 'Un film est classé « franchise » s\'il fait partie d\'une série (Wikidata P179) ou d\'une franchise médiatique (P8345). Les adaptations de jeux vidéo forment une catégorie à part (dossier 06). La couverture de Wikidata est incomplète : certaines suites peuvent manquer.',
     kpis: M => {
       const fr = M.filter(m => m.collection), mm = M.filter(money$), frm = mm.filter(m => m.collection), or = mm.filter(m => !m.collection);
       return [[pct(fr.length / M.length), 'des films sont des franchises'], [pct(S.sum(frm.map(revenue)) / S.sum(mm.map(revenue))), 'des recettes', 1],
@@ -327,7 +327,7 @@
           return g.length ? `<b>${esc(g[0].k)}</b> domine avec ${money(g[0].rev)} cumulés sur ${g[0].n} films.` : 'Aucune franchise avec données financières dans la sélection.';
         } },
       { t: 'Franchise vs original', sub: 'Comparaison des distributions.',
-        ctrls: [{ k: 'm', opts: [['rev', 'Recettes'], ['roi', 'Rentabilité'], ['note', 'Note'], ['pop', 'Popularité']] }],
+        ctrls: [{ k: 'm', opts: [['rev', 'Recettes'], ['roi', 'Rentabilité'], ['note', 'Note IMDb'], ['pop', 'Vues Wikipédia']] }],
         render(el, c, M) {
           const f = { rev: m => m.hasMoney ? revenue(m) : null, roi: m => m.roi, note: m => m.vote_average, pop: m => m.popularity }[c.m];
           const g = [{ name: 'Original', color: PAL.cyan, values: M.filter(m => m.type === 'Original').map(f).filter(fin) },
@@ -389,7 +389,7 @@
   D.push({
     key: 'talents', name: 'Talents', title: 'Les visages du succès.',
     q: 'Les acteurs et réalisateurs sont-ils associés au succès d\'un film ?',
-    intro: 'Analyse des personnalités présentes dans les crédits TMDB : réalisateur principal et trois premiers rôles. Le réseau relie deux acteurs lorsqu\'ils ont partagé l\'affiche.',
+    intro: 'Réalisateurs (Wikidata P57) et acteurs (P161). Wikidata ne classe pas le casting : on retient les 3 acteurs les plus « notoires » (nombre d\'articles Wikipédia les concernant, toutes langues), une approximation des têtes d\'affiche. Le réseau relie deux acteurs lorsqu\'ils ont partagé l\'affiche.',
     kpis: M => [[new Set(M.map(m => m.director)).size, 'réalisateurs'], [new Set(M.flatMap(m => m.cast || [])).size, 'acteurs (3 premiers rôles)'],
       [f2(S.mean([...groupBy(M, m => m.director).values()].map(a => a.length)), 1), 'films par réalisateur (moy.)']],
     charts: [
@@ -439,7 +439,7 @@
   D.push({
     key: 'gaming', name: 'Jeux vidéo', title: 'Game over ou nouveau niveau ?',
     q: 'Les adaptations de jeux vidéo réussissent-elles au cinéma ? Font-elles mieux qu\'avant ?',
-    intro: 'Variable is_vg : mot-clé TMDB « based on video game » (id 41645), à compléter par une vérification manuelle (liste MANUAL_VG dans scripts/fetch_tmdb.py). Comparaison avec les films originaux et les autres franchises.',
+    intro: 'Variable is_vg : le film est « basé sur » (Wikidata P144) un jeu vidéo ou une série de jeux vidéo. Liste à vérifier manuellement (tableau en bas de page). Comparaison avec les films originaux et les autres franchises.',
     kpis: M => {
       const vg = M.filter(m => m.is_vg), ot = M.filter(m => !m.is_vg);
       const mw = S.mannWhitney(vg.map(m => m.vote_average), ot.map(m => m.vote_average));
@@ -448,7 +448,7 @@
     },
     charts: [
       { t: 'Adaptations vs le reste', sub: 'Trois groupes : originaux, franchises (hors JV), adaptations de jeux vidéo.',
-        ctrls: [{ k: 'm', opts: [['note', 'Note'], ['rev', 'Recettes'], ['roi', 'Rentabilité'], ['pop', 'Popularité']] }],
+        ctrls: [{ k: 'm', opts: [['note', 'Note IMDb'], ['rev', 'Recettes'], ['roi', 'Rentabilité'], ['pop', 'Vues Wikipédia']] }],
         render(el, c, M) {
           const f = { rev: m => m.hasMoney ? revenue(m) : null, roi: m => m.roi, note: m => m.vote_average, pop: m => m.popularity }[c.m];
           const g = TYPES.map(t => ({ name: t.key, color: t.color, values: M.filter(m => m.type === t.key).map(f).filter(fin) }));
@@ -489,7 +489,7 @@
         } },
       { t: 'Profil comparé', sub: 'Percentile médian de chaque groupe sur 6 indicateurs (50 = film médian).',
         render(el, c, M) {
-          const ind = [['Budget', m => m.hasMoney ? budget(m) : null], ['Recettes', m => m.hasMoney ? revenue(m) : null], ['Rentabilité', m => m.roi], ['Note', m => m.vote_average], ['Votes', m => m.vote_count], ['Popularité', m => m.popularity]];
+          const ind = [['Budget', m => m.hasMoney ? budget(m) : null], ['Recettes', m => m.hasMoney ? revenue(m) : null], ['Rentabilité', m => m.roi], ['Note', m => m.vote_average], ['Votes', m => m.vote_count], ['Vues Wiki', m => m.popularity]];
           const dist = ind.map(([, f]) => M.map(f).filter(fin).sort((a, b) => a - b));
           const pr = (arr, v) => { let lo = 0, hi = arr.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (arr[mid] < v) lo = mid + 1; else hi = mid; } return lo / arr.length * 100; };
           plot(el, TYPES.map(t => {
@@ -498,35 +498,49 @@
           }), { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#232321', tickfont: { size: 8, color: PAL.dim }, linecolor: '#232321' }, angularaxis: { gridcolor: '#232321', tickfont: { size: 11, color: PAL.ink2 }, linecolor: '#2c2c2a' } } });
           return 'Lecture : un percentile de 70 en popularité signifie que le film médian du groupe est plus populaire que 70 % des films de la sélection.';
         } },
-      { t: 'Liste des adaptations identifiées', sub: 'À vérifier manuellement (faux positifs / oublis du mot-clé TMDB).', w: 2, html: true,
+      { t: 'Liste des adaptations identifiées', sub: 'Source : Wikidata (P144 « basé sur »). À vérifier manuellement.', w: 2, html: true,
         render(el, c, M) {
           const vg = M.filter(m => m.is_vg).sort((a, b) => b.year - a.year || b.vote_count - a.vote_count);
-          el.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>Film</th><th class="num">Année</th><th>Franchise</th><th class="num">Budget</th><th class="num">Recettes</th><th class="num">×</th><th class="num">Note</th><th class="num">Votes</th></tr>${vg.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)}</td><td class="num">${m.year}</td><td>${esc(m.collection || '—')}</td><td class="num">${money(budget(m))}</td><td class="num">${money(revenue(m))}</td><td class="num">${m.roi ? f2(m.roi, 1) : '—'}</td><td class="num">${f2(m.vote_average, 1)}</td><td class="num">${nf(m.vote_count)}</td></tr>`).join('')}</table></div>`;
+          el.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>Film</th><th class="num">Année</th><th>Franchise</th><th class="num">Budget</th><th class="num">Recettes</th><th class="num">×</th><th class="num">Note</th><th class="num">Votes</th><th>Jeu d'origine</th></tr>${vg.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)}</td><td class="num">${m.year}</td><td>${esc(m.collection || '—')}</td><td class="num">${money(budget(m))}</td><td class="num">${money(revenue(m))}</td><td class="num">${m.roi ? f2(m.roi, 1) : '—'}</td><td class="num">${f2(m.vote_average, 1)}</td><td class="num">${nf(m.vote_count)}</td><td>${esc(m.vg_source || '')}</td></tr>`).join('')}</table></div>`;
           return `${vg.length} adaptations dans la sélection.${pctMeta()}`;
         } },
     ]
   });
 
   // ---------------------------------------------------------------- 07
-  const SOC_V = { tweets: ['Tweets', r => r.tweets], views: ['Vues bande-annonce', r => r.trailer_views], likes: ['Likes bande-annonce', r => r.trailer_likes], comments: ['Commentaires BA', r => r.trailer_comments], sentiment: ['Sentiment moyen', r => r.sentiment] };
-  const SUC_V = { rev: ['Recettes', m => m.hasMoney ? revenue(m) : null, true], note: ['Note', m => m.vote_average, false], pop: ['Popularité TMDB', m => m.popularity, true], roi: ['Rentabilité', m => m.roi, true] };
-  const withSocial = M => M.filter(m => m.social);
+  // Indicateurs réels : vues Wikipédia autour de la sortie (API Wikimedia) + tweets TweetAMovie (nov.–déc. 2019)
+  const sum = (a, i0, i1) => S.sum(a.slice(i0, i1));
+  const wpre = s => s && s.timeline ? sum(s.timeline, 0, 8) : null;      // 8 semaines avant la sortie
+  const wrel = s => s && s.timeline ? sum(s.timeline, 8, 11) : null;     // semaines 0 à 2
+  const wpost = s => s && s.timeline ? sum(s.timeline, 14, 21) : null;   // semaines 6 à 12
+  const SOC_V = {
+    wpre: ['Vues Wikipédia avant la sortie (8 sem.)', s => wpre(s)],
+    wrel: ['Vues Wikipédia à la sortie (sem. 0–2)', s => wrel(s)],
+    tweets: ['Tweets (nov.–déc. 2019)', s => s && s.tweets],
+    fav: ['Favoris des tweets', s => s && s.favorites],
+    rt: ['Retweets', s => s && s.retweets],
+  };
+  const SUC_V = { rev: ['Recettes', m => m.hasMoney ? revenue(m) : null, true], note: ['Note IMDb', m => m.vote_average, false],
+    votes: ['Votes IMDb', m => m.vote_count, true], roi: ['Rentabilité', m => m.roi, true] };
+  const withTL = M => M.filter(m => m.social && m.social.timeline && wrel(m.social) > 0);
+  const withTw = M => M.filter(m => m.social && m.social.tweets);
+  const pairSpearman = (a, b) => { const x = [], y = []; a.forEach((v, i) => { if (fin(v) && fin(b[i])) { x.push(v); y.push(b[i]); } }); return x.length >= 15 ? [S.spearman(x, y), x.length] : [null, x.length]; };
   D.push({
     key: 'social', name: 'Réseaux sociaux', title: 'Le buzz fait-il le succès ?',
-    q: 'L\'attention générée sur les réseaux sociaux est-elle associée au succès commercial ou critique ?',
-    intro: 'Indicateurs sociaux par film : volume de tweets (type TweetAMovie), vues, likes et commentaires de la bande-annonce, sentiment moyen, et chronologie hebdomadaire des mentions autour de la sortie.',
-    warn: '<b>Corrélation ≠ causalité</b>Un film très attendu peut générer simultanément beaucoup de discussions et beaucoup d\'entrées : le buzz et les recettes partagent des causes communes (budget marketing, franchise, stars). On parle ici d\'<b style="display:inline;color:var(--ink);font-family:inherit;letter-spacing:0;text-transform:none">association</b>, pas d\'effet causal.',
+    q: 'L\'attention en ligne autour d\'un film est-elle associée à son succès commercial ou critique ?',
+    intro: 'Deux sources réelles. (1) Les vues quotidiennes de l\'article Wikipédia du film, de 8 semaines avant à 12 semaines après la sortie (API Wikimedia, disponible pour les films sortis après août 2015) : un indicateur d\'attente et de bouche-à-oreille. (2) TweetAMovie : ~368 000 tweets en anglais mentionnant des films, collectés fin 2019, avec un score de sentiment.',
+    warn: '<b>Corrélation ≠ causalité</b>Un film très attendu génère simultanément beaucoup de consultations et beaucoup d\'entrées : buzz et recettes partagent des causes communes (budget marketing, franchise, stars). Les tweets TweetAMovie datent de fin 2019, et non de la sortie de chaque film : ils mesurent la conversation à ce moment-là, pas le buzz de lancement.',
     kpis: M => {
-      const a = withSocial(M), am = a.filter(money$);
-      return [[nf(a.length), 'films avec données sociales'], ['ρ ' + f2(S.spearman(am.map(m => m.social.tweets), am.map(revenue))), 'tweets × recettes', 1],
-        ['ρ ' + f2(S.spearman(a.map(m => m.social.tweets), a.map(m => m.vote_average))), 'tweets × note'], ['ρ ' + f2(S.spearman(a.map(m => m.social.trailer_views), a.map(m => m.popularity))), 'vues BA × popularité']];
+      const t = withTL(M), tm = t.filter(money$), w = withTw(M);
+      return [[nf(t.length), 'films avec courbe Wikipédia'], ['ρ ' + f2(S.spearman(tm.map(m => wpre(m.social)), tm.map(revenue))), 'attente Wikipédia × recettes', 1],
+        ['ρ ' + f2(S.spearman(t.map(m => wrel(m.social)), t.map(m => m.vote_average))), 'vues à la sortie × note'], [nf(w.length), 'films avec tweets (TweetAMovie)']];
     },
     charts: [
-      { t: 'Explorateur du buzz', sub: 'Choisissez un indicateur social et un indicateur de succès. Droite = régression sur les logs.', w: 2, h: 'tall',
-        ctrls: [{ k: 'x', opts: Object.entries(SOC_V).filter(e => e[0] !== 'sentiment').map(([k, v]) => [k, v[0]]) }, { k: 'y', opts: Object.entries(SUC_V).map(([k, v]) => [k, v[0]]) }],
+      { t: 'Explorateur du buzz', sub: 'Choisissez un indicateur d\'attention et un indicateur de succès. Droite = régression sur les logs.', w: 2, h: 'tall',
+        ctrls: [{ k: 'x', opts: Object.entries(SOC_V).map(([k, v]) => [k, v[0]]) }, { k: 'y', opts: Object.entries(SUC_V).map(([k, v]) => [k, v[0]]) }],
         render(el, c, M) {
           const [xl, fx] = SOC_V[c.x], [yl, fy, ylog] = SUC_V[c.y];
-          const a = withSocial(M).filter(m => fin(fy(m)) && fx(m.social) > 0);
+          const a = M.filter(m => m.social && fx(m.social) > 0 && fin(fy(m)) && (!ylog || fy(m) > 0));
           const tr = byType(a, () => true).map(({ t, M }) => ({ type: 'scattergl', mode: 'markers', name: t.label, x: M.map(m => fx(m.social)), y: M.map(fy),
             text: M.map(m => hoverFilm(m) + `<br>${xl} : ${nf(fx(m.social))}`), hoverinfo: 'text', marker: { color: t.color, size: 6, opacity: .7 } }));
           const lx = a.map(m => lg(fx(m.social))), ly = a.map(m => ylog ? lg(fy(m)) : fy(m));
@@ -535,154 +549,157 @@
             tr.push({ x: [10 ** x0, 10 ** x1], y: [x0, x1].map(v => ylog ? 10 ** (fit.intercept + fit.slope * v) : fit.intercept + fit.slope * v), mode: 'lines', name: 'Régression', line: { color: PAL.ink, width: 1.5, dash: 'dash' }, hoverinfo: 'skip' });
           }
           plot(el, tr, { xaxis: { type: 'log', title: { text: xl } }, yaxis: ylog ? (c.y === 'rev' ? MONEY_AX(yl) : { type: 'log', title: { text: yl } }) : { title: { text: yl } } });
-          return corrText(a.map(m => fx(m.social)), a.map(fy), xl, yl.toLowerCase()) + pctMeta();
+          return corrText(a.map(m => fx(m.social)), a.map(fy), xl, yl.toLowerCase());
         } },
-      { t: 'Corrélations buzz × succès', sub: 'Spearman, films avec données sociales et financières.',
+      { t: 'Corrélations attention × succès', sub: 'Spearman, calculé sur les films disposant des deux variables (n variable par case).',
         render(el, c, M) {
-          const a = withSocial(M).filter(money$);
-          const V = [...Object.values(SOC_V).map(([l, f]) => [l, m => f(m.social)]), ...Object.values(SUC_V).map(([l, f]) => [l, f])];
-          const cols = V.map(v => a.map(v[1]));
-          const Z = cols.map(x => cols.map(y => S.spearman(x, y)));
-          plot(el, [{ type: 'heatmap', z: Z, x: V.map(v => v[0]), y: V.map(v => v[0]), zmin: -1, zmax: 1, colorscale: DIV, text: Z.map(r => r.map(v => f2(v))), texttemplate: '%{text}',
-            textfont: { family: C.MONO, size: 9.5, color: PAL.ink }, hovertemplate: '%{y} × %{x} : %{z:.2f}<extra></extra>', showscale: false }],
-            { yaxis: { autorange: 'reversed' }, margin: { l: 130, r: 10, t: 10, b: 110 } });
-          return 'Les indicateurs sociaux sont fortement liés entre eux (ils mesurent la même « attention »), plus modérément aux recettes et faiblement à la note.';
+          const a = M.filter(m => m.social);
+          const V = [['Vues avant sortie', m => wpre(m.social)], ['Vues à la sortie', m => wrel(m.social)], ['Vues S6–S12', m => wpost(m.social)],
+            ['Tweets', m => m.social.tweets], ['Sentiment tweets', m => m.social.sentiment],
+            ['Recettes', m => m.hasMoney ? revenue(m) : null], ['Note IMDb', m => m.vote_average], ['Votes IMDb', m => m.vote_count], ['Rentabilité', m => m.roi]];
+          const cols = V.map(v => a.map(m => { const x = v[1](m); return x == null || x === 0 && v[0].startsWith('Vues') ? null : x; }));
+          const R = cols.map(x => cols.map(y => pairSpearman(x, y)));
+          const Z = R.map(r => r.map(v => v[0]));
+          plot(el, [{ type: 'heatmap', z: Z, x: V.map(v => v[0]), y: V.map(v => v[0]), zmin: -1, zmax: 1, colorscale: DIV, hoverongaps: false,
+            text: Z.map(r => r.map(v => v == null ? '' : f2(v))), texttemplate: '%{text}', customdata: R.map(r => r.map(v => v[1])),
+            textfont: { family: C.MONO, size: 9.5, color: PAL.ink }, hovertemplate: '%{y} × %{x} : %{z:.2f} (n = %{customdata})<extra></extra>', showscale: false }],
+            { yaxis: { autorange: 'reversed' }, margin: { l: 120, r: 10, t: 10, b: 100 } });
+          return 'Les vues Wikipédia avant la sortie mesurent l\'<b>attente</b> ; celles des semaines 6 à 12, la <b>persistance</b> (bouche-à-oreille). Cases vides : moins de 15 films en commun.';
         } },
-      { t: 'Courbe de buzz moyenne selon la note', sub: 'Mentions hebdomadaires normalisées (semaine de sortie = 0). Les films bien notés s\'éteignent-ils moins vite ?',
+      { t: 'Courbe d\'attention moyenne selon la note', sub: 'Vues Wikipédia hebdomadaires normalisées (pic = 1), semaine 0 = sortie. Les films bien notés s\'éteignent-ils moins vite ?',
         render(el, c, M) {
-          const a = withSocial(M).filter(m => m.social.timeline);
-          const grp = [['Note ≥ 7', m => m.vote_average >= 7, PAL.yellow], ['Note 5,5–7', m => m.vote_average >= 5.5 && m.vote_average < 7, PAL.cyan], ['Note < 5,5', m => m.vote_average < 5.5, PAL.orange]];
-          const weeks = a.length ? a[0].social.weeks : [];
+          const a = withTL(M);
+          const grp = [['Note ≥ 7,5', m => m.vote_average >= 7.5, PAL.yellow], ['Note 6,5–7,5', m => m.vote_average >= 6.5 && m.vote_average < 7.5, PAL.cyan], ['Note < 6,5', m => m.vote_average < 6.5, PAL.orange]];
+          const weeks = range(-8, 12);
           const curves = grp.map(([n, f, col]) => {
             const b = a.filter(f); if (!b.length) return null;
-            const y = weeks.map((_, i) => S.mean(b.map(m => { const t = m.social.timeline, mx = Math.max(...t) || 1; return t[i] / mx; })));
+            const y = weeks.map((_, i) => S.median(b.map(m => { const t = m.social.timeline, mx = Math.max(...t) || 1; return t[i] / mx; })));
             return { n, col, y, k: b.length };
           }).filter(Boolean);
           plot(el, curves.map(cv => ({ x: weeks, y: cv.y, name: `${cv.n} (n=${cv.k})`, mode: 'lines', line: { color: cv.col, width: 2, shape: 'spline' }, hovertemplate: 'S%{x} : %{y:.2f}<extra>' + cv.n + '</extra>' })),
-            { xaxis: { title: { text: 'Semaines relatives à la sortie' }, zeroline: true, zerolinecolor: PAL.dim }, yaxis: { title: { text: 'Mentions (pic = 1)' } } });
+            { xaxis: { title: { text: 'Semaines relatives à la sortie' }, zeroline: true, zerolinecolor: PAL.dim }, yaxis: { title: { text: 'Vues (pic = 1), médiane' } } });
           const at = w => curves.map(cv => `${cv.n} : <b>${f2(cv.y[weeks.indexOf(w)])}</b>`).join(' · ');
-          return `Niveau de buzz 6 semaines après la sortie (pic = 1) — ${at(6)}. Une décroissance plus lente suggère un bouche-à-oreille plus durable.`;
+          return `Niveau d'attention 8 semaines après la sortie (pic = 1) — ${at(8)}. Une décroissance plus lente traduit un bouche-à-oreille plus durable.`;
         } },
-      { t: 'Chronologie d\'un film', sub: 'Mentions hebdomadaires avant et après la sortie.',
-        ctrls: [{ k: 'f', opts: () => withSocial(state.M).sort((a, b) => b.social.tweets - a.social.tweets).slice(0, 80).map(m => [String(m.id), m.title]) }],
+      { t: 'Chronologie d\'un film', sub: 'Vues hebdomadaires de l\'article Wikipédia, avant et après la sortie.',
+        ctrls: [{ k: 'f', opts: () => withTL(state.M).sort((a, b) => Math.max(...b.social.timeline) - Math.max(...a.social.timeline)).slice(0, 100).map(m => [String(m.id), `${m.title} (${m.year})`]) }],
         render(el, c, M) {
-          const m = state.byId.get(+c.f) || withSocial(M)[0];
+          const m = state.byId.get(+c.f) || withTL(M)[0];
           if (!m || !m.social || !m.social.timeline) { el.innerHTML = '<p class="sub">Aucune chronologie disponible.</p>'; return ''; }
-          const s = m.social;
-          plot(el, [{ type: 'bar', x: s.weeks, y: s.timeline, marker: { color: s.weeks.map(w => w === 0 ? PAL.yellow : w < 0 ? PAL.violet : PAL.cyan) }, hovertemplate: 'Semaine %{x} : %{y:,} mentions<extra></extra>' }],
-            { xaxis: { title: { text: 'Semaines (0 = sortie)' } }, yaxis: { title: { text: 'Mentions' } } });
-          const pre = S.sum(s.timeline.filter((_, i) => s.weeks[i] < 0)), tot = S.sum(s.timeline);
-          return `<b>${esc(m.title)}</b> : ${nf(s.tweets)} mentions, dont <b>${pct(pre / tot)}</b> avant la sortie (attente) · note ${f2(m.vote_average, 1)} · recettes ${money(revenue(m))}. Violet = avant, jaune = semaine de sortie, cyan = après.`;
+          const s = m.social, weeks = range(-8, 12);
+          plot(el, [{ type: 'bar', x: weeks, y: s.timeline, marker: { color: weeks.map(w => w === 0 ? PAL.yellow : w < 0 ? PAL.violet : PAL.cyan) }, hovertemplate: 'Semaine %{x} : %{y:,} vues<extra></extra>' }],
+            { xaxis: { title: { text: `Semaines (0 = sortie le ${m.release_date})` } }, yaxis: { title: { text: 'Vues Wikipédia' } } });
+          const tot = S.sum(s.timeline);
+          return `<b>${esc(m.title)}</b> : ${nf(tot)} vues sur 21 semaines, dont <b>${pct(wpre(s) / tot)}</b> avant la sortie (attente) · note ${f2(m.vote_average, 1)} · recettes ${money(revenue(m))}. Violet = avant, jaune = semaine de sortie, cyan = après.`;
         } },
-      { t: 'Engagement vs note', sub: 'Taux d\'engagement de la bande-annonce (likes ÷ vues).',
+      { t: 'Attente ou bouche-à-oreille ?', sub: 'Part des vues réalisée avant la sortie (x) vs note IMDb (y).',
         render(el, c, M) {
-          const a = withSocial(M).filter(m => m.social.trailer_views > 0 && m.social.trailer_likes != null);
-          const x = a.map(m => m.social.trailer_likes / m.social.trailer_views);
-          plot(el, [{ type: 'scattergl', mode: 'markers', x, y: a.map(m => m.vote_average), text: a.map(hoverFilm), hoverinfo: 'text', marker: { color: PAL.violet, size: 5.5, opacity: .65 } }],
-            { xaxis: { tickformat: '.1%', title: { text: 'Likes / vues' } }, yaxis: { title: { text: 'Note' } } });
-          return corrText(x, a.map(m => m.vote_average), 'Taux d\'engagement', 'note');
+          const a = withTL(M), x = a.map(m => wpre(m.social) / S.sum(m.social.timeline));
+          plot(el, [{ type: 'scattergl', mode: 'markers', x, y: a.map(m => m.vote_average), text: a.map(hoverFilm), hoverinfo: 'text', marker: { color: a.map(m => TYP[m.type].color), size: 5.5, opacity: .65 } }],
+            { xaxis: { tickformat: '.0%', title: { text: 'Part des vues avant la sortie' } }, yaxis: { title: { text: 'Note IMDb' } } });
+          return corrText(x, a.map(m => m.vote_average), 'Part d\'attention avant la sortie', 'note') + ' Une association négative suggère que les films très « attendus » déçoivent plus souvent, et que les films bien notés gagnent leur public après la sortie.';
         } },
-      { t: 'Sentiment vs note', sub: 'Tonalité moyenne des messages (−1 à +1).',
+      { t: 'Sentiment des tweets vs note', sub: 'TweetAMovie : score moyen de sentiment (−1 à +1) des tweets mentionnant le film (fin 2019).',
         render(el, c, M) {
-          const a = withSocial(M).filter(m => fin(m.social.sentiment));
-          plot(el, [{ type: 'scattergl', mode: 'markers', x: a.map(m => m.social.sentiment), y: a.map(m => m.vote_average), text: a.map(hoverFilm), hoverinfo: 'text', marker: { color: PAL.green, size: 5.5, opacity: .65 } }],
-            { xaxis: { title: { text: 'Sentiment moyen' } }, yaxis: { title: { text: 'Note' } } });
-          return corrText(a.map(m => m.social.sentiment), a.map(m => m.vote_average), 'Sentiment', 'note') + ' Le <b>ton</b> des messages est plus lié à la note que leur <b>volume</b>.';
+          const a = withTw(M).filter(m => fin(m.social.sentiment) && m.social.tweets >= 5);
+          plot(el, [{ type: 'scattergl', mode: 'markers', x: a.map(m => m.social.sentiment), y: a.map(m => m.vote_average), text: a.map(m => hoverFilm(m) + `<br>${nf(m.social.tweets)} tweets`), hoverinfo: 'text', marker: { color: PAL.green, size: 5.5, opacity: .65 } }],
+            { xaxis: { title: { text: 'Sentiment moyen des tweets' } }, yaxis: { title: { text: 'Note IMDb' } } });
+          return corrText(a.map(m => m.social.sentiment), a.map(m => m.vote_average), 'Sentiment', 'note') + ' (films avec ≥ 5 tweets)';
         } },
     ]
   });
 
   // ---------------------------------------------------------------- 08
-  const NF = () => state.netflix.rows.filter(r => !r.release_year || (r.release_year >= state.f.y0 - 30 && r.release_year <= state.f.y1));
+  // Netflix Engagement Reports : titres « film » ≥ 1 M d'heures sur le semestre
+  const NF = () => { const ids = new Set(state.M.map(m => m.id)); return state.netflix.rows.filter(r => r.movie_id ? ids.has(r.movie_id) : true); };
   const periods = () => state.netflix.meta.periods || [...new Set(state.netflix.rows.map(r => r.period))].sort();
-  const pYear = p => +p.slice(0, 4) + (/S2|H2/.test(p) ? .5 : 0);
+  const pYear = p => +p.slice(0, 4) + (/S2|H2/.test(p) ? .75 : .25);
+  const IN = ['Films de la base (IMDb ≥ 20 000 votes, 2000–2025)', true, PAL.cyan], OUT = ['Hors base (films moins connus ou antérieurs à 2000)', false, PAL.orange];
   D.push({
     key: 'streaming', name: 'Streaming', title: 'Ce que l\'on regarde chez soi.',
     q: 'Les habitudes ont-elles changé avec le streaming ? Succès en salle et succès sur Netflix vont-ils de pair ?',
-    intro: 'Netflix Engagement Reports (« What We Watched ») : heures de visionnage et vues par titre et par semestre. Les titres rapprochés de TMDB (par titre + année) permettent la comparaison avec les recettes en salle. Les heures de visionnage et les recettes sont deux mesures différentes : on les analyse d\'abord séparément.',
+    intro: 'Netflix Engagement Reports (« What We Watched », 5 semestres de mi-2023 à fin 2025 ; le rapport 2023-S1, qui ne sépare pas films et séries, est écarté) : heures de visionnage par film et par semestre, monde entier. On garde les films ayant cumulé au moins 1 million d\'heures dans le semestre. Les titres sont rapprochés de la base cinéma par le titre (et l\'année quand Netflix la donne) . La base inclut les films Netflix connus (≥ 20 000 votes IMDb) ; « hors base » regroupe les films moins connus, internationaux ou antérieurs à 2000. Les heures de visionnage et les recettes en salle sont deux mesures différentes.',
     kpis: () => {
       const r = NF(), h = S.sum(r.map(x => x.hours));
-      return [[big(h) + ' h', 'heures de visionnage', 1], [new Set(r.map(x => x.title)).size, 'titres'], [pct(S.sum(r.filter(x => x.original).map(x => x.hours)) / h), 'des heures : productions hors salles'], [periods().length, 'semestres']];
+      return [[big(h) + ' h', 'heures de visionnage', 1], [new Set(r.map(x => x.title)).size, 'films'], [pct(S.sum(r.filter(x => x.in_base).map(x => x.hours)) / h), 'des heures : films de la base'], [periods().length, 'semestres']];
     },
     charts: [
-      { t: 'Heures de visionnage par semestre', sub: 'Films sortis en salle (rapprochés TMDB) vs productions hors salles.',
+      { t: 'Heures de visionnage par semestre', sub: 'Films de la base vs titres hors base.',
         render(el) {
           const r = NF(), ps = periods();
-          plot(el, [['Films de cinéma (TMDB)', false, PAL.cyan], ['Productions hors salles', true, PAL.orange]].map(([n, o, col]) => ({
-            type: 'bar', name: n, x: ps, y: ps.map(p => S.sum(r.filter(x => x.period === p && x.original === o).map(x => x.hours))), marker: { color: col }, hovertemplate: '%{x} : %{y:.3s} h<extra>' + n + '</extra>' })),
+          plot(el, [IN, OUT].map(([n, o, col]) => ({ type: 'bar', name: n, x: ps, y: ps.map(p => S.sum(r.filter(x => x.period === p && x.in_base === o).map(x => x.hours))), marker: { color: col }, hovertemplate: '%{x} : %{y:.3s} h<extra>' + n + '</extra>' })),
             { barmode: 'stack', yaxis: { title: { text: 'Heures' } } });
-          return 'Chaque semestre, une part importante du visionnage provient de titres qui ne sont jamais sortis en salle — invisibles dans une base box-office.';
+          const st = state.netflix.meta.stats || {};
+          return 'Part des heures réalisée par les films de la base vs le reste du catalogue. ' + Object.entries(st).map(([p, s]) => `${p} : ${s.rows} films, ${s.matched} rapprochés`).join(' · ');
         } },
-      { t: 'Top 15 des titres', sub: 'Heures de visionnage.',
+      { t: 'Top 15 des films', sub: 'Heures de visionnage.',
         ctrls: [{ k: 'p', opts: () => [['all', 'Toutes périodes'], ...periods().map(p => [p, p])] }],
         render(el, c) {
           const r = NF().filter(x => c.p === 'all' || x.period === c.p);
-          const g = [...groupBy(r, x => x.title)].map(([t, a]) => ({ t, h: S.sum(a.map(x => x.hours)), o: a[0].original, y: a[0].release_year })).sort((a, b) => b.h - a.h).slice(0, 15).reverse();
-          plot(el, [{ type: 'bar', orientation: 'h', y: g.map(x => `${x.t} (${x.y || '?'})`), x: g.map(x => x.h), marker: { color: g.map(x => x.o ? PAL.orange : PAL.cyan) },
+          const g = [...groupBy(r, x => x.title)].map(([t, a]) => ({ t, h: S.sum(a.map(x => x.hours)), o: a[0].in_base, y: a[0].release_year })).sort((a, b) => b.h - a.h).slice(0, 15).reverse();
+          plot(el, [{ type: 'bar', orientation: 'h', y: g.map(x => `${x.t}${x.y ? ' (' + x.y + ')' : ''}`), x: g.map(x => x.h), marker: { color: g.map(x => x.o ? PAL.cyan : PAL.orange) },
             text: g.map(x => big(x.h) + ' h'), textposition: 'outside', cliponaxis: false, textfont: { family: C.MONO, size: 9.5, color: PAL.ink2 }, hovertemplate: '%{y}<extra></extra>' }],
             { margin: { l: 10, r: 60, t: 10, b: 20 }, xaxis: { showticklabels: false }, yaxis: { automargin: true, tickfont: { family: C.FONT, size: 11, color: PAL.ink2 } } });
-          return `Orange = production hors salles, cyan = film sorti au cinéma.`;
+          return 'Cyan = film de la base, orange = hors base.';
         } },
-      { t: 'Genres les plus regardés', sub: 'Heures par famille de genre.',
+      { t: 'Genres les plus regardés', sub: 'Heures par famille de genre (films de la base uniquement).',
         ctrls: [{ k: 'p', opts: () => [['all', 'Toutes périodes'], ...periods().map(p => [p, p])] }],
         render(el, c) {
-          const r = NF().filter(x => c.p === 'all' || x.period === c.p);
-          const rows = FAMILIES.map(f => ({ f, h: S.sum(r.filter(x => C.famOfGenre(x.genre) === f.key).map(x => x.hours)) })).sort((a, b) => a.h - b.h);
+          const r = NF().filter(x => x.in_base && (c.p === 'all' || x.period === c.p));
+          const rows = FAMILIES.map(f => ({ f, h: S.sum(r.filter(x => { const m = state.byId.get(x.movie_id); return m && m.fam === f.key; }).map(x => x.hours)) })).sort((a, b) => a.h - b.h);
           const tot = S.sum(rows.map(x => x.h)) || 1;
           plot(el, [{ type: 'bar', orientation: 'h', y: rows.map(x => x.f.label), x: rows.map(x => x.h), marker: { color: rows.map(x => x.f.color) }, text: rows.map(x => pct(x.h / tot)), textposition: 'outside', cliponaxis: false,
             textfont: { family: C.MONO, size: 10, color: PAL.ink2 }, hovertemplate: '%{y} : %{x:.3s} h<extra></extra>' }], { margin: { l: 10, r: 40, t: 10, b: 20 }, xaxis: { showticklabels: false } });
-          return `<b>${rows[rows.length - 1].f.label}</b> concentre ${pct(rows[rows.length - 1].h / tot)} des heures.`;
+          return `<b>${rows[rows.length - 1].f.label}</b> concentre ${pct(rows[rows.length - 1].h / tot)} des heures des films de la base.`;
         } },
-      { t: 'Les films récents sont-ils les plus regardés ?', sub: 'Âge du titre au moment du semestre vs vues (log).',
+      { t: 'Les films récents sont-ils les plus regardés ?', sub: 'Âge du film au moment du semestre vs heures (log).',
         render(el) {
-          const r = NF().filter(x => x.release_year && x.views > 0);
+          const r = NF().filter(x => x.release_year && x.hours > 0);
           const age = x => Math.max(0, pYear(x.period) - x.release_year);
-          plot(el, [['Films de cinéma', false, PAL.cyan], ['Hors salles', true, PAL.orange]].map(([n, o, col]) => {
-            const a = r.filter(x => x.original === o);
-            return { type: 'scattergl', mode: 'markers', name: n, x: a.map(x => age(x) + (Math.random() - .5) * .4), y: a.map(x => x.views), text: a.map(x => `${x.title} (${x.release_year}) · ${x.period}`), hovertemplate: '%{text}<br>%{y:.3s} vues<extra></extra>', marker: { color: col, size: 5, opacity: .6 } };
-          }), { xaxis: { title: { text: 'Âge du titre (années)' } }, yaxis: { type: 'log', title: { text: 'Vues' } } });
+          plot(el, [IN, OUT].map(([n, o, col]) => {
+            const a = r.filter(x => x.in_base === o);
+            return { type: 'scattergl', mode: 'markers', name: n, x: a.map(x => age(x) + (Math.random() - .5) * .4), y: a.map(x => x.hours), text: a.map(x => `${x.title} (${x.release_year}) · ${x.period}`), hovertemplate: '%{text}<br>%{y:.3s} h<extra></extra>', marker: { color: col, size: 5, opacity: .6 } };
+          }), { xaxis: { title: { text: 'Âge du film (années)' } }, yaxis: { type: 'log', title: { text: 'Heures vues' } } });
           const old = r.filter(x => age(x) >= 5), rec = r.filter(x => age(x) < 2);
-          return corrText(r.map(age), r.map(x => x.views), 'Âge du titre', 'vues') + ` Vues médianes : ${big(med(rec.map(x => x.views)))} (< 2 ans) vs ${big(med(old.map(x => x.views)))} (≥ 5 ans).`;
+          return corrText(r.map(age), r.map(x => x.hours), 'Âge du film', 'heures vues') + ` Heures médianes : ${big(med(rec.map(x => x.hours)))} (< 2 ans) vs ${big(med(old.map(x => x.hours)))} (≥ 5 ans). Le seuil de 1 M h tronque la distribution.`;
         } },
-      { t: 'Regain de popularité', sub: 'Titres dont les vues ont le plus progressé d\'un semestre au suivant.',
+      { t: 'Regain de popularité', sub: 'Films dont les heures ont le plus progressé d\'un semestre au suivant.',
         render(el) {
           const r = NF(), ps = periods(), g = groupBy(r, x => x.title), best = [];
-          g.forEach((a, t) => { const by = new Map(a.map(x => [x.period, x.views])); for (let i = 1; i < ps.length; i++) { const v0 = by.get(ps[i - 1]), v1 = by.get(ps[i]); if (v0 > 5e4 && v1) best.push({ t, from: ps[i - 1], to: ps[i], v0, v1, g: v1 / v0, y: a[0].release_year }); } });
+          g.forEach((a, t) => { const by = new Map(a.map(x => [x.period, x.hours])); for (let i = 1; i < ps.length; i++) { const v0 = by.get(ps[i - 1]), v1 = by.get(ps[i]); if (v0 >= 2e6 && v1) best.push({ t, from: ps[i - 1], to: ps[i], v0, v1, g: v1 / v0, y: a[0].release_year }); } });
           const top = best.sort((a, b) => b.g - a.g).slice(0, 10);
-          plot(el, top.map((b, i) => ({ x: [b.from, b.to], y: [b.v0, b.v1], mode: 'lines+markers', name: `${b.t} (${b.y})`, line: { color: i < 3 ? PAL.yellow : PAL.dim, width: i < 3 ? 2 : 1 }, marker: { size: 6 }, hovertemplate: `${esc(b.t)} : %{y:.3s} vues<extra>×${f2(b.g, 1)}</extra>` })),
-            { yaxis: { type: 'log', title: { text: 'Vues' } }, showlegend: false });
-          return top.length ? `Plus forte progression : <b>${esc(top[0].t)}</b> (sorti en ${top[0].y}), vues ×${f2(top[0].g, 1)} entre ${top[0].from} et ${top[0].to}. Certains films connaissent une seconde vie des années après leur sortie.` : '';
+          plot(el, top.map((b, i) => ({ x: [b.from, b.to], y: [b.v0, b.v1], mode: 'lines+markers', name: `${b.t} (${b.y || '?'})`, line: { color: i < 3 ? PAL.yellow : PAL.dim, width: i < 3 ? 2 : 1 }, marker: { size: 6 }, hovertemplate: `${esc(b.t)} : %{y:.3s} h<extra>×${f2(b.g, 1)}</extra>` })),
+            { yaxis: { type: 'log', title: { text: 'Heures vues' } }, showlegend: false });
+          return top.length ? `Plus forte progression : <b>${esc(top[0].t)}</b>${top[0].y ? ' (sorti en ' + top[0].y + ')' : ''}, heures ×${f2(top[0].g, 1)} entre ${top[0].from} et ${top[0].to}. Seuls les films présents (≥ 1 M h) dans deux semestres consécutifs sont comparables.` : '';
         } },
-      { t: 'Succès en salle vs succès sur Netflix', sub: 'Films rapprochés : recettes mondiales vs vues Netflix cumulées.',
+      { t: 'Succès en salle vs succès sur Netflix', sub: 'Films de la base : recettes mondiales vs heures Netflix cumulées (2023–2025).',
         render(el, c, M) {
-          const ids = new Set(M.map(m => m.id));
-          const a = M.filter(m => m.hasMoney && m.netflix.length).map(m => ({ m, v: S.sum(m.netflix.map(x => x.views || 0)) })).filter(x => x.v > 0);
-          plot(el, [{ type: 'scattergl', mode: 'markers', x: a.map(x => revenue(x.m)), y: a.map(x => x.v), text: a.map(x => hoverFilm(x.m) + `<br>Netflix : ${big(x.v)} vues`), hoverinfo: 'text', marker: { color: a.map(x => TYP[x.m.type].color), size: 7, opacity: .75 } }],
-            { xaxis: MONEY_AX('Recettes en salle'), yaxis: { type: 'log', title: { text: 'Vues Netflix cumulées' } } });
-          return corrText(a.map(x => revenue(x.m)), a.map(x => x.v), 'Recettes en salle', 'vues Netflix') + ' Une association faible signifie que le streaming redistribue les cartes.';
+          const a = M.filter(m => m.hasMoney && m.netflix.length).map(m => ({ m, v: S.sum(m.netflix.map(x => x.hours || 0)) })).filter(x => x.v > 0);
+          plot(el, [{ type: 'scattergl', mode: 'markers', x: a.map(x => revenue(x.m)), y: a.map(x => x.v), text: a.map(x => hoverFilm(x.m) + `<br>Netflix : ${big(x.v)} h`), hoverinfo: 'text', marker: { color: a.map(x => TYP[x.m.type].color), size: 7, opacity: .75 } }],
+            { xaxis: MONEY_AX('Recettes en salle'), yaxis: { type: 'log', title: { text: 'Heures Netflix cumulées' } } });
+          return corrText(a.map(x => revenue(x.m)), a.map(x => x.v), 'Recettes en salle', 'heures Netflix') + ' Attention : le catalogue Netflix varie selon les pays et les droits ; un blockbuster absent du catalogue n\'apparaît pas.';
         } },
-      { t: 'Carte de chaleur : top 20 × semestre', sub: 'Vues par semestre des 20 titres les plus vus.', w: 2,
+      { t: 'Carte de chaleur : top 20 × semestre', sub: 'Heures par semestre des 20 films les plus regardés.', w: 2,
         render(el) {
           const r = NF(), ps = periods();
-          const top = [...groupBy(r, x => x.title)].map(([t, a]) => ({ t, a, v: S.sum(a.map(x => x.views || 0)) })).sort((a, b) => b.v - a.v).slice(0, 20);
-          const Z = top.map(x => ps.map(p => { const e = x.a.find(y => y.period === p); return e ? e.views : null; }));
-          plot(el, [{ type: 'heatmap', z: Z, x: ps, y: top.map(x => x.t), colorscale: SEQ, hoverongaps: false, hovertemplate: '%{y} · %{x} : %{z:.3s} vues<extra></extra>', colorbar: { thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } }],
-            { yaxis: { autorange: 'reversed' }, margin: { l: 180, r: 10, t: 10, b: 40 } });
-          return 'Les productions récentes brillent un semestre puis s\'effacent ; les films de catalogue ont une audience plus stable.' + pctMeta();
+          const top = [...groupBy(r, x => x.title)].map(([t, a]) => ({ t, a, v: S.sum(a.map(x => x.hours)) })).sort((a, b) => b.v - a.v).slice(0, 20);
+          const Z = top.map(x => ps.map(p => { const e = x.a.find(y => y.period === p); return e ? e.hours : null; }));
+          plot(el, [{ type: 'heatmap', z: Z, x: ps, y: top.map(x => x.t), colorscale: SEQ, hoverongaps: false, hovertemplate: '%{y} · %{x} : %{z:.3s} h<extra></extra>', colorbar: { thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } }],
+            { yaxis: { autorange: 'reversed' }, margin: { l: 200, r: 10, t: 10, b: 40 } });
+          return 'Cases vides : moins de 1 M d\'heures sur le semestre (ou absent du catalogue).';
         } },
     ]
   });
-
   // ---------------------------------------------------------------- 09  PROFILS
   const PVARS = [['lb', 'Budget (log)', m => lg(budget(m))], ['lr', 'Recettes (log)', m => lg(revenue(m))], ['roi', 'Rentabilité (log)', m => lg(m.roi)],
-    ['note', 'Note', m => m.vote_average], ['lv', 'Votes (log)', m => lg(m.vote_count + 1)], ['lp', 'Popularité (log)', m => lg(m.popularity + .01)],
+    ['note', 'Note', m => m.vote_average], ['lv', 'Votes (log)', m => lg(m.vote_count + 1)], ['lp', 'Vues Wiki (log)', C.lgPop],
     ['rt', 'Durée', m => m.runtime], ['yr', 'Année', m => m.year]];
   const prof = { vars: new Set(['lb', 'lr', 'roi', 'note', 'lv', 'lp']), k: 5, key: '', res: null };
   function profile(M) {
     const key = [...prof.vars].sort().join() + '|' + prof.k + '|' + M.length + '|' + state.infl;
     if (prof.key === key && prof.res) return prof.res;
     const V = PVARS.filter(v => prof.vars.has(v[0]));
-    const base = M.filter(m => m.hasMoney && m.runtime && m.vote_count > 0);
+    const base = M.filter(m => m.hasMoney && m.runtime && m.vote_count > 0 && m.popularity);
     if (V.length < 2 || base.length < 30) return null;
     const X = base.map(m => V.map(v => v[2](m))), { Z } = S.standardize(X);
     const km = S.kmeans(Z, prof.k, { seed: 5, nInit: 4 }), pca = S.pca(Z);
@@ -789,12 +806,12 @@
 
   // ---------------------------------------------------------------- 10  RÉGRESSION
   const RPRED = [['lb', 'Budget (log)', m => m.hasMoney ? lg(budget(m)) : null, 0], ['rt', 'Durée (min)', m => m.runtime, 0], ['yr', 'Année', m => m.year, 0],
-    ['nt', 'Note', m => m.vote_average, 0], ['lv', 'Votes (log)', m => lg(m.vote_count + 1), 0], ['lp', 'Popularité (log)', m => lg(m.popularity + .01), 0],
+    ['nt', 'Note', m => m.vote_average, 0], ['lv', 'Votes (log)', m => lg(m.vote_count + 1), 0], ['lp', 'Vues Wikipédia (log)', C.lgPop, 0],
     ['fr', 'Franchise', m => +(m.type === 'Franchise'), 1], ['vg', 'Adaptation JV', m => +m.is_vg, 1], ['en', 'Anglophone', m => +(m.original_language === 'en'), 1],
     ['su', 'Sortie mai–août', m => +(m.month >= 5 && m.month <= 8), 1],
     ...['Action', 'Comédie', 'Drame', 'Horreur', 'Animation', 'Science-Fiction', 'Familial', 'Thriller'].map(g => ['g_' + g, g, m => +m.genres.includes(g), 1])];
   const RTARGET = { lr: ['log10(Recettes)', m => m.hasMoney ? lg(revenue(m)) : null, v => money(10 ** v)], nt: ['Note', m => m.vote_average, v => f2(v, 2)],
-    lroi: ['log10(Rentabilité)', m => m.roi ? lg(m.roi) : null, v => '×' + f2(10 ** v, 2)], lp: ['log10(Popularité)', m => lg(m.popularity + .01), v => f2(10 ** v, 1)] };
+    lroi: ['log10(Rentabilité)', m => m.roi ? lg(m.roi) : null, v => '×' + f2(10 ** v, 2)], lp: ['log10(Vues Wikipédia)', C.lgPop, v => nf(10 ** v) + ' vues/mois'] };
   const reg = { y: 'lr', x: new Set(['lb', 'rt', 'yr', 'nt', 'fr', 'vg', 'g_Horreur', 'g_Animation', 'g_Drame']), key: '', res: null, sim: {} };
   function regression(M) {
     const tk = { lr: 'lb', nt: 'nt', lroi: 'lb', lp: 'lp' };
@@ -883,7 +900,7 @@
 
   // ---------------------------------------------------------------- 11  EXPLORATEUR
   const ex = { q: '', sort: 'vote_count', dir: -1, page: 0, cmp: [] };
-  const COLS = [['title', 'Film'], ['year', 'Année', 1], ['type', 'Type'], ['g0', 'Genre'], ['vote_average', 'Note', 1], ['vote_count', 'Votes', 1], ['budget', 'Budget', 1], ['revenue', 'Recettes', 1], ['roi', '×', 1], ['popularity', 'Popularité', 1]];
+  const COLS = [['title', 'Film'], ['year', 'Année', 1], ['type', 'Type'], ['g0', 'Genre'], ['vote_average', 'Note', 1], ['vote_count', 'Votes', 1], ['budget', 'Budget', 1], ['revenue', 'Recettes', 1], ['roi', '×', 1], ['popularity', 'Vues Wiki/mois', 1]];
   D.push({
     key: 'explorer', name: 'Explorateur', title: 'Toute la base, film par film.',
     q: 'Rechercher, trier, comparer.',
@@ -896,7 +913,7 @@
           let rows = M.filter(m => !q || m.title.toLowerCase().includes(q) || (m.director || '').toLowerCase().includes(q) || (m.collection || '').toLowerCase().includes(q));
           rows = rows.sort((a, b) => { const x = a[ex.sort], y = b[ex.sort]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * ex.dir; });
           const per = 40, pages = Math.max(1, Math.ceil(rows.length / per)); ex.page = Math.min(ex.page, pages - 1);
-          const cell = (m, k) => k === 'budget' || k === 'revenue' ? money(k === 'budget' ? budget(m) : revenue(m)) : k === 'roi' ? (m.roi ? f2(m.roi, 1) : '—') : k === 'vote_average' ? f2(m.vote_average, 1) : k === 'popularity' ? f2(m.popularity, 1) : k === 'vote_count' ? nf(m.vote_count) : k === 'type' ? `<span style="color:${TYP[m.type].color}">${m.type}</span>` : esc(m[k]);
+          const cell = (m, k) => k === 'budget' || k === 'revenue' ? money(k === 'budget' ? budget(m) : revenue(m)) : k === 'roi' ? (m.roi ? f2(m.roi, 1) : '—') : k === 'vote_average' ? f2(m.vote_average, 1) : k === 'popularity' ? nf(m.popularity) : k === 'vote_count' ? nf(m.vote_count) : k === 'type' ? `<span style="color:${TYP[m.type].color}">${m.type}</span>` : esc(m[k]);
           el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input data-exq placeholder="Filtrer par titre, réalisateur, franchise…" value="${esc(ex.q)}" style="flex:1;background:#121211;border:1px solid #2c2c2a;padding:8px 10px;color:#f1f1ed;font-size:13px"><span class="d-k">${nf(rows.length)} films</span></div>
             <div class="tblwrap" style="max-height:560px"><table class="tbl"><tr><th></th>${COLS.map(([k, l, n]) => `<th class="${n ? 'num' : ''}" data-sort="${k}">${l}${ex.sort === k ? (ex.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr>
             ${rows.slice(ex.page * per, ex.page * per + per).map(m => `<tr class="click" data-film="${m.id}"><td><button data-cmp="${m.id}" title="Ajouter au comparateur" style="color:${ex.cmp.includes(m.id) ? 'var(--accent)' : 'var(--dim)'}">⊕</button></td>${COLS.map(([k, , n]) => `<td class="${n ? 'num' : ''}">${cell(m, k)}</td>`).join('')}</tr>`).join('')}</table></div>
@@ -912,7 +929,7 @@
         render(el, c, M) {
           if (!ex.cmp.length) ex.cmp = M.filter(money$).sort((a, b) => b.vote_count - a.vote_count).slice(0, 3).map(m => m.id);
           const films = ex.cmp.map(id => state.byId.get(id)).filter(Boolean);
-          const ind = [['Budget', m => m.budget], ['Recettes', m => m.revenue], ['Rentabilité', m => m.roi], ['Note', m => m.vote_average], ['Votes', m => m.vote_count], ['Popularité', m => m.popularity], ['Durée', m => m.runtime]];
+          const ind = [['Budget', m => m.budget], ['Recettes', m => m.revenue], ['Rentabilité', m => m.roi], ['Note', m => m.vote_average], ['Votes', m => m.vote_count], ['Vues Wiki', m => m.popularity], ['Durée', m => m.runtime]];
           const dist = ind.map(([, f]) => M.map(f).filter(fin));
           const cols = [PAL.yellow, PAL.cyan, PAL.orange, PAL.violet];
           plot(el, films.map((m, i) => { const r = ind.map(([, f], j) => fin(f(m)) ? S.percentile(dist[j], f(m)) : 0); return { type: 'scatterpolar', name: `${m.title} (${m.year})`, r: [...r, r[0]], theta: [...ind.map(x => x[0]), ind[0][0]], fill: 'toself', fillcolor: hexA(cols[i], .1), line: { color: cols[i], width: 2 }, hovertemplate: '%{theta} : percentile %{r:.0f}<extra>' + esc(m.title) + '</extra>' }; }),
@@ -924,58 +941,70 @@
 
   // ---------------------------------------------------------------- 12  QUALITÉ
   D.push({
-    key: 'quality', name: 'Qualité des données', title: 'Ce que les données ne disent pas.',
-    q: 'Quelle confiance accorder aux données ? Quelles précautions méthodologiques ?',
-    intro: 'Avant toute interprétation : mesurer les valeurs manquantes, les biais de couverture et les limites des indicateurs.',
-    kpis: M => [[pct(M.filter(m => !m.budget).length / M.length), 'budgets manquants', 1], [pct(M.filter(m => !m.revenue).length / M.length), 'recettes manquantes'], [pct(M.filter(m => m.vote_count < 50).length / M.length), 'films < 50 votes']],
+    key: 'quality', name: 'Sources & qualité', title: 'D\'où viennent les données.',
+    q: 'Quelles sources, quelle couverture, quelles précautions ?',
+    intro: 'Toutes les données sont réelles et publiques. La base centrale regroupe les films IMDb sortis entre 2000 et 2025 avec au moins 20 000 votes ; les autres sources y sont rattachées par l\'identifiant IMDb (Wikidata, Wikipédia, TweetAMovie) ou par le titre (Netflix).',
+    kpis: M => [[nf(M.length), 'films dans la sélection', 1], [pct(M.filter(m => m.hasMoney).length / M.length), 'budget & recettes connus'],
+      [pct(M.filter(m => m.popularity).length / M.length), 'avec article Wikipédia'], [pct(M.filter(m => m.netflix.length).length / M.length), 'vus ≥ 1 M h sur Netflix']],
     charts: [
-      { t: 'Valeurs manquantes par variable', sub: 'Part des films sans information.',
+      { t: 'Couverture par variable', sub: 'Part des films de la sélection pour lesquels l\'information est disponible.',
         render(el, c, M) {
-          const F = [['Budget', m => !m.budget], ['Recettes', m => !m.revenue], ['Budget ou recettes', m => !m.hasMoney], ['Durée', m => !m.runtime], ['Réalisateur', m => !m.director], ['Casting', m => !(m.cast || []).length], ['IMDb id', m => !m.imdb_id], ['Données sociales', m => !m.social], ['Données Netflix', m => !m.netflix.length]];
+          const F = [['Note & votes (IMDb)', m => m.vote_count], ['Genres (IMDb)', m => m.genres.length && m.genres[0] !== 'Autre'], ['Durée (IMDb)', m => m.runtime],
+            ['Date de sortie (Wikidata)', m => m.release_date], ['Réalisateur (Wikidata)', m => m.director], ['Acteurs (Wikidata)', m => (m.cast || []).length],
+            ['Langue (Wikidata)', m => m.original_language], ['Budget (Wikidata)', m => m.budget], ['Recettes (Wikidata)', m => m.revenue], ['Budget ET recettes', m => m.hasMoney],
+            ['Franchise (Wikidata)', m => m.collection], ['Vues Wikipédia', m => m.popularity], ['Courbe autour de la sortie', m => m.social && m.social.timeline],
+            ['Tweets (TweetAMovie)', m => m.social && m.social.tweets], ['Netflix ≥ 1 M h', m => m.netflix.length]];
           const v = F.map(([, f]) => M.filter(f).length / M.length);
-          plot(el, [{ type: 'bar', orientation: 'h', y: F.map(x => x[0]), x: v, marker: { color: v.map(x => x > .5 ? PAL.orange : x > .2 ? PAL.yellow : PAL.cyan) }, text: v.map(x => pct(x)), textposition: 'outside', cliponaxis: false, textfont: { family: C.MONO, size: 10, color: PAL.ink2 }, hovertemplate: '%{y} : %{x:.1%}<extra></extra>' }],
+          plot(el, [{ type: 'bar', orientation: 'h', y: F.map(x => x[0]), x: v, marker: { color: v.map(x => x < .3 ? PAL.orange : x < .7 ? PAL.yellow : PAL.cyan) }, text: v.map(x => pct(x)), textposition: 'outside', cliponaxis: false, textfont: { family: C.MONO, size: 10, color: PAL.ink2 }, hovertemplate: '%{y} : %{x:.1%}<extra></extra>' }],
             { xaxis: { tickformat: '.0%', range: [0, 1.15] }, yaxis: { autorange: 'reversed' }, margin: { l: 10, r: 20, t: 10, b: 30 } });
-          return 'Les analyses financières ne portent que sur les films dont budget <b>et</b> recettes sont renseignés : un biais vers les productions importantes et anglophones.';
+          return 'Les analyses financières ne portent que sur les films dont budget <b>et</b> recettes (USD) sont renseignés dans Wikidata : un biais vers les productions importantes et anglophones. La franchise, les tweets et Netflix ne concernent par nature qu\'une partie des films.';
         } },
       { t: 'Couverture financière par année', sub: 'Part des films avec budget & recettes connus.',
         render(el, c, M) {
           const ys = yearsOf(M), g = groupBy(M, m => m.year);
           plot(el, [{ x: ys, y: ys.map(y => { const a = g.get(y) || []; return a.filter(money$).length / (a.length || 1); }), mode: 'lines+markers', line: { color: PAL.yellow, width: 2 }, marker: { size: 5 }, hovertemplate: '%{x} : %{y:.0%}<extra></extra>' }],
             { yaxis: { tickformat: '.0%', range: [0, 1] } });
-          return 'Les films les plus récents ont souvent des recettes encore incomplètes.';
+          return 'Les films les plus récents ont souvent des recettes incomplètes ou non encore saisies dans Wikidata.';
         } },
-      { t: 'Distribution du nombre de votes', sub: 'Échelle log — une note moyenne sur peu de votes est peu fiable.',
+      { t: 'Distribution du nombre de votes IMDb', sub: 'Échelle log — seuil d\'inclusion : 20 000 votes.',
         render(el, c, M) {
-          plot(el, [{ type: 'histogram', x: M.map(m => lg(m.vote_count + 1)), nbinsx: 50, marker: { color: PAL.cyan, line: { color: PAL.bg, width: 1 } }, hovertemplate: '%{y} films<extra></extra>' }],
-            { bargap: .02, xaxis: { title: { text: 'Votes' }, tickvals: [0, 1, 2, 3, 4, 5], ticktext: ['1', '10', '100', '1k', '10k', '100k'] }, shapes: [{ type: 'line', x0: lg(50), x1: lg(50), yref: 'paper', y0: 0, y1: 1, line: { color: PAL.yellow, dash: 'dot' } }] });
-          return 'Ligne jaune : seuil de 50 votes. Utilisez le filtre « votes minimum » pour exclure les notes peu fiables.';
+          plot(el, [{ type: 'histogram', x: M.map(m => lg(m.vote_count)), nbinsx: 50, marker: { color: PAL.cyan, line: { color: PAL.bg, width: 1 } }, hovertemplate: '%{y} films<extra></extra>' }],
+            { bargap: .02, xaxis: { title: { text: 'Votes IMDb' }, tickvals: [4.3, 4.5, 5, 5.5, 6, 6.5], ticktext: ['20k', '30k', '100k', '300k', '1M', '3M'] } });
+          return 'Le seuil de 20 000 votes écarte les films confidentiels, dont la note serait peu fiable, mais biaise la base vers les films à large audience.';
         } },
-      { t: 'Méthodologie & sources', sub: '', w: 2, html: true,
+      { t: 'Sources & méthodologie', sub: '', w: 2, html: true,
         render(el) {
+          const src = (state.meta.sources || {}), cov = state.meta.coverage || {};
           el.innerHTML = `<div class="prose">
           <h3>Sources</h3><ul>
-          <li><b>TMDB</b> (The Movie Database) — base centrale : titres, dates, budgets, recettes, genres, casting, notes, popularité, collections, mots-clés. Collecte : <code>scripts/fetch_tmdb.py</code>. <em>This product uses the TMDB API but is not endorsed or certified by TMDB.</em></li>
-          <li><b>Réseaux sociaux</b> — TweetAMovie (Mendeley Data : ~6 000 films, ~370 000 tweets) ou datasets de vues YouTube de bandes-annonces, importés via <code>scripts/import_sources.py social</code>.</li>
-          <li><b>Netflix Engagement Reports</b> — heures et vues par titre et par semestre, importés via <code>scripts/import_sources.py netflix</code>.</li></ul>
-          <h3>Rapprochement</h3><p>Identifiants IMDb/TMDB quand ils existent ; sinon titre normalisé + année (±1 an). Les cas ambigus sont exportés dans <code>data/unmatched_*.csv</code> pour vérification manuelle.</p>
+          <li><b>IMDb Non-Commercial Datasets</b> — <a href="https://datasets.imdbws.com/" target="_blank" rel="noopener">datasets.imdbws.com</a> (title.basics, title.ratings) : titre, année, durée, genres, note moyenne, nombre de votes. Usage personnel et non commercial.</li>
+          <li><b>Wikidata</b> — <a href="https://query.wikidata.org/" target="_blank" rel="noopener">query.wikidata.org</a> (CC0), rattaché par l'identifiant IMDb (P345) : budget (P2130) et recettes (P2142) en dollars US, date de sortie (P577), réalisateur (P57), acteurs (P161), série (P179) / franchise (P8345), « basé sur » un jeu vidéo (P144), langue originale (P364).</li>
+          <li><b>Wikipédia — API Wikimedia Pageviews</b> — <a href="https://wikimedia.org/api/rest_v1/" target="_blank" rel="noopener">wikimedia.org/api/rest_v1</a> : vues de l'article anglophone (utilisateurs humains), moyenne mensuelle sur ${esc(state.meta.pv_window || '12 mois')}, et vues hebdomadaires de 8 semaines avant à 12 semaines après la sortie (films sortis après août 2015).</li>
+          <li><b>TweetAMovie</b> — <a href="https://data.mendeley.com/datasets/n46hbnzhpy" target="_blank" rel="noopener">Mendeley Data, DOI 10.17632/n46hbnzhpy.1</a> : tweets en anglais mentionnant des films, avec score de sentiment (${esc(state.meta.tweets_window || 'fin 2019')}).</li>
+          <li><b>Netflix — What We Watched: A Netflix Engagement Report</b> — <a href="https://about.netflix.com/en/news/what-we-watched-a-netflix-engagement-report" target="_blank" rel="noopener">about.netflix.com</a> : heures vues par film, 5 semestres (2023-S2 → 2025-S2 ; le premier rapport, 2023-S1, ne sépare pas films et séries et a été écarté), films ≥ 1 M d'heures.</li>
+          <li><b>Inflation</b> — indice CPI-U du U.S. Bureau of Labor Statistics, série <a href="https://fred.stlouisfed.org/series/CPIAUCNS" target="_blank" rel="noopener">CPIAUCNS</a> via FRED, moyennes annuelles.</li></ul>
+          <p>Construction : <code>python scripts/build_real_data.py</code> (données générées le ${esc(state.meta.generated || '')}). ${cov.both != null ? `Couverture : ${nf(cov.both)} films avec budget et recettes, ${nf(cov.collection)} dans une franchise, ${nf(cov.vg)} adaptations de jeux vidéo.` : ''}</p>
+          <h3>Rapprochements</h3><ul>
+          <li>Wikidata, Wikipédia, TweetAMovie : par identifiant IMDb (exact).</li>
+          <li>Netflix : par titre normalisé ; si Netflix indique une date de mise en ligne éloignée de plus d'un an de l'année IMDb, le titre est considéré comme un homonyme (production Netflix).</li>
+          <li>Budget : médiane des valeurs Wikidata en USD ; recettes : valeur maximale en USD (le plus souvent les recettes mondiales).</li></ul>
           <h3>Méthodes</h3><ul>
-          <li>Corrélations de Pearson (linéaire) et Spearman (rangs, robuste aux extrêmes) ; montants et compteurs passés en log10.</li>
-          <li>Tests de Mann-Whitney pour comparer deux groupes sans hypothèse de normalité, avec taille d'effet (r rang-bisérial).</li>
+          <li>Corrélations de Pearson et de Spearman ; montants et compteurs passés en log10.</li>
+          <li>Test de Mann-Whitney avec taille d'effet (r rang-bisérial).</li>
           <li>Régression linéaire multiple (MCO), intervalles à 95 %, diagnostic des résidus.</li>
-          <li>ACP normée (diagonalisation de la matrice des corrélations, méthode de Jacobi) et K-means (k-means++), choix de k par coude et silhouette.</li>
-          <li>Inflation : indice CPI-U américain (approximatif pour 2025), activable dans les filtres.</li></ul>
+          <li>ACP normée (méthode de Jacobi) et K-means (k-means++), choix de k par la méthode du coude et la silhouette ; plus proches voisins pour les films similaires.</li></ul>
           <h3>Limites</h3><ul>
-          <li>Les recettes ne sont pas des bénéfices ; le budget de production exclut marketing et distribution.</li>
-          <li>Les notes TMDB reflètent les utilisateurs de la plateforme, pas l'ensemble des spectateurs.</li>
-          <li>Popularité TMDB, tweets et heures Netflix mesurent des choses différentes : ne pas les additionner.</li>
+          <li>Les recettes ne sont pas des bénéfices ; le budget de production exclut le marketing et la distribution.</li>
+          <li>Wikidata est collaboratif : budgets et recettes peuvent manquer, être arrondis ou ne couvrir qu'un marché.</li>
+          <li>Les notes IMDb reflètent les utilisateurs qui votent sur IMDb, pas l'ensemble des spectateurs.</li>
+          <li>Vues Wikipédia, tweets et heures Netflix mesurent des choses différentes : ne pas les additionner.</li>
+          <li>Les tweets TweetAMovie datent de fin 2019 et non de la sortie de chaque film.</li>
           <li>Toutes les relations présentées sont des <b>associations</b>, pas des effets causaux.</li></ul>
-          ${state.meta.source === 'demo' ? '<div class="warn"><b>Données de démonstration</b>Les films affichés sont fictifs (titres, franchises et personnes inventés) et servent à développer l\'interface. Lancez <code>python scripts/fetch_tmdb.py</code> avec votre clé API pour charger les vraies données.</div>' : ''}
           </div>`;
           return '';
         } },
     ]
   });
-
   D.forEach((d, i) => d.num = String(i + 1).padStart(2, '0'));
 
   // =====================================================================

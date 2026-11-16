@@ -1,10 +1,12 @@
 # CINÉMA 360 — le succès des films à l'ère du numérique
 
-Site d'analyse interactif : ouvrez **`index.html`** dans un navigateur (double-clic). Aucun serveur n'est nécessaire ; une connexion Internet suffit pour charger D3 et Plotly.
+Site d'analyse interactif sur **5 879 films réels** sortis entre 2000 et 2025. Ouvrez **`index.html`** dans un navigateur (double-clic) : aucun serveur n'est nécessaire, mais une connexion Internet l'est pour charger D3 et Plotly.
+
+> La version de démonstration, avec des données fictives, reste disponible sur la branche [`demo`](https://github.com/rayanMELZI/projet-AD/tree/demo).
 
 ## Ce que contient le site
 
-- **La carte** (au centre) : chaque point est un film. La couleur indique le genre, le type ou le cluster ; la forme, le type (rond = original, anneau = franchise, losange = jeu vidéo). Six vues animées, accessibles aussi avec les touches 1 à 6 :
+- **La carte** (au centre) : chaque point est un film. La couleur indique la famille de genre, le type ou le cluster ; la forme indique le type (rond = original, anneau = franchise, losange = adaptation de jeu vidéo) ; la taille, le nombre de votes IMDb. Six vues animées, accessibles aussi avec les touches 1 à 6 :
   - Réseau
   - Clusters
   - Orbite
@@ -12,8 +14,8 @@ Site d'analyse interactif : ouvrez **`index.html`** dans un navigateur (double-c
   - Timeline
   - ACP
 
-  Zoom à la molette, clic sur un film pour ouvrir sa fiche, `/` pour lancer la recherche.
-- **12 dossiers** (à gauche), qui regroupent plus de 70 graphiques, chacun avec une lecture chiffrée calculée automatiquement :
+  Clic sur un film : fiche détaillée avec liens IMDb et Wikipédia, courbe d'attention et films similaires. `/` lance la recherche.
+- **12 dossiers d'analyse** (à gauche), avec plus de 70 graphiques, chacun accompagné d'une lecture chiffrée calculée automatiquement :
   1. Box-office
   2. Genres
   3. Popularité
@@ -23,60 +25,66 @@ Site d'analyse interactif : ouvrez **`index.html`** dans un navigateur (double-c
   7. Réseaux sociaux
   8. Streaming
   9. Profils (K-means + ACP)
-  10. Laboratoire de régression (avec simulateur)
-  11. Explorateur et comparateur
-  12. Qualité des données et méthodologie
-- **Filtres globaux** : période, type de film, familles de genres, nombre minimum de votes, langue, dollars constants. On peut aussi exporter la sélection en CSV.
-- **Mode présentation** : un diaporama de 17 diapositives pour la soutenance. On avance avec les flèches du clavier.
+  10. Laboratoire de régression
+  11. Explorateur
+  12. Sources & qualité
+- **Filtres globaux** (période, type, genres, votes, langue, dollars constants) et export CSV.
+- **Mode présentation** : 17 diapositives pour la soutenance.
 
-## Données
+## Données — sources réelles et publiques
 
-### ⚠️ État actuel : données fictives
+Toutes les données sont produites par `scripts/build_real_data.py`, à partir de sources publiques qui ne demandent aucune clé :
 
-Les données présentes dans `data/` **ne viennent d'aucune source réelle**. Le script `scripts/generate_demo_data.py` les a générées aléatoirement (graine fixe, 42) :
-
-- 3 198 films de 2000 à 2025, avec des titres, franchises, réalisateurs et acteurs inventés ;
-- des indicateurs sociaux pour 700 films ;
-- 1 066 lignes d'engagement de type Netflix.
-
-Les distributions (budgets, recettes, notes, évolution des genres, effet COVID…) ont été réglées à la main pour paraître plausibles. Elles ne sont calibrées sur aucune base. Ces données servent uniquement à construire et tester l'interface : **aucun chiffre affiché ne peut être cité comme résultat**. Le site affiche un bandeau « Données de démonstration » tant qu'elles sont chargées.
-
-La seule donnée réelle du projet est l'indice des prix CPI-U utilisé pour la correction de l'inflation. Il est saisi à la main (valeurs approximatives) dans `site/js/core.js` et dans `scripts/generate_demo_data.py`, à vérifier avec le fichier officiel du BLS (voir ci-dessous).
-
-### Sources réelles à utiliser
-
-| Dimension | Source | Contenu | Limites |
+| Source | Données utilisées | Rattachement | Couverture (5 879 films) |
 |---|---|---|---|
-| Cinéma (base centrale) | [API TMDB](https://developer.themoviedb.org/docs/getting-started) — gratuite, clé requise | Titres, dates, budget, recettes, genres, casting, notes, votes, popularité, collections (franchises), mots-clés (dont « based on video game », id 41645), identifiants IMDb | Budget/recettes souvent manquants pour les petits films ; notes = utilisateurs TMDB uniquement |
-| Jeux vidéo | TMDB (mot-clé 41645) + vérification manuelle | Variable `is_vg` | Le mot-clé oublie certains films et en inclut à tort : liste à contrôler |
-| Réseaux sociaux | [TweetAMovie Dataset — Mendeley Data](https://data.mendeley.com/datasets/n46hbnzhpy) (DOI 10.17632/n46hbnzhpy.1) | ~6 000 films, ~368 700 tweets, popularité IMDb hebdomadaire (fichiers MovieReg.csv, MovieTPop.csv, Tweets.csv) | Popularité temporelle limitée à déc. 2019 – janv. 2020 : pas de courbe de buzz avant/après sortie pour la plupart des films |
-| Réseaux sociaux (alternative) | [Movie Metadata and Performance Dataset — Mendeley Data](https://data.mendeley.com/datasets/tdrn326z96) | Métadonnées et indicateurs de performance des films | À évaluer selon les colonnes disponibles |
-| Streaming | [Netflix — What We Watched (Engagement Reports)](https://about.netflix.com/en/news/what-we-watched-a-netflix-engagement-report) ; éditions suivantes : [S2 2023](https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2023), [S1 2024](https://about.netflix.com/news/what-we-watched-the-first-half-of-2024), [S2 2024](https://about.netflix.com/news/what-we-watched-the-second-half-of-2024), [S1 2025](https://about.netflix.com/news/what-we-watched-the-first-half-of-2025) | Heures vues, vues, durée, date de sortie, par titre et par semestre (> 18 000 titres) | Seulement depuis 2023 ; rapprochement avec TMDB par titre + année |
-| Inflation | [BLS — CPI-U historique, moyenne annuelle](https://www.bls.gov/cpi/tables/supplemental-files/) (série CUUR0000SA0) | Indice des prix US 1913 → aujourd'hui | Indice américain, appliqué à des recettes mondiales |
+| [IMDb Non-Commercial Datasets](https://datasets.imdbws.com/) (`title.basics`, `title.ratings`) | Titre, année, durée, genres, note moyenne, nombre de votes | Base centrale : films de 2000 à 2025 avec au moins 20 000 votes | 100 % |
+| [Wikidata](https://query.wikidata.org/) (CC0) | Budget (P2130) et recettes (P2142) en USD, date de sortie au jour près (P577), réalisateur (P57), acteurs (P161), franchise (P8345) ou série (P179), adaptation d'un jeu vidéo (P144), langue originale (P364) | Identifiant IMDb (P345) | Budget et recettes : 1 505 films (26 %) · franchise : 841 · date précise : 87 % |
+| [Wikimedia Pageviews API](https://wikimedia.org/api/rest_v1/) | Vues de l'article Wikipédia anglophone : moyenne mensuelle sur 12 mois (attention en ligne), et vues hebdomadaires de 8 semaines avant à 12 semaines après la sortie | Article lié dans Wikidata | 5 847 films avec article · 2 023 courbes autour de la sortie (films sortis après août 2015) |
+| [TweetAMovie — Mendeley Data](https://data.mendeley.com/datasets/n46hbnzhpy) (DOI 10.17632/n46hbnzhpy.1) | 368 726 tweets en anglais (25 nov. 2019 → 12 janv. 2020) : nombre, favoris, retweets, sentiment | Identifiant IMDb | 3 438 films |
+| [Netflix — What We Watched](https://about.netflix.com/en/news/what-we-watched-a-netflix-engagement-report) (rapports [S2 2023](https://about.netflix.com/en/news/what-we-watched-the-second-half-of-2023), [S1 2024](https://about.netflix.com/news/what-we-watched-the-first-half-of-2024), [S2 2024](https://about.netflix.com/news/what-we-watched-the-second-half-of-2024), [S1 2025](https://about.netflix.com/news/what-we-watched-the-first-half-of-2025), S2 2025) | Heures vues par film et par semestre (films ≥ 1 M d'heures) | Titre normalisé + année | Environ 1 600 films de la base par semestre |
+| [BLS CPI-U via FRED](https://fred.stlouisfed.org/series/CPIAUCNS) (série CPIAUCNS) | Indice des prix américain, moyennes annuelles | — | Option « dollars constants » |
 
-Pour TMDB, la mention suivante est obligatoire : *This product uses the TMDB API but is not endorsed or certified by TMDB.*
+L'API TMDB n'est pas utilisée : elle demande une clé, alors que toutes les sources ci-dessus sont accessibles librement.
 
-Pour passer aux vraies données :
+### Choix et limites
 
-```powershell
-$env:TMDB_API_KEY = "votre_cle"           # themoviedb.org > Paramètres > API
-python scripts/fetch_tmdb.py --start 2000 --end 2025 --per-year 150
-pip install pandas openpyxl
-python scripts/import_sources.py netflix rapport.xlsx --period 2024-S1
-python scripts/import_sources.py social tweets.csv --map tweets=nb_tweets trailer_views=views
+- **Budget et recettes** : médiane des budgets en USD, et valeur maximale des recettes (en général les recettes mondiales). Wikidata est collaboratif, donc ces valeurs peuvent manquer, être arrondies ou ne couvrir qu'un marché. Les analyses financières portent sur les 1 505 films complets, ce qui biaise l'échantillon vers les grosses productions.
+- **Acteurs** : Wikidata ne classe pas le casting. On retient les 3 acteurs les plus présents dans Wikipédia (nombre d'articles dans toutes les langues), une approximation des têtes d'affiche.
+- **Franchises** : les « séries » Wikidata qui sont en réalité des listes (« BBC's 100 Greatest Films », catalogues de studios) sont exclues.
+- **Jeux vidéo** : Wikidata (P144), complété par une liste vérifiée à la main dans le script (`MANUAL_VG`), avec une exclusion (*Battleship*, adapté d'un jeu de société). Total : 51 films.
+- **Netflix** : le premier rapport (2023-S1) ne sépare pas films et séries, il est donc écarté. Restent 5 semestres. Un titre Netflix dont la date de mise en ligne est éloignée de plus d'un an de l'année IMDb est traité comme un homonyme.
+- **Tweets** : collectés fin 2019, et non à la sortie de chaque film. Ils mesurent la conversation à ce moment-là.
+- **Inflation** : l'indice d'octobre 2025 n'a pas été publié (shutdown fédéral), donc la moyenne 2025 porte sur 11 mois.
+- Toutes les relations présentées sont des **associations**, pas des effets causaux.
+
+### Régénérer les données
+
+```bash
+pip install pandas requests openpyxl
+python scripts/build_real_data.py          # ~45 min la première fois, quelques secondes ensuite (cache)
 ```
 
-Les scripts produisent `data/movies.js`, `data/social.js` et `data/netflix.js` (lus par le site), ainsi que `data/movies.csv` pour Pandas.
+Les téléchargements bruts sont mis en cache dans `data/raw/` (non versionné). Le script respecte les limites de débit de Wikidata et de Wikimedia. Si une requête échoue, il le signale et ne produit pas de données silencieusement fausses : il suffit de le relancer.
+
+Fichiers produits, lus par le site :
+- `data/movies.js` ;
+- `data/social.js` ;
+- `data/netflix.js` ;
+- `data/cpi.js` ;
+- `data/movies.csv`, pour Pandas.
+
+Mention IMDb : *Information courtesy of IMDb (https://www.imdb.com). Used with permission.* Les jeux de données IMDb sont réservés à un usage personnel et non commercial, ce qui convient à ce projet universitaire.
 
 ## Structure
 
 ```
-index.html                 page unique
-site/css/style.css         thème
-site/js/stats.js           corrélations, OLS, Mann-Whitney, K-means, ACP, k-NN
-site/js/core.js            état, filtres, formats, thème Plotly
-site/js/map.js             carte D3 / canvas
-site/js/dossiers.js        les 12 dossiers et leurs graphiques
-site/js/ui.js              panneaux, recherche, fiche film, présentation
-scripts/                   collecte et préparation des données (Python)
+index.html                    page unique
+site/css/style.css            thème
+site/js/stats.js              corrélations, OLS, Mann-Whitney, K-means, ACP, k-NN
+site/js/core.js               état, filtres, formats, thème Plotly
+site/js/map.js                carte D3 / canvas
+site/js/dossiers.js           les 12 dossiers et leurs graphiques
+site/js/ui.js                 panneaux, recherche, fiche film, présentation
+scripts/build_real_data.py    collecte et assemblage des données réelles
+data/                         données générées
 ```

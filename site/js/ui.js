@@ -93,7 +93,7 @@
     const nFr = M.filter(m => m.type === 'Franchise').length, nVg = M.filter(m => m.is_vg).length;
     const lede = FAMILIES.map(f => `<em style="color:${f.color}">${f.label.toLowerCase()}</em>`).join(', ');
     $('#right').innerHTML = `
-      <div class="r-head"><span class="kicker">INDEX / VUE D'ENSEMBLE</span><span class="kicker">${state.meta.source === 'demo' ? 'DÉMO' : 'TMDB'} ${esc(state.meta.generated || '')}</span></div>
+      <div class="r-head"><span class="kicker">INDEX / VUE D'ENSEMBLE</span><span class="kicker">IMDb · WIKIDATA · ${esc(state.meta.generated || '')}</span></div>
       <h1 class="r-title">Le box-office, cartographié.</h1>
       <p class="r-q">Qu'est-ce qui fait le succès d'un film à l'ère des franchises, des réseaux sociaux et du streaming ?</p>
       <div class="kpis"><div class="kpi"><b>${nf(M.length)}</b><span>films</span></div><div class="kpi"><b>${nf(nFr)}</b><span>franchises</span></div><div class="kpi"><b>${nf(nVg)}</b><span>jeux vidéo</span></div></div>
@@ -102,7 +102,7 @@
       <ul class="flows">${famRev.map(r => `<li data-fam="${r.f.key}"><i style="background:${r.f.color}"></i><span>${r.f.label} <small style="color:var(--dim)">· ${pct(r.v / (tot || 1))}</small></span><b>${money(r.v)}</b></li>`).join('')}</ul>
       <p class="r-small">Recettes mondiales des ${nf(mm.length)} films dont budget et recettes sont connus (${pct(mm.length / (M.length || 1))} de la sélection), par famille de genre principal. Les recettes ne sont pas des bénéfices.</p>
       <div class="sec"><div class="lh">SORTIES PAR AN ET PAR TYPE</div><div class="spark" id="spark"></div></div>
-      <p class="r-lede">Chaque point de la carte est un film, coloré par famille de genre : ${lede}. Cercle plein = film original, anneau = franchise, losange = adaptation de jeu vidéo.</p>
+      <p class="r-lede">Chaque point de la carte est un film, coloré par famille de genre : ${lede}. Cercle plein = film original, anneau = franchise, losange = adaptation de jeu vidéo ; taille = nombre de votes IMDb.</p>
       <div class="sec"><div class="lh">POUR COMMENCER</div><ul class="sim">
         ${[['boxoffice', 'Un gros budget garantit-il le succès ?'], ['popularity', 'Populaire = bien noté ?'], ['gaming', 'Les adaptations de jeux vidéo réussissent-elles ?'], ['social', 'Le buzz fait-il le succès ?'], ['streaming', 'Le streaming a-t-il changé nos habitudes ?']]
           .map(([k, q]) => `<li><button data-open="${k}">${q}<small>→</small></button></li>`).join('')}</ul></div>`;
@@ -117,7 +117,7 @@
   }
 
   // ---------------- fiche film ----------------
-  const SIMF = [m => m.vote_average, m => Math.log10(m.vote_count + 1), m => Math.log10(m.popularity + .01), m => m.year, m => m.runtime || 105];
+  const SIMF = [m => m.vote_average, m => Math.log10(m.vote_count + 1), m => Math.log10(m.popularity || 300), m => m.year, m => m.runtime || 110];
   let simZ = null;
   function similar(m, k = 6) {
     if (!simZ) simZ = S.standardize(state.all.map(x => SIMF.map(f => f(x)))).Z;
@@ -131,7 +131,7 @@
   function filmCard(m) {
     const peers = state.all.filter(x => x.fam === m.fam);
     const pr = (f, v) => { const a = peers.map(f).filter(x => x != null && isFinite(x)); return v == null || !isFinite(v) ? null : S.percentile(a, v); };
-    const bars = [['Budget', m.budget, x => x.budget], ['Recettes', m.revenue, x => x.revenue], ['Rentabilité', m.roi, x => x.roi], ['Note', m.vote_average, x => x.vote_average], ['Votes', m.vote_count, x => x.vote_count], ['Popularité', m.popularity, x => x.popularity]]
+    const bars = [['Budget', m.budget, x => x.budget], ['Recettes', m.revenue, x => x.revenue], ['Rentabilité', m.roi, x => x.roi], ['Note', m.vote_average, x => x.vote_average], ['Votes IMDb', m.vote_count, x => x.vote_count], ['Vues Wikipédia', m.popularity, x => x.popularity]]
       .map(([l, v, f]) => { const p = pr(f, v); return `<div class="pctbar"><span>${l}</span><div class="tr"><i style="width:${p || 0}%"></i></div><em>${p == null ? '—' : Math.round(p)}</em></div>`; }).join('');
     const sims = similar(m);
     const t = TYP[m.type];
@@ -143,17 +143,19 @@
         Réalisation <b>${esc(m.director || '—')}</b><br>Avec <b>${esc((m.cast || []).join(', ') || '—')}</b></div>
       <div class="grid2"><div><span>Budget</span><b>${money(budget(m))}</b></div><div><span>Recettes</span><b>${money(revenue(m))}</b></div>
         <div><span>Rentabilité</span><b style="color:${m.roi >= 2.5 ? 'var(--accent)' : m.roi && m.roi < 1 ? 'var(--orange)' : 'inherit'}">${m.roi ? '×' + f2(m.roi, 2) : '—'}</b></div>
-        <div><span>Note TMDB</span><b>${f2(m.vote_average)}</b></div><div><span>Votes</span><b>${nf(m.vote_count)}</b></div><div><span>Popularité</span><b>${f2(m.popularity)}</b></div></div>
+        <div><span>Note IMDb</span><b>${f2(m.vote_average)}</b></div><div><span>Votes IMDb</span><b>${nf(m.vote_count)}</b></div><div><span>Vues Wiki / mois</span><b>${m.popularity ? nf(m.popularity) : '—'}</b></div></div>
+      <div class="film-meta">${C.links(m)}${m.release_date ? ' · sortie le ' + esc(m.release_date) : ''}</div>
       <div class="sec"><div class="lh">PERCENTILE DANS SA FAMILLE (${FAM[m.fam].label.toUpperCase()})</div>${bars}</div>
-      ${m.social ? `<div class="sec"><div class="lh">BUZZ · ${nf(m.social.tweets)} MENTIONS · ${big(m.social.trailer_views)} VUES BA</div><div class="spark" id="film-buzz"></div></div>` : ''}
-      ${m.netflix.length ? `<div class="sec"><div class="lh">NETFLIX · VUES PAR SEMESTRE</div><div class="spark" id="film-nf"></div></div>` : ''}
-      ${(m.keywords || []).length ? `<div class="sec"><div class="lh">MOTS-CLÉS</div><div class="chips">${m.keywords.map(k => `<span class="chip">${esc(k)}</span>`).join('')}</div></div>` : ''}
+      ${m.social && m.social.timeline ? `<div class="sec"><div class="lh">VUES WIKIPÉDIA AUTOUR DE LA SORTIE (SEMAINES)</div><div class="spark" id="film-buzz"></div></div>` : ''}
+      ${m.social && m.social.tweets ? `<div class="sec"><div class="lh">TWEETAMOVIE (FIN 2019)</div><div class="film-meta">${nf(m.social.tweets)} tweets · ${nf(m.social.favorites)} favoris · sentiment moyen ${f2(m.social.sentiment, 2)} · ${pct(m.social.pos_share)} positifs</div></div>` : ''}
+      ${m.netflix.length ? `<div class="sec"><div class="lh">NETFLIX · HEURES VUES PAR SEMESTRE</div><div class="spark" id="film-nf"></div></div>` : ''}
+      ${m.vg_source ? `<div class="sec"><div class="lh">ADAPTÉ DU JEU VIDÉO</div><div class="chips"><span class="chip">${esc(m.vg_source)}</span></div></div>` : ''}
       <div class="sec"><div class="lh">FILMS SIMILAIRES (k-NN)</div><ul class="sim">${sims.map(s => `<li><button data-film="${s.id}">${esc(s.title)}<small>${s.year} · ${f2(s.vote_average)}</small></button></li>`).join('')}</ul></div>`;
     $('#film-back').onclick = () => { state.selected = null; emit('select', null); emit('redraw'); };
     $('#right').querySelectorAll('[data-film]').forEach(b => b.onclick = () => emit('focus', +b.dataset.film));
-    if (m.social && m.social.timeline) plot('film-buzz', [{ type: 'bar', x: m.social.weeks, y: m.social.timeline, marker: { color: m.social.weeks.map(w => w === 0 ? PAL.yellow : w < 0 ? PAL.violet : PAL.cyan) }, hovertemplate: 'S%{x} : %{y:,}<extra></extra>' }],
+    if (m.social && m.social.timeline) plot('film-buzz', [{ type: 'bar', x: range(-8, 12), y: m.social.timeline, marker: { color: range(-8, 12).map(w => w === 0 ? PAL.yellow : w < 0 ? PAL.violet : PAL.cyan) }, hovertemplate: 'S%{x} : %{y:,} vues<extra></extra>' }],
       { margin: { l: 34, r: 4, t: 4, b: 20 }, xaxis: { tickfont: { size: 9 } }, yaxis: { tickfont: { size: 9 } } });
-    if (m.netflix.length) { const r = [...m.netflix].sort((a, b) => a.period.localeCompare(b.period)); plot('film-nf', [{ type: 'bar', x: r.map(x => x.period), y: r.map(x => x.views), marker: { color: PAL.orange }, hovertemplate: '%{x} : %{y:.3s} vues<extra></extra>' }], { margin: { l: 34, r: 4, t: 4, b: 20 }, xaxis: { tickfont: { size: 9 } }, yaxis: { tickfont: { size: 9 } } }); }
+    if (m.netflix.length) { const r = [...m.netflix].sort((a, b) => a.period.localeCompare(b.period)); plot('film-nf', [{ type: 'bar', x: r.map(x => x.period), y: r.map(x => x.hours), marker: { color: PAL.orange }, hovertemplate: '%{x} : %{y:.3s} h<extra></extra>' }], { margin: { l: 34, r: 4, t: 4, b: 20 }, xaxis: { tickfont: { size: 9 } }, yaxis: { tickfont: { size: 9 } } }); }
   }
   on('select', m => { if (m) filmCard(m); else overview(); });
 
@@ -194,7 +196,7 @@
     DOS.close(); box.hidden = false;
     body.innerHTML = `<div class="d-k">INDEX · ${DOS.D.length} DOSSIERS · ${nf(state.M.length)} FILMS</div><h1 class="d-title">CINÉMA 360</h1>
       <p class="d-q">Le succès des films à l'ère du numérique.</p>
-      <p class="d-intro">Une base centrale de films TMDB, enrichie de données sur les adaptations de jeux vidéo, les réseaux sociaux et le streaming. Chaque dossier répond à une question ; la carte permet d'explorer les films un par un.</p>
+      <p class="d-intro">Une base centrale de films IMDb, enrichie par Wikidata (budget, recettes, franchises, adaptations de jeux vidéo), Wikipédia (attention en ligne), TweetAMovie (tweets) et les rapports d'engagement Netflix (streaming). Chaque dossier répond à une question ; la carte permet d'explorer les films un par un.</p>
       <div class="index-grid">${DOS.D.map(d => `<button class="index-card" data-open="${d.key}"><span class="d-k">DOSSIER ${d.num} · ${d.charts.length} ANALYSES</span><h4>${d.name}</h4><span class="q">${d.q}</span></button>`).join('')}</div>`;
     body.querySelectorAll('[data-open]').forEach(b => b.onclick = () => DOS.open(b.dataset.open));
     emit('dossier', '__index');
@@ -250,22 +252,22 @@
         const M = state.M;
         box.innerHTML = `<div><div class="kicker">PROJET D'ANALYSE DE DONNÉES · ${state.f.y0}–${state.f.y1}</div><h1>CINÉMA<b>·</b>360</h1>
           <p>Le succès des films à l'ère du numérique</p><div class="kpis" style="max-width:640px;margin:30px auto 0;text-align:left">
-          <div class="kpi"><b>${nf(M.length)}</b><span>films</span></div><div class="kpi"><b>${DOS.D.length}</b><span>dossiers</span></div><div class="kpi"><b>4</b><span>sources</span></div></div></div>`;
+          <div class="kpi"><b>${nf(M.length)}</b><span>films</span></div><div class="kpi"><b>${DOS.D.length}</b><span>dossiers</span></div><div class="kpi"><b>6</b><span>sources réelles</span></div></div></div>`;
         return;
       }
       if (s.end) {
         const M = state.M, mm = M.filter(m => m.hasMoney);
-        const rs = S.spearman(mm.map(budget), mm.map(revenue)), rp = S.spearman(M.filter(m => m.vote_count >= 20).map(m => m.popularity), M.filter(m => m.vote_count >= 20).map(m => m.vote_average));
+        const rs = S.spearman(mm.map(budget), mm.map(revenue)), rp = S.spearman(M.filter(m => m.popularity).map(m => m.popularity), M.filter(m => m.popularity).map(m => m.vote_average));
         const frs = S.sum(mm.filter(m => m.collection).map(revenue)) / S.sum(mm.map(revenue));
         box.innerHTML = `<div style="max-width:980px;text-align:left"><div class="kicker">CONCLUSIONS</div><h1 style="font-size:64px">Ce qu'il faut retenir.</h1>
           <ul class="prose" style="font-size:19px;line-height:1.7;max-width:none">
           <li>Budget et recettes sont fortement associés (ρ = ${f2(rs, 2)}), mais la <b>rentabilité</b> est très dispersée.</li>
-          <li>La popularité en ligne ne prédit que faiblement la note (ρ = ${f2(rp, 2)}).</li>
+          <li>L'attention en ligne (vues Wikipédia) et la note IMDb : ρ = ${f2(rp, 2)}.</li>
           <li>Les franchises captent <b style="color:var(--accent)">${pct(frs)}</b> des recettes.</li>
-          <li>Les adaptations de jeux vidéo progressent en nombre ; leur réception critique reste en retrait.</li>
-          <li>Buzz et succès vont ensemble — sans que l'on puisse parler de causalité.</li>
-          <li>Le streaming mesure un autre succès : celui des titres qui durent.</li></ul>
-          ${state.meta.source === 'demo' ? '<p class="kicker" style="color:var(--orange)">Chiffres calculés sur les données de démonstration.</p>' : ''}</div>`;
+          <li>Adaptations de jeux vidéo : ${nf(M.filter(m => m.is_vg).length)} films, note médiane ${f2(S.median(M.filter(m => m.is_vg).map(m => m.vote_average)), 1)} contre ${f2(S.median(M.filter(m => !m.is_vg).map(m => m.vote_average)), 1)} pour les autres.</li>
+          <li>Attention en ligne et succès vont ensemble — sans que l'on puisse parler de causalité.</li>
+          <li>Le streaming mesure un autre succès, largement porté par des films absents des salles.</li></ul>
+          <p class="kicker">Sources : IMDb · Wikidata · Wikipédia · TweetAMovie · Netflix · BLS/FRED</p></div>`;
         return;
       }
       const d = DOS.D.find(x => x.key === s.d), ch = d.charts[s.c];
@@ -293,9 +295,8 @@
     if (!window.d3 || !window.Plotly) {
       document.body.innerHTML = '<p style="padding:40px;font-family:monospace;color:#e8ff00">Impossible de charger D3 / Plotly : une connexion Internet est nécessaire au premier chargement.</p>'; return;
     }
-    if (!state.all.length) { $('#right').innerHTML = '<p class="r-small" style="padding-top:30px">Aucune donnée : lancez <code>python scripts/generate_demo_data.py</code> ou <code>scripts/fetch_tmdb.py</code>.</p>'; return; }
-    $('#demo-flag').hidden = state.meta.source !== 'demo';
-    $('#brand-sub').textContent = `BASE DE DONNÉES / ${state.Y0}–${state.Y1} · ${state.meta.source === 'demo' ? 'MODE DÉMO' : 'SOURCE TMDB'}`;
+    if (!state.all.length) { $('#right').innerHTML = '<p class="r-small" style="padding-top:30px">Aucune donnée : lancez <code>python scripts/build_real_data.py</code>.</p>'; return; }
+    $('#brand-sub').textContent = `BASE DE DONNÉES / ${state.Y0}–${state.Y1} · IMDb · WIKIDATA · NETFLIX`;
     renderFiles(); initFilters(); initColor(); initSearch(); initNav();
     on('filter', () => { badge(); renderLegend(); if (!state.selected) overview(); });
     on('color', () => { syncColor && syncColor(); renderLegend(); });

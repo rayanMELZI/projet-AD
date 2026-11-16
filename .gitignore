@@ -7,3 +7,6 @@ __pycache__/
 .env
 .DS_Store
 Thumbs.db
+
+# téléchargements bruts (IMDb, Wikidata, Wikipédia, TweetAMovie, Netflix) — régénérables
+data/raw/

@@ -148,6 +148,8 @@ input[type=range] { width: 100%; accent-color: var(--accent); height: 18px; marg
 .view-pill:hover { border-color: var(--ink); }
 .view-pill.on { background: var(--ink); color: var(--accent-ink); border-color: var(--ink); }
 .view-pill.on i { background: var(--accent-ink); }
+#right a, .prose a { color: var(--accent); text-decoration: none; border-bottom: 1px solid rgba(232,255,0,.35); }
+#right a:hover, .prose a:hover { border-color: var(--accent); }
 #demo-flag { position: absolute; left: 18px; bottom: 18px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .1em; color: var(--orange); border: 1px solid rgba(255,92,43,.5); padding: 4px 8px; text-transform: uppercase; }
 
 /* ---------- colonne droite ---------- */
