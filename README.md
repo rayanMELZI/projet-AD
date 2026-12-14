@@ -6,30 +6,27 @@ Site d'analyse interactif sur **5 879 films réels** sortis entre 2000 et 2025. 
 
 ## Ce que contient le site
 
-- **La carte** (au centre) : chaque point est un film. La couleur indique la famille de genre, le type ou le cluster ; la forme indique le type (rond = original, anneau = franchise, losange = adaptation de jeu vidéo) ; la taille, le nombre de votes IMDb. Six vues animées, accessibles aussi avec les touches 1 à 6 :
-  - Réseau
-  - Clusters
-  - Orbite
-  - Box-office
-  - Timeline
-  - ACP
+Le site est mis en scène comme une salle de cinéma.
 
-  Clic sur un film : fiche détaillée avec liens IMDb et Wikipédia, courbe d'attention et films similaires. `/` lance la recherche.
-- **12 dossiers d'analyse** (à gauche), avec plus de 70 graphiques, chacun accompagné d'une lecture chiffrée calculée automatiquement :
-  1. Box-office
-  2. Genres
-  3. Popularité
-  4. Franchises
-  5. Talents
-  6. Jeux vidéo
-  7. Réseaux sociaux
-  8. Streaming
-  9. Profils (K-means + ACP)
-  10. Laboratoire de régression
-  11. Explorateur
-  12. Sources & qualité
-- **Filtres globaux** (période, type, genres, votes, langue, dollars constants) et export CSV.
-- **Mode présentation** : 17 diapositives pour la soutenance.
+- **Le hall** (accueil) : l'enseigne, les chiffres clés, le programme « À l'affiche ce soir » et les attractions.
+- **La salle** : chaque fauteuil est un film, coloré par famille de genre, type ou profil K-means. Le dossier doré indique une franchise, le losange une adaptation de jeu vidéo. Dans chaque rangée, les films les plus votés occupent les places du centre. Cinq placements animés, accessibles aussi avec les touches 1 à 5 :
+  - par année (2025 au premier rang) ;
+  - par genre ;
+  - par box-office ;
+  - par note IMDb ;
+  - par profil (K-means).
+
+  Un clic sur un fauteuil ouvre le **billet** du film : rang et fauteuil, chiffres, percentiles, courbe d'attention Wikipédia, Netflix, films similaires, liens IMDb et Wikipédia. `/` lance la recherche.
+- **Le programme** : les 12 dossiers d'analyse (plus de 70 graphiques, chacun avec une lecture chiffrée calculée automatiquement), rangés en 4 actes qui suivent la vie d'un film :
+  - Acte I, *Le projet* : Genres, Franchises, Talents, Jeux vidéo ;
+  - Acte II, *La sortie* : Box-office, Popularité ;
+  - Acte III, *La seconde vie* : Réseaux sociaux, Streaming ;
+  - Acte IV, *Le verdict* : Profils (K-means + ACP), Laboratoire de régression ;
+  - Coulisses : Explorateur, Sources & qualité.
+- **Le studio** : « Produisez votre film ». On choisit le genre, le budget, la durée, la date de sortie, franchise ou jeu vidéo. Une régression (MCO sur log des recettes, uniquement des variables connues avant la sortie) prédit les recettes, avec une fourchette, un verdict et des films réels comparables.
+- **Les jeux** : « Devine le box-office » (quiz en 6 questions) et « Le duel » (deux films comparés indicateur par indicateur).
+- **La billetterie** (filtres globaux : période, type, genres, votes, langue, dollars constants) et l'export CSV.
+- **La projection** : le diaporama de soutenance, découpé en actes, avec des rideaux entre les actes.
 
 ## Données — sources réelles et publiques
 
@@ -82,9 +79,10 @@ index.html                    page unique
 site/css/style.css            thème
 site/js/stats.js              corrélations, OLS, Mann-Whitney, K-means, ACP, k-NN
 site/js/core.js               état, filtres, formats, thème Plotly
-site/js/map.js                carte D3 / canvas
+site/js/salle.js              la salle : plan de fauteuils D3 / canvas, placements
 site/js/dossiers.js           les 12 dossiers et leurs graphiques
-site/js/ui.js                 panneaux, recherche, fiche film, présentation
+site/js/attractions.js        le studio (simulateur), le quiz et le duel
+site/js/ui.js                 navigation (hall, actes), filtres, billet, recherche, projection
 site/vendor/                  D3 7.9.0 et Plotly 2.35.2 (licences BSD / MIT)
 scripts/build_real_data.py    collecte et assemblage des données réelles
 data/                         données générées

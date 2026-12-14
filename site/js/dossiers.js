@@ -9,8 +9,8 @@
   const f2 = (v, d = 2) => fin(v) ? v.toFixed(d).replace('.', ',') : '—';
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
   const med = a => S.median(a.filter(fin));
-  const SEQ = [[0, '#121211'], [0.35, '#3d4410'], [0.7, '#a7b800'], [1, '#e8ff00']];
-  const DIV = [[0, '#4f9dff'], [0.5, '#1e1e1c'], [1, '#ff5c2b']];
+  const SEQ = [[0, '#1b0c10'], [0.35, '#4a2a12'], [0.7, '#b8862e'], [1, '#f5d78e']];
+  const DIV = [[0, '#4f9dff'], [0.5, '#2a1519'], [1, '#ff8a3d']];
   const money$ = m => m.hasMoney;
   const ROI_TICKS = { tickvals: [-1, lg(0.5), 0, lg(2.5), 1, lg(50), 2], ticktext: ['×0,1', '×0,5', '×1', '×2,5', '×10', '×50', '×100'] };
   const MONEY_AX = (t) => ({ type: 'log', title: { text: t }, tickvals: [1e4, 1e5, 1e6, 1e7, 1e8, 1e9], ticktext: ['10K', '100K', '1M', '10M', '100M', '1B'], tickprefix: '$' });
@@ -45,7 +45,7 @@
         [pct(roi.filter(r => r >= 2.5).length / roi.length), 'films « rentables » (≥ ×2,5)']];
     },
     charts: [
-      { t: 'Budget vs recettes', sub: 'Chaque point est un film. Diagonale : recettes = budget ; pointillés jaunes : ×2,5.', w: 2, h: 'tall',
+      { t: 'Budget vs recettes', sub: 'Chaque point est un film. Diagonale : recettes = budget ; pointillés dorés : ×2,5.', w: 2, h: 'tall',
         ctrls: [{ k: 'scale', opts: [['log', 'Échelle log'], ['linear', 'Échelle linéaire']] }],
         render(el, c, M) {
           const mm = M.filter(money$), log = c.scale === 'log';
@@ -154,7 +154,7 @@
   D.push({
     key: 'genres', name: 'Genres', title: 'Les genres, entre goût et marché.',
     q: 'Quels genres obtiennent les meilleures notes, les meilleures recettes, et comment leur poids évolue-t-il ?',
-    intro: 'Genres IMDb (jusqu\'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs de la carte), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.',
+    intro: 'Genres IMDb (jusqu\'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs des fauteuils de la salle), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.',
     kpis: M => {
       const g = new Map(); M.forEach(m => m.genres.forEach(x => { if (!g.has(x)) g.set(x, []); g.get(x).push(m); }));
       const arr = [...g].filter(([, a]) => a.length >= 15);
@@ -198,7 +198,7 @@
             text: Z.map(r => r.map(v => v == null ? '' : c.m === 'rev' ? money(v) : c.m === 'n' ? nf(v) : c.m === 'roi' ? '×' + f2(v, 1) : f2(v, 1))), texttemplate: '%{text}',
             textfont: { family: C.MONO, size: 9.5 }, hovertemplate: '%{y} · %{x} : %{text}<extra></extra>', colorbar: { thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } }],
             { margin: { l: 140, r: 10, t: 10, b: 40 } });
-          return 'Plus la case est jaune, plus la valeur est élevée. Cases vides : moins de 3 films.';
+          return 'Plus la case est dorée, plus la valeur est élevée. Cases vides : moins de 3 films.';
         } },
       { t: 'Budget médian vs recettes médianes', sub: 'Un point par genre ; taille = nombre de films.',
         render(el, c, M) {
@@ -290,7 +290,7 @@
           const r2 = a.filter(m => m.vote_average >= 7).sort((x, y) => x.popularity - y.popularity).slice(0, 10);
           const tbl = (rows, t) => `<div><div class="lh" style="margin:6px 0">${t}</div><table class="tbl"><tr><th>Film</th><th class="num">Vues Wiki / mois</th><th class="num">Note</th></tr>${rows.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)} <small style="color:var(--dim)">${m.year}</small></td><td class="num">${nf(m.popularity)}</td><td class="num">${f2(m.vote_average, 1)}</td></tr>`).join('')}</table></div>`;
           el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${tbl(r1, 'Très consultés mais mal notés')}${tbl(r2, 'Pépites peu consultées (note ≥ 7)')}</div>`;
-          return 'Cliquez sur un film pour le localiser sur la carte.';
+          return 'Cliquez sur un film pour trouver son fauteuil dans la salle.';
         } },
     ]
   });
@@ -355,7 +355,7 @@
             { yaxis: { title: { text: c.m === 'note' ? 'Note médiane' : 'Recettes (épisode 1 = 100)' } } });
           return c.m === 'note' ? `Note médiane : ${f2(med(pts[0]), 1)} pour le premier épisode, ${f2(med(pts[2]), 1)} pour le troisième.` : `Indice médian du 2e épisode : <b>${nf(med(pts[1]))}</b>. Au-delà de 100, la suite rapporte plus que l'original.`;
         } },
-      { t: 'Annuaire des franchises', sub: 'Trié par recettes cumulées. Cliquez sur une ligne pour voir la franchise sur la carte.', w: 2, html: true,
+      { t: 'Annuaire des franchises', sub: 'Trié par recettes cumulées. Cliquez sur une ligne pour retrouver la franchise dans la salle.', w: 2, html: true,
         render(el, c, M) {
           const rows = [...groupBy(M.filter(m => m.collection), m => m.collection)].map(([k, a]) => ({ k, n: a.length, rev: S.sum(a.filter(money$).map(revenue)),
             note: S.mean(a.map(m => m.vote_average)), y0: Math.min(...a.map(m => m.year)), y1: Math.max(...a.map(m => m.year)), vg: a.some(m => m.is_vg) }))
@@ -406,7 +406,7 @@
             .force('x', d3.forceX().strength(.06)).force('y', d3.forceY().strength(.06)).stop();
           for (let i = 0; i < 300; i++) sim.tick();
           const ex = [], ey = []; links.forEach(l => { ex.push(l.source.x, l.target.x, null); ey.push(l.source.y, l.target.y, null); });
-          plot(el, [{ x: ex, y: ey, mode: 'lines', line: { color: '#33332f', width: .8 }, hoverinfo: 'skip' },
+          plot(el, [{ x: ex, y: ey, mode: 'lines', line: { color: '#4a2a2e', width: .8 }, hoverinfo: 'skip' },
             { x: nodes.map(n => n.x), y: nodes.map(n => n.y), mode: 'markers+text', text: nodes.map(n => n.id), textposition: 'top center', textfont: { size: 9.5, color: PAL.ink2 },
               marker: { size: nodes.map(n => 6 + n.n * 1.6), color: nodes.map(n => n.note), colorscale: SEQ, line: { color: PAL.bg, width: 1.5 }, colorbar: { title: { text: 'Note', font: { size: 10 } }, thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } },
               customdata: nodes.map(n => [n.n, f2(n.note, 1)]), hovertemplate: '<b>%{text}</b><br>%{customdata[0]} films · note %{customdata[1]}<extra></extra>' }],
@@ -495,7 +495,7 @@
           plot(el, TYPES.map(t => {
             const a = M.filter(m => m.type === t.key), r = ind.map(([, f], i) => med(a.map(f).filter(fin).map(v => pr(dist[i], v))));
             return { type: 'scatterpolar', name: t.label, r: [...r, r[0]], theta: [...ind.map(x => x[0]), ind[0][0]], fill: 'toself', fillcolor: hexA(t.color, .12), line: { color: t.color, width: 2 } };
-          }), { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#232321', tickfont: { size: 8, color: PAL.dim }, linecolor: '#232321' }, angularaxis: { gridcolor: '#232321', tickfont: { size: 11, color: PAL.ink2 }, linecolor: '#2c2c2a' } } });
+          }), { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#33191e', tickfont: { size: 8, color: PAL.dim }, linecolor: '#33191e' }, angularaxis: { gridcolor: '#33191e', tickfont: { size: 11, color: PAL.ink2 }, linecolor: '#3d2026' } } });
           return 'Lecture : un percentile de 70 en popularité signifie que le film médian du groupe est plus populaire que 70 % des films de la sélection.';
         } },
       { t: 'Liste des adaptations identifiées', sub: 'Source : Wikidata (P144 « basé sur »). À vérifier manuellement.', w: 2, html: true,
@@ -718,7 +718,7 @@
         render(el, c, M) {
           el.innerHTML = `<div class="varpick">${PVARS.map(v => `<button class="chip ${prof.vars.has(v[0]) ? 'on' : ''}" data-pv="${v[0]}">${v[1]}</button>`).join('')}</div>
             <div class="sliders"><label><span>Nombre de clusters k <output>${prof.k}</output></span><input type="range" min="2" max="8" value="${prof.k}" data-pk></label>
-            <label><span>&nbsp;</span><button class="ghost" data-papply>APPLIQUER LES CLUSTERS À LA CARTE →</button></label></div>`;
+            <label><span>&nbsp;</span><button class="ghost" data-papply>Placer la salle par profil →</button></label></div>`;
           el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const k = b.dataset.pv; prof.vars.has(k) ? prof.vars.delete(k) : prof.vars.add(k); if (prof.vars.size < 2) prof.vars.add(k); rerenderAll(); });
           const sl = el.querySelector('[data-pk]'); sl.oninput = () => sl.previousElementSibling.querySelector('output').textContent = sl.value;
           sl.onchange = () => { prof.k = +sl.value; rerenderAll(); };
@@ -740,14 +740,14 @@
               text: idx.map(i => hoverFilm(p.base[i])), hoverinfo: 'text', marker: { color: CLUSTER_COLORS[k], size: three ? 2.6 : 5.5, opacity: .75 } }, three ? { z: idx.map(i => p.pca.scores[i][2] || 0) } : {});
           });
           const ax = i => `Axe ${i + 1} (${pct(p.pca.explained[i], 1)})`;
-          plot(el, tr, three ? { scene: { bgcolor: 'rgba(0,0,0,0)', xaxis: { title: ax(0), gridcolor: '#232321', color: PAL.muted }, yaxis: { title: ax(1), gridcolor: '#232321', color: PAL.muted }, zaxis: { title: ax(2), gridcolor: '#232321', color: PAL.muted } }, margin: { l: 0, r: 0, t: 0, b: 0 } }
+          plot(el, tr, three ? { scene: { bgcolor: 'rgba(0,0,0,0)', xaxis: { title: ax(0), gridcolor: '#33191e', color: PAL.muted }, yaxis: { title: ax(1), gridcolor: '#33191e', color: PAL.muted }, zaxis: { title: ax(2), gridcolor: '#33191e', color: PAL.muted } }, margin: { l: 0, r: 0, t: 0, b: 0 } }
             : { xaxis: { title: { text: ax(0) }, zeroline: true }, yaxis: { title: { text: ax(1) }, zeroline: true } });
           return `Les deux premiers axes résument <b class="ac">${pct(p.pca.explained[0] + p.pca.explained[1], 1)}</b> de l'information (inertie). Clusters nommés automatiquement d'après leurs centroïdes.`;
         } },
       { t: 'Méthode du coude & silhouette', sub: 'Inertie intra-cluster (barres) et silhouette moyenne (texte) selon k.',
         render(el, c, M) {
           const p = profile(M); if (!p) return '';
-          plot(el, [{ type: 'bar', x: p.elbow.map(e => 'k=' + e.k), y: p.elbow.map(e => e.inertia), marker: { color: p.elbow.map(e => e.k === prof.k ? PAL.yellow : '#3a3a37') },
+          plot(el, [{ type: 'bar', x: p.elbow.map(e => 'k=' + e.k), y: p.elbow.map(e => e.inertia), marker: { color: p.elbow.map(e => e.k === prof.k ? PAL.yellow : '#553036') },
             text: p.elbow.map(e => e.sil == null ? '' : 's=' + f2(e.sil)), textposition: 'outside', cliponaxis: false, textfont: { family: C.MONO, size: 9.5, color: PAL.ink2 }, hovertemplate: '%{x} : inertie %{y:.0f}<extra></extra>' }],
             { yaxis: { title: { text: 'Inertie intra' } } });
           const bs = p.elbow.filter(e => e.sil != null).sort((a, b) => b.sil - a.sil)[0];
@@ -767,7 +767,7 @@
         render(el, c, M) {
           const p = profile(M); if (!p) return '';
           const L = p.pca.loadings, t = range(0, 100).map(i => i / 100 * 2 * Math.PI);
-          const tr = [{ x: t.map(Math.cos), y: t.map(Math.sin), mode: 'lines', line: { color: '#2c2c2a', width: 1 }, hoverinfo: 'skip' }];
+          const tr = [{ x: t.map(Math.cos), y: t.map(Math.sin), mode: 'lines', line: { color: '#3d2026', width: 1 }, hoverinfo: 'skip' }];
           p.V.forEach((v, j) => tr.push({ x: [0, L[0][j]], y: [0, L[1][j]], mode: 'lines+text', text: ['', v[1]], textposition: L[0][j] >= 0 ? 'middle right' : 'middle left', textfont: { size: 10.5, color: PAL.ink }, line: { color: PAL.yellow, width: 1.6 }, hovertemplate: `${v[1]} : (%{x:.2f}, %{y:.2f})<extra></extra>` }));
           plot(el, tr, { showlegend: false, xaxis: { range: [-1.25, 1.25], zeroline: true, title: { text: 'Axe 1' } }, yaxis: { range: [-1.1, 1.1], zeroline: true, scaleanchor: 'x', title: { text: 'Axe 2' } } });
           const a1 = p.V.map((v, j) => [v[1], L[0][j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
@@ -840,10 +840,10 @@
             <div class="varpick">${RPRED.map(p => `<button class="chip ${reg.x.has(p[0]) ? 'on' : ''}" data-rx="${p[0]}">${p[1]}</button>`).join('')}</div>`;
           el.querySelector('[data-ry]').onchange = e => { reg.y = e.target.value; reg.sim = {}; rerenderAll(); };
           el.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { const k = b.dataset.rx; reg.x.has(k) ? reg.x.delete(k) : reg.x.add(k); if (!reg.x.size) reg.x.add(k); reg.sim = {}; rerenderAll(); });
-          el.querySelectorAll('select').forEach(s => s.style.cssText = 'background:#121211;border:1px solid #2c2c2a;color:#f1f1ed;padding:6px;font-family:var(--mono);font-size:11px');
+          el.querySelectorAll('select').forEach(s => s.style.cssText = 'background:#1b0c10;border:1px solid #3d2026;color:#f4ead5;padding:6px;font-family:var(--mono);font-size:11px');
           return '';
         } },
-      { t: 'Coefficients estimés', sub: 'Avec intervalle de confiance à 95 %. Jaune = significatif à 5 %.', h: 'tall',
+      { t: 'Coefficients estimés', sub: 'Avec intervalle de confiance à 95 %. Doré = significatif à 5 %.', h: 'tall',
         render(el, c, M) {
           const r = regression(M); if (!r) { el.innerHTML = '<p class="sub">Modèle non estimable (trop peu d\'observations ou colinéarité).</p>'; return ''; }
           const idx = r.names.map((_, i) => i).slice(1).sort((a, b) => r.beta[a] - r.beta[b]);
@@ -904,7 +904,7 @@
   D.push({
     key: 'explorer', name: 'Explorateur', title: 'Toute la base, film par film.',
     q: 'Rechercher, trier, comparer.',
-    intro: 'Tableau complet des films de la sélection (filtres globaux appliqués). Cliquez sur un film pour ouvrir sa fiche sur la carte, ou ajoutez-le au comparateur.',
+    intro: 'Tableau complet des films de la sélection (filtres globaux appliqués). Cliquez sur un film pour trouver son fauteuil dans la salle, ou ajoutez-le au comparateur.',
     kpis: M => [[nf(M.length), 'films dans la sélection', 1], [nf(M.filter(money$).length), 'avec données financières']],
     charts: [
       { t: 'Tableau des films', sub: 'Cliquez sur un en-tête pour trier · ⊕ pour comparer.', w: 2, html: true,
@@ -914,7 +914,7 @@
           rows = rows.sort((a, b) => { const x = a[ex.sort], y = b[ex.sort]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * ex.dir; });
           const per = 40, pages = Math.max(1, Math.ceil(rows.length / per)); ex.page = Math.min(ex.page, pages - 1);
           const cell = (m, k) => k === 'budget' || k === 'revenue' ? money(k === 'budget' ? budget(m) : revenue(m)) : k === 'roi' ? (m.roi ? f2(m.roi, 1) : '—') : k === 'vote_average' ? f2(m.vote_average, 1) : k === 'popularity' ? nf(m.popularity) : k === 'vote_count' ? nf(m.vote_count) : k === 'type' ? `<span style="color:${TYP[m.type].color}">${m.type}</span>` : esc(m[k]);
-          el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input data-exq placeholder="Filtrer par titre, réalisateur, franchise…" value="${esc(ex.q)}" style="flex:1;background:#121211;border:1px solid #2c2c2a;padding:8px 10px;color:#f1f1ed;font-size:13px"><span class="d-k">${nf(rows.length)} films</span></div>
+          el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input data-exq placeholder="Filtrer par titre, réalisateur, franchise…" value="${esc(ex.q)}" style="flex:1;background:#1b0c10;border:1px solid #3d2026;padding:8px 10px;color:#f4ead5;font-size:13px"><span class="d-k">${nf(rows.length)} films</span></div>
             <div class="tblwrap" style="max-height:560px"><table class="tbl"><tr><th></th>${COLS.map(([k, l, n]) => `<th class="${n ? 'num' : ''}" data-sort="${k}">${l}${ex.sort === k ? (ex.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr>
             ${rows.slice(ex.page * per, ex.page * per + per).map(m => `<tr class="click" data-film="${m.id}"><td><button data-cmp="${m.id}" title="Ajouter au comparateur" style="color:${ex.cmp.includes(m.id) ? 'var(--accent)' : 'var(--dim)'}">⊕</button></td>${COLS.map(([k, , n]) => `<td class="${n ? 'num' : ''}">${cell(m, k)}</td>`).join('')}</tr>`).join('')}</table></div>
             <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:8px"><button class="ghost" data-pg="-1">‹</button><span class="d-k">PAGE ${ex.page + 1} / ${pages}</span><button class="ghost" data-pg="1">›</button></div>`;
@@ -933,7 +933,7 @@
           const dist = ind.map(([, f]) => M.map(f).filter(fin));
           const cols = [PAL.yellow, PAL.cyan, PAL.orange, PAL.violet];
           plot(el, films.map((m, i) => { const r = ind.map(([, f], j) => fin(f(m)) ? S.percentile(dist[j], f(m)) : 0); return { type: 'scatterpolar', name: `${m.title} (${m.year})`, r: [...r, r[0]], theta: [...ind.map(x => x[0]), ind[0][0]], fill: 'toself', fillcolor: hexA(cols[i], .1), line: { color: cols[i], width: 2 }, hovertemplate: '%{theta} : percentile %{r:.0f}<extra>' + esc(m.title) + '</extra>' }; }),
-            { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#232321', tickfont: { size: 8, color: PAL.dim }, linecolor: '#232321' }, angularaxis: { gridcolor: '#232321', tickfont: { size: 11.5, color: PAL.ink2 }, linecolor: '#2c2c2a' } } });
+            { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#33191e', tickfont: { size: 8, color: PAL.dim }, linecolor: '#33191e' }, angularaxis: { gridcolor: '#33191e', tickfont: { size: 11.5, color: PAL.ink2 }, linecolor: '#3d2026' } } });
           return films.map((m, i) => `<span style="color:${cols[i]}">●</span> <b>${esc(m.title)}</b> : ${money(budget(m))} → ${money(revenue(m))}, note ${f2(m.vote_average, 1)}`).join('<br>');
         } },
     ]
