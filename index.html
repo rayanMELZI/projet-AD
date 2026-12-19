@@ -23,6 +23,7 @@
     </div>
     <a data-nav="studio" href="#/studio">Le studio</a>
     <a data-nav="jeux" href="#/jeux">Les jeux</a>
+    <a class="nav-rapport" data-dashsite href="http://127.0.0.1:8051/" target="_blank" rel="noopener" title="Le site complet en version Dash (Python)">Version Dash ↗</a>
     <a class="nav-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener" title="Le rapport d'analyse interactif (application Dash)">Le rapport ↗</a>
   </nav>
   <div class="search">
@@ -58,6 +59,11 @@
       <span class="hr-k">Le rapport d'analyse · application Dash</span>
       <b>Lire le rapport interactif →</b>
       <span class="hr-s">La méthode et les résultats, TP par TP : exploration et tests, clustering, réseau des acteurs, transformations de données. Chaque section renvoie à la page correspondante du site.</span>
+    </a>
+    <a class="hall-rapport" data-dashsite href="http://127.0.0.1:8051/" target="_blank" rel="noopener">
+      <span class="hr-k">Le site complet · application Dash</span>
+      <b>Ouvrir la version Dash →</b>
+      <span class="hr-s">Tout ce site reproduit en Dash, page par page : le hall, la salle, les 16 dossiers, le studio, les jeux et la projection. Ici, tous les calculs sont faits en Python côté serveur.</span>
     </a>
     </div>
 
@@ -196,6 +202,10 @@ window.addEventListener("error", function (e) {
   window.DASH_URL = window.DASH_URL || ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
     ? "http://127.0.0.1:8050/" : "/rapport/");
   document.querySelectorAll("[data-dash]").forEach(function (a) { a.href = window.DASH_URL; });
+  // Version Dash complète du site : serveur local 8051, ou /app/ en ligne.
+  window.DASH_SITE_URL = window.DASH_SITE_URL || ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    ? "http://127.0.0.1:8051/" : "/app/");
+  document.querySelectorAll("[data-dashsite]").forEach(function (a) { a.href = window.DASH_SITE_URL; });
 </script>
 </body>
 </html>

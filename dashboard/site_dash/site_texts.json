@@ -1,0 +1,1632 @@
+{
+ "acts": [
+  {
+   "n": "I",
+   "name": "Le projet",
+   "sub": "Avant le tournage",
+   "q": "Genre, franchise, talents, jeu vidéo : quels choix de départ accompagnent le succès ?",
+   "ds": [
+    "genres",
+    "franchises",
+    "talents",
+    "gaming"
+   ]
+  },
+  {
+   "n": "II",
+   "name": "La sortie",
+   "sub": "En salle",
+   "q": "Que rapportent les films, et le public suit-il les mêmes films que les votants ?",
+   "ds": [
+    "boxoffice",
+    "popularity"
+   ]
+  },
+  {
+   "n": "III",
+   "name": "La seconde vie",
+   "sub": "Après la salle",
+   "q": "Le buzz en ligne et le streaming racontent-ils un autre succès ?",
+   "ds": [
+    "social",
+    "streaming"
+   ]
+  },
+  {
+   "n": "IV",
+   "name": "Le verdict",
+   "sub": "Ce qui fait un succès",
+   "q": "Peut-on dresser des profils de films et modéliser leur réussite ?",
+   "ds": [
+    "profiles",
+    "reseau",
+    "transfo",
+    "regression"
+   ]
+  },
+  {
+   "n": "✦",
+   "name": "Les coulisses",
+   "sub": "Méthode et données",
+   "q": "Toute la base film par film, et d'où viennent les données.",
+   "ds": [
+    "projet",
+    "exploration",
+    "explorer",
+    "quality"
+   ]
+  }
+ ],
+ "dossiers": [
+  {
+   "key": "boxoffice",
+   "name": "Box-office",
+   "title": "Le box-office, à la loupe.",
+   "q": "Quels facteurs sont associés aux recettes d'un film ? Un gros budget garantit-il le succès ?",
+   "intro": "Relation budget–recettes, rentabilité (recettes ÷ budget de production), évolution annuelle et calendrier de sortie. Les recettes ne sont pas des bénéfices : le budget n'inclut ni le marketing ni la part des exploitants (d'où le seuil indicatif de ×2,5).",
+   "warn": null,
+   "verdict": "Un gros budget va avec de grosses recettes, mais il ne garantit ni la rentabilité ni la qualité. Budget et recettes sont fortement liés (<b>ρ = 0,79</b>, p &lt; 0,001, 1 505 films). Pourtant, la rentabilité médiane est presque la même quel que soit le budget (×2,5 à ×2,9 selon le quart de budget), et la note IMDb ne dépend pas du budget (<b>ρ = −0,04, p = 0,14 : non significatif</b>).",
+   "caution": "Les recettes incluent l'effet du marketing et de la distribution, absents des données : le budget en est sans doute en partie le reflet (facteur de confusion).",
+   "charts": [
+    {
+     "t": "Budget vs recettes",
+     "sub": "Chaque point est un film. Diagonale : recettes = budget ; pointillés dorés : ×2,5.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "scale",
+       "opts": [
+        [
+         "log",
+         "Échelle log"
+        ],
+        [
+         "linear",
+         "Échelle linéaire"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Distribution de la rentabilité",
+     "sub": "Recettes ÷ budget, échelle logarithmique.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Classement",
+     "sub": "Top 15 selon l'indicateur choisi.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes"
+        ],
+        [
+         "profit",
+         "Recettes − budget"
+        ],
+        [
+         "roi",
+         "Rentabilité (budget ≥ 1 M$)"
+        ],
+        [
+         "votes",
+         "Nombre de votes"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Évolution annuelle des recettes",
+     "sub": "Médiane et intervalle interquartile (25–75 %) des recettes par année de sortie.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "med",
+         "Médiane + IQR"
+        ],
+        [
+         "sum",
+         "Total annuel"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Matrice de corrélation",
+     "sub": "Variables quantitatives (log pour les montants et compteurs).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "spearman",
+         "Spearman"
+        ],
+        [
+         "pearson",
+         "Pearson"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Recettes par classe de budget",
+     "sub": "Quintiles de budget — boîtes à moustaches, échelle log.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Calendrier de sortie",
+     "sub": "Selon le mois de sortie.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes médianes"
+        ],
+        [
+         "n",
+         "Nombre de sorties"
+        ],
+        [
+         "roi",
+         "Taux de films ≥ ×2,5"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Taux de rentabilité par famille de genre",
+     "sub": "Part des films dont les recettes dépassent 2,5 × le budget.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "genres",
+   "name": "Genres",
+   "title": "Les genres, entre goût et marché.",
+   "q": "Quels genres obtiennent les meilleures notes, les meilleures recettes, et comment leur poids évolue-t-il ?",
+   "intro": "Genres IMDb (jusqu'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs des fauteuils de la salle), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.",
+   "warn": null,
+   "verdict": "Les genres les mieux notés ne sont pas les plus rentables. Le Documentaire (note médiane 7,75), l'Histoire (7,2) et la Biographie (7,1) sont les mieux notés ; l'Horreur est la moins bien notée (6,0). Côté recettes, l'Aventure, l'Animation et la Science-Fiction dominent (médianes de 240 à 300 M$), environ quatre fois plus que le Drame, la Romance ou le Crime (près de 65 M$).",
+   "caution": "Un film compte dans chacun de ses genres (genres d'au moins 100 films). Les genres « à recettes » sont aussi ceux qui ont les plus gros budgets : la différence vient peut-être du budget, pas du genre lui-même.",
+   "charts": [
+    {
+     "t": "Notes par genre",
+     "sub": "Distribution des notes IMDb (trié par médiane). Losange = moyenne.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Évolution du poids des familles de genres",
+     "sub": "Films sortis chaque année, par famille (genre principal).",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "share",
+         "Part (%)"
+        ],
+        [
+         "n",
+         "Nombre de films"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Famille × période",
+     "sub": "Carte de chaleur par tranche de 5 ans.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes médianes"
+        ],
+        [
+         "note",
+         "Note moyenne"
+        ],
+        [
+         "roi",
+         "Rentabilité médiane"
+        ],
+        [
+         "n",
+         "Nombre de films"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Budget médian vs recettes médianes",
+     "sub": "Un point par genre ; taille = nombre de films.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Co-occurrence des genres",
+     "sub": "Nombre de films partageant deux genres.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Durée par famille de genre",
+     "sub": "Densité des durées (violons).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "popularity",
+   "name": "Popularité",
+   "title": "Populaire ≠ apprécié ?",
+   "q": "Un film très populaire sur Internet est-il nécessairement bien noté ?",
+   "intro": "La « popularité » est ici le nombre moyen de vues mensuelles de l'article Wikipédia anglophone du film sur les 12 derniers mois (utilisateurs humains, API Wikimedia) : une mesure de l'attention en ligne actuelle, pas du nombre de spectateurs. La note est la note moyenne IMDb ; le nombre de votes IMDb mesure l'audience cumulée.",
+   "warn": null,
+   "verdict": "Populaire et apprécié vont un peu ensemble, sans plus. Nombre de votes × note : <b>ρ = 0,27</b> ; vues Wikipédia × note : <b>ρ = 0,21</b>. Les deux associations sont significatives (p &lt; 0,001) mais faibles : beaucoup de films très vus ne sont que moyennement notés.",
+   "caution": "Causalité inverse possible : un film bien noté attire peut-être des spectateurs, donc des votes et des vues, plutôt que l'inverse.",
+   "charts": [
+    {
+     "t": "Vues Wikipédia vs note IMDb",
+     "sub": "Lignes = médianes : quatre quadrants (populaire & apprécié, populaire & mal noté…).",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Densité : nombre de votes IMDb vs note",
+     "sub": "Contours de densité (où se concentrent les films).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Note moyenne par décile de vues Wikipédia",
+     "sub": "Du décile le moins consulté (D1) au plus consulté (D10), ± écart-type.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Distribution des notes par type",
+     "sub": "Histogrammes superposés (densité).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Les extrêmes",
+     "sub": "Films très consultés sur Wikipédia mais mal notés / très bien notés mais peu consultés.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "franchises",
+   "name": "Franchises",
+   "title": "L'ère des franchises.",
+   "q": "Les franchises (sagas, suites, univers partagés) dominent-elles toujours le cinéma ?",
+   "intro": "Un film est classé « franchise » s'il fait partie d'une série (Wikidata P179) ou d'une franchise médiatique (P8345). Les adaptations de jeux vidéo forment une catégorie à part (dossier 06). La couverture de Wikidata est incomplète : certaines suites peuvent manquer.",
+   "warn": null,
+   "verdict": "Les franchises rapportent beaucoup plus que les films originaux : recettes médianes de <b>354 M$ contre 72 M$</b> (test de Mann-Whitney, p &lt; 0,001). Leur note est pourtant presque la même (6,5 contre 6,6). Dans notre base, leur part ne progresse pas : environ 14 à 15 % des films à chaque décennie.",
+   "caution": "Les franchises ont aussi des budgets et un marketing bien supérieurs : on ne peut pas attribuer la différence de recettes au seul fait d'être une franchise.",
+   "charts": [
+    {
+     "t": "Poids des franchises dans le temps",
+     "sub": "Part des franchises (et adaptations JV en collection) parmi les sorties et parmi les recettes.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Les franchises les plus lucratives",
+     "sub": "Surface = recettes cumulées · couleur = note moyenne.",
+     "w": 1,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Franchise vs original",
+     "sub": "Comparaison des distributions.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes"
+        ],
+        [
+         "roi",
+         "Rentabilité"
+        ],
+        [
+         "note",
+         "Note IMDb"
+        ],
+        [
+         "pop",
+         "Vues Wikipédia"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "L'effet « suite »",
+     "sub": "Évolution selon le rang du film dans sa franchise (épisode 1 = 100 pour les recettes).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes (indice)"
+        ],
+        [
+         "note",
+         "Note médiane"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Annuaire des franchises",
+     "sub": "Trié par recettes cumulées. Cliquez sur une ligne pour retrouver la franchise dans la salle.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "talents",
+   "name": "Talents",
+   "title": "Les visages du succès.",
+   "q": "Les acteurs et réalisateurs sont-ils associés au succès d'un film ?",
+   "intro": "Réalisateurs (Wikidata P57) et acteurs (P161). Wikidata ne classe pas le casting : on retient les 3 acteurs les plus « notoires » (nombre d'articles Wikipédia les concernant, toutes langues), une approximation des têtes d'affiche. Le réseau des co-vedettes (networkx) est analysé dans le dossier « Réseau des acteurs ». Il relie deux acteurs lorsqu'ils ont partagé l'affiche.",
+   "warn": null,
+   "verdict": "Les « stars » (acteurs présents dans au moins 15 films de la base, soit les 5 % les plus fréquents) vont avec des recettes plus élevées : médiane de <b>194 M$ avec deux stars ou plus, contre 85 M$ sans star</b> (ρ = 0,26, p &lt; 0,001). Mais ces films ont aussi un budget médian deux fois plus élevé (65 M$ contre 30 M$), et leur note n'est pas meilleure (ρ = −0,04).",
+   "caution": "Les studios engagent des stars sur les projets les plus coûteux : le budget est un facteur de confusion évident.",
+   "charts": [
+    {
+     "t": "Top réalisateurs",
+     "sub": "Note et rentabilité : au moins 3 films.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes cumulées"
+        ],
+        [
+         "note",
+         "Note moyenne"
+        ],
+        [
+         "n",
+         "Nombre de films"
+        ],
+        [
+         "roi",
+         "Rentabilité médiane"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Top acteurs (3 premiers rôles)",
+     "sub": "Note et rentabilité : au moins 3 films.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes cumulées"
+        ],
+        [
+         "note",
+         "Note moyenne"
+        ],
+        [
+         "n",
+         "Nombre de films"
+        ],
+        [
+         "roi",
+         "Rentabilité médiane"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "L'effet « star »",
+     "sub": "Recettes selon le nombre de « stars » (acteurs du top 5 % le plus prolifique) au casting.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Régularité des réalisateurs",
+     "sub": "Nombre de films vs note moyenne (≥ 2 films). Taille = recettes cumulées.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "gaming",
+   "name": "Jeux vidéo",
+   "title": "Game over ou nouveau niveau ?",
+   "q": "Les adaptations de jeux vidéo réussissent-elles au cinéma ? Font-elles mieux qu'avant ?",
+   "intro": "Variable is_vg : le film est « basé sur » (Wikidata P144) un jeu vidéo ou une série de jeux vidéo. Liste à vérifier manuellement (tableau en bas de page). Comparaison avec les films originaux et les autres franchises.",
+   "warn": null,
+   "verdict": "Les adaptations de jeux vidéo (51 films) sont moins bien notées que les autres films : note médiane <b>6,0 contre 6,6</b> (Mann-Whitney, p &lt; 0,001). Mais elles progressent : 5,5 avant 2016, 6,3 depuis. Leurs recettes médianes sont élevées (240 M$ contre 118 M$, sur les 27 films aux recettes connues) : un genre commercial plus que critique.",
+   "caution": "Petits effectifs (25 films avant 2016, 26 après) : les médianes par période sont fragiles.",
+   "charts": [
+    {
+     "t": "Adaptations vs le reste",
+     "sub": "Trois groupes : originaux, franchises (hors JV), adaptations de jeux vidéo.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "note",
+         "Note IMDb"
+        ],
+        [
+         "rev",
+         "Recettes"
+        ],
+        [
+         "roi",
+         "Rentabilité"
+        ],
+        [
+         "pop",
+         "Vues Wikipédia"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Chronologie des adaptations",
+     "sub": "Chaque losange est une adaptation (taille = recettes). Ligne = note moyenne annuelle de tous les films.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Nombre d'adaptations par an",
+     "sub": "Et part dans les sorties de l'année.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Avant / après 2016",
+     "sub": "Les adaptations récentes rencontrent-elles plus de succès ?",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "rev",
+         "Recettes médianes"
+        ],
+        [
+         "note",
+         "Note médiane"
+        ],
+        [
+         "roi",
+         "Rentabilité médiane"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Profil comparé",
+     "sub": "Percentile médian de chaque groupe sur 6 indicateurs (50 = film médian).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Liste des adaptations identifiées",
+     "sub": "Source : Wikidata (P144 « basé sur »). À vérifier manuellement.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "social",
+   "name": "Réseaux sociaux",
+   "title": "Le buzz fait-il le succès ?",
+   "q": "L'attention en ligne autour d'un film est-elle associée à son succès commercial ou critique ?",
+   "intro": "Deux sources réelles. (1) Les vues quotidiennes de l'article Wikipédia du film, de 8 semaines avant à 12 semaines après la sortie (API Wikimedia, disponible pour les films sortis après août 2015) : un indicateur d'attente et de bouche-à-oreille. (2) TweetAMovie : ~368 000 tweets en anglais mentionnant des films, collectés fin 2019, avec un score de sentiment.",
+   "warn": "<b>Corrélation ≠ causalité</b>Un film très attendu génère simultanément beaucoup de consultations et beaucoup d'entrées : buzz et recettes partagent des causes communes (budget marketing, franchise, stars). Les tweets TweetAMovie datent de fin 2019, et non de la sortie de chaque film : ils mesurent la conversation à ce moment-là, pas le buzz de lancement.",
+   "verdict": "L'attention en ligne va avec le succès, avec une intensité très variable selon la mesure. Vues Wikipédia × recettes : <b>ρ = 0,53</b> ; nombre de tweets × recettes : <b>ρ = 0,16</b> seulement. Le sentiment des tweets est davantage lié à la note (ρ = 0,31) que le volume de tweets. Toutes ces associations sont significatives (p &lt; 0,001).",
+   "caution": "Les tweets datent de fin 2019, pas de la sortie des films. Et la causalité peut être inverse : un succès en salle fait parler de lui.",
+   "charts": [
+    {
+     "t": "Explorateur du buzz",
+     "sub": "Choisissez un indicateur d'attention et un indicateur de succès. Droite = régression sur les logs.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "x",
+       "opts": [
+        [
+         "wpre",
+         "Vues Wikipédia avant la sortie (8 sem.)"
+        ],
+        [
+         "wrel",
+         "Vues Wikipédia à la sortie (sem. 0–2)"
+        ],
+        [
+         "tweets",
+         "Tweets (nov.–déc. 2019)"
+        ],
+        [
+         "fav",
+         "Favoris des tweets"
+        ],
+        [
+         "rt",
+         "Retweets"
+        ]
+       ]
+      },
+      {
+       "k": "y",
+       "opts": [
+        [
+         "rev",
+         "Recettes"
+        ],
+        [
+         "note",
+         "Note IMDb"
+        ],
+        [
+         "votes",
+         "Votes IMDb"
+        ],
+        [
+         "roi",
+         "Rentabilité"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Corrélations attention × succès",
+     "sub": "Spearman, calculé sur les films disposant des deux variables (n variable par case).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Courbe d'attention moyenne selon la note",
+     "sub": "Vues Wikipédia hebdomadaires normalisées (pic = 1), semaine 0 = sortie. Les films bien notés s'éteignent-ils moins vite ?",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Chronologie d'un film",
+     "sub": "Vues hebdomadaires de l'article Wikipédia, avant et après la sortie.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "f",
+       "opts": null
+      }
+     ]
+    },
+    {
+     "t": "Attente ou bouche-à-oreille ?",
+     "sub": "Part des vues réalisée avant la sortie (x) vs note IMDb (y).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Sentiment des tweets vs note",
+     "sub": "TweetAMovie : score moyen de sentiment (−1 à +1) des tweets mentionnant le film (fin 2019).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "streaming",
+   "name": "Streaming",
+   "title": "Le streaming fait-il concurrence au cinéma ?",
+   "q": "Nous-mêmes allons peu au cinéma : les plateformes de streaming remplacent-elles les salles ? Et succès en salle et succès sur Netflix vont-ils de pair ?",
+   "intro": "Netflix Engagement Reports (« What We Watched », 5 semestres de mi-2023 à fin 2025 ; le rapport 2023-S1, qui ne sépare pas films et séries, est écarté) : heures de visionnage par film et par semestre, monde entier. On garde les films ayant cumulé au moins 1 million d'heures dans le semestre. Les titres sont rapprochés de la base cinéma par le titre (et l'année quand Netflix la donne) . La base inclut les films Netflix connus (≥ 20 000 votes IMDb) ; « hors base » regroupe les films moins connus, internationaux ou antérieurs à 2000. Les heures de visionnage et les recettes en salle sont deux mesures différentes.",
+   "warn": null,
+   "verdict": "Plutôt une coexistence qu'un remplacement. Les plateformes produisent une part croissante des films vus : 12 % des films populaires de 2019 et <b>26 % en 2020</b> sont nés sur Netflix. Pourtant, jusqu'en 2019, le box-office des 20 plus gros films de chaque année <b>a progressé</b> (15,5 Md$ par an en 2000-2012, 20,3 Md$ en 2013-2019, en dollars constants) ; seul le Covid l'a effondré. Et sur Netflix, <b>45 % des heures</b> de films vont à des films sortis en salle, d'autant plus vus qu'ils y ont réussi (ρ = 0,46) : le streaming leur offre une seconde vie.",
+   "caution": "Nous n'avons ni le nombre d'entrées en salle (les recettes augmentent aussi avec le prix des billets), ni les recettes de la plupart des films sortis après 2022. La fermeture des salles en 2020 et l'essor du streaming se produisent en même temps : on ne peut pas séparer leurs effets.",
+   "charts": [
+    {
+     "t": "Le box-office des grands films, année par année",
+     "sub": "Recettes cumulées des 20 plus gros films de chaque année, en dollars constants 2025 (indice des prix CPI-U). La ligne pointillée : part des films de l'année dont Wikidata donne les recettes.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": "chaque barre additionne les recettes des 20 plus gros films sortis cette année-là, corrigées de l'inflation. Comparez les années avant et après l'essor des originaux Netflix (zone bleutée), et regardez la ligne pointillée : quand elle descend, les données de recettes manquent.",
+     "ctrls": []
+    },
+    {
+     "t": "La part des films nés sur une plateforme",
+     "sub": "Parmi les films de notre base (au moins 20 000 votes IMDb), part des « originaux streaming » : sortis sur Netflix moins de 60 jours après leur sortie.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "chaque barre est la part des films populaires de l'année qui sont sortis directement sur Netflix ; le nombre de films s'affiche au survol.",
+     "ctrls": []
+    },
+    {
+     "t": "Que regarde-t-on sur Netflix ?",
+     "sub": "Répartition des heures de visionnage de films (mi-2023 à fin 2025).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "chaque barre est la part des heures de visionnage de films. Les barres dorées sont des films sortis d'abord en salle.",
+     "ctrls": []
+    },
+    {
+     "t": "Originaux streaming et films de salle : la note",
+     "sub": "Note IMDb médiane des films sortis depuis 2016.",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "comparez les deux notes médianes ; la p-value dit si l'écart peut être dû au hasard.",
+     "ctrls": []
+    },
+    {
+     "t": "Heures de visionnage par semestre",
+     "sub": "Films de la base vs titres hors base.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Top 15 des films",
+     "sub": "Heures de visionnage.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "p",
+       "opts": null
+      }
+     ]
+    },
+    {
+     "t": "Genres les plus regardés",
+     "sub": "Heures par famille de genre (films de la base uniquement).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "p",
+       "opts": null
+      }
+     ]
+    },
+    {
+     "t": "Les films récents sont-ils les plus regardés ?",
+     "sub": "Âge du film au moment du semestre vs heures (log).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Regain de popularité",
+     "sub": "Films dont les heures ont le plus progressé d'un semestre au suivant.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Succès en salle vs succès sur Netflix",
+     "sub": "Films de la base : recettes mondiales vs heures Netflix cumulées (2023–2025).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Carte de chaleur : top 20 × semestre",
+     "sub": "Heures par semestre des 20 films les plus regardés.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "profiles",
+   "name": "Profils de films",
+   "title": "Familles de films : clustering & ACP.",
+   "q": "Quels films ont des caractéristiques similaires ? Peut-on dégager des profils types ?",
+   "intro": "TP « Clustering beyond K-means ». Six variables (budget, recettes, rentabilité en log, note, votes et vues Wikipédia en log) sont centrées-réduites avec <code>StandardScaler</code>, puis regroupées par trois algorithmes de <b>scikit-learn</b> : K-means, Gaussian Mixture et DBSCAN. Les calculs sont faits en Python (<code>scripts/compute_analyses.py</code>) sur les films dont budget et recettes sont connus ; ils ne dépendent donc pas des filtres. Le site affiche les résultats.",
+   "warn": null,
+   "verdict": "Il n'y a pas de familles nettement séparées : les films forment un nuage continu. L'ACP le résume en deux axes : l'<b>ampleur du succès</b> (52 %) et l'opposition <b>blockbuster / film apprécié</b> (21 %). K-means atteint sa meilleure silhouette pour <b>k = 2 (0,32)</b>, faible ; avec k = 4, on lit quatre profils (grosses productions mal notées, gros succès, petits films peu vus, petits budgets rentables). GMM fait moins bien, et DBSCAN ne trouve presque qu'un seul groupe dense. Les profils servent donc à <i>décrire</i> les films, pas à révéler des catégories naturelles.",
+   "caution": "Un algorithme de clustering trouve toujours des groupes, même quand il n'y en a pas : c'est la silhouette qui dit s'ils sont réels.",
+   "charts": [
+    {
+     "t": "Paramètres",
+     "sub": "Algorithme et nombre de clusters (k = 1 à 8 pour K-means, 2 à 8 pour GMM ; eps pour DBSCAN).",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": "choisissez un algorithme et un nombre de clusters : tous les graphiques du dossier se mettent à jour.",
+     "ctrls": []
+    },
+    {
+     "t": "Interprétation des résultats",
+     "sub": "Ce que disent l'ACP et le clustering, avec les résultats de scikit-learn.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Projection ACP (axes 1 & 2)",
+     "sub": "ACP de scikit-learn ; chaque point est un film, coloré par cluster.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": "chaque point est un film, placé selon les deux axes qui résument le mieux les six variables ; sa couleur est son cluster. Des couleurs bien séparées = des clusters nets.",
+     "ctrls": [
+      {
+       "k": "d",
+       "opts": [
+        [
+         "2",
+         "2D"
+        ],
+        [
+         "3",
+         "3D (axes 1-2-3)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Choix de k : coude et silhouette",
+     "sub": "Inertie intra-cluster de K-means (barres) ; silhouette de K-means et de GMM (lignes).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "le bon k est là où l'inertie cesse de chuter fortement (le « coude ») et où la silhouette est la plus haute. Silhouette proche de 1 = clusters bien séparés ; proche de 0 = clusters qui se chevauchent.",
+     "ctrls": []
+    },
+    {
+     "t": "DBSCAN : choix de eps",
+     "sub": "Distance de chaque film à son 12e voisin, triée (heuristique du coude).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "on choisit eps au « coude » de la courbe. En dessous, trop de films sont classés comme bruit ; au-dessus, tout fusionne en un seul groupe.",
+     "ctrls": []
+    },
+    {
+     "t": "Valeurs propres",
+     "sub": "Part de variance expliquée par axe et cumul (ACP scikit-learn).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "chaque barre est la part d'information gardée par un axe de l'ACP ; la ligne donne le cumul.",
+     "ctrls": []
+    },
+    {
+     "t": "Cercle des corrélations",
+     "sub": "Corrélation de chaque variable avec les axes 1 et 2.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "une flèche longue = variable bien représentée par les deux axes ; deux flèches dans la même direction = variables corrélées.",
+     "ctrls": []
+    },
+    {
+     "t": "Profil des clusters",
+     "sub": "Centroïdes (en écarts-types par rapport à la moyenne), calculés par scikit-learn.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "chaque ligne est un cluster : orange = au-dessus de la moyenne des films, bleu = en dessous (en écarts-types).",
+     "ctrls": []
+    },
+    {
+     "t": "Coordonnées parallèles",
+     "sub": "Chaque ligne est un film ; faites glisser sur un axe pour filtrer.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": "chaque ligne est un film ; faites glisser la souris sur un axe pour ne garder qu'une plage de valeurs.",
+     "ctrls": []
+    },
+    {
+     "t": "Fiche des clusters",
+     "sub": "Taille, valeurs médianes, famille dominante et exemples (équivalent d'un groupby pandas).",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": "les valeurs médianes de chaque cluster, dans les unités d'origine, servent à lui donner un nom.",
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "regression",
+   "name": "Laboratoire de régression",
+   "title": "Modéliser le succès.",
+   "q": "Quels facteurs, toutes choses égales par ailleurs, sont associés aux recettes, à la note ou à la popularité ?",
+   "intro": "Régression linéaire multiple par moindres carrés ordinaires. Avec une variable cible en log10, un coefficient b se lit : +1 unité du prédicteur ↔ recettes multipliées par 10^b. Les p-values utilisent l'approximation normale (n grand). Un coefficient significatif reste une association, pas un effet causal.",
+   "warn": null,
+   "verdict": "Sur les 1 505 films aux budget et recettes connus, le modèle de référence explique <b>63 %</b> de la variance du log des recettes. À autres variables égales, multiplier le budget par 10 multiplie les recettes par <b>7,5</b> ; un point de note IMDb en plus va avec des recettes <b>×1,45</b> ; une franchise <b>×2</b>. La durée, l'année, l'horreur, l'animation et les jeux vidéo ne sont pas significatives. Le reste dépend de facteurs absents des données (marketing, concurrence, bouche-à-oreille).",
+   "caution": "« Toutes choses égales par ailleurs » ne vaut que pour les variables présentes dans le modèle. Et les votes sont en partie une conséquence du succès (causalité inverse) : ce modèle décrit, il ne prouve pas.",
+   "charts": [
+    {
+     "t": "Spécification du modèle",
+     "sub": "Variable à expliquer et prédicteurs.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Modèle de référence (calculé en Python)",
+     "sub": "Régression linéaire (MCO, numpy) du log10 des recettes, 1 505 films. R² = 0,63.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Coefficients estimés",
+     "sub": "Avec intervalle de confiance à 95 %. Doré = significatif à 5 %.",
+     "w": 1,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Tableau de régression",
+     "sub": "Estimation, erreur-type, t et p-value.",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Valeurs prédites vs observées",
+     "sub": "Un modèle parfait placerait tous les points sur la diagonale.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Diagnostic des résidus",
+     "sub": "Distribution des résidus (doit être centrée et symétrique).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Simulateur",
+     "sub": "Faites varier les prédicteurs : le modèle estime la valeur attendue.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "explorer",
+   "name": "Explorateur",
+   "title": "Toute la base, film par film.",
+   "q": "Rechercher, trier, comparer.",
+   "intro": "Tableau complet des films de la sélection (filtres globaux appliqués). Cliquez sur un film pour trouver son fauteuil dans la salle, ou ajoutez-le au comparateur.",
+   "warn": null,
+   "verdict": null,
+   "caution": null,
+   "charts": [
+    {
+     "t": "Tableau des films",
+     "sub": "Cliquez sur un en-tête pour trier · ⊕ pour comparer.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Comparateur",
+     "sub": "Jusqu'à 4 films (⊕ dans le tableau). Percentiles par rapport à toute la sélection.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "quality",
+   "name": "Sources & qualité",
+   "title": "D'où viennent les données.",
+   "q": "Quelles sources, quelle couverture, quelles précautions ?",
+   "intro": "Toutes les données sont réelles et publiques. La base centrale regroupe les films IMDb sortis entre 2000 et 2025 avec au moins 20 000 votes ; les autres sources y sont rattachées par l'identifiant IMDb (Wikidata, Wikipédia, TweetAMovie) ou par le titre (Netflix).",
+   "warn": null,
+   "verdict": null,
+   "caution": null,
+   "charts": [
+    {
+     "t": "Couverture par variable",
+     "sub": "Part des films de la sélection pour lesquels l'information est disponible.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Couverture financière par année",
+     "sub": "Part des films avec budget & recettes connus.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Distribution du nombre de votes IMDb",
+     "sub": "Échelle log — seuil d'inclusion : 20 000 votes.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Sources & méthodologie",
+     "sub": "",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "exploration",
+   "name": "Exploration & nettoyage",
+   "title": "Explorer avant d'analyser.",
+   "q": "À quoi ressemblent les variables ? Sont-elles normales ? Comment sont-elles liées ?",
+   "intro": "TP « Introduction ». Nettoyage avec pandas (types, valeurs aberrantes remplacées par <code>NaN</code>, <code>dropna</code> par analyse), <code>describe</code>, comparaison à une loi normale simulée (<code>np.random.normal</code>), test de Shapiro-Wilk (<code>scipy.stats.shapiro</code>) et corrélations de Pearson et de Spearman (<code>DataFrame.corr</code>). Calculs : <code>scripts/compute_analyses.py</code>.",
+   "warn": null,
+   "verdict": "Les montants (budget, recettes) sont très asymétriques, d'où le passage en log10. Aucune variable ne suit une loi normale (Shapiro-Wilk, p &lt; 0,001 partout), ce qui justifie Spearman et les tests non paramétriques (Mann-Whitney). La relation la plus forte est budget × recettes (<b>ρ = 0,79</b>).",
+   "caution": "La matrice de corrélation montre des associations deux à deux, pas des causes : voir l'encadré « Lire une p-value » plus bas.",
+   "charts": [
+    {
+     "t": "Nettoyage des données",
+     "sub": "Valeurs manquantes avant et après nettoyage (pandas).",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": "chaque ligne est une variable ; comparez les colonnes avant et après nettoyage pour voir combien de valeurs ont été écartées.",
+     "ctrls": []
+    },
+    {
+     "t": "Distribution et loi normale simulée",
+     "sub": "Histogramme des données et de 1 000 tirages d'une loi normale de même moyenne et même écart-type.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "si les données (en or) suivaient une loi normale, elles épouseraient la cloche bleue. Un pic décalé, une longue queue ou des valeurs au-delà des extrêmes de la cloche signalent une distribution non normale.",
+     "ctrls": [
+      {
+       "k": "v",
+       "opts": [
+        [
+         "year",
+         "Année"
+        ],
+        [
+         "runtime",
+         "Durée (min)"
+        ],
+        [
+         "vote_average",
+         "Note IMDb"
+        ],
+        [
+         "log_votes",
+         "log10(votes IMDb)"
+        ],
+        [
+         "log_popularity",
+         "log10(vues Wikipédia / mois)"
+        ],
+        [
+         "log_budget",
+         "log10(budget $)"
+        ],
+        [
+         "log_revenue",
+         "log10(recettes $)"
+        ],
+        [
+         "log_roi",
+         "log10(recettes / budget)"
+        ]
+       ]
+      },
+      {
+       "k": "b",
+       "opts": [
+        [
+         "40",
+         "40 classes"
+        ],
+        [
+         "15",
+         "15 classes"
+        ],
+        [
+         "100",
+         "100 classes"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Test de Shapiro-Wilk par genre",
+     "sub": "p-value (H0 : la variable suit une loi normale). En orange : normalité rejetée au seuil de 5 %.",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "chaque case est une p-value. En dessous de 0,05 (orange), on rejette l'hypothèse que la variable est normale pour ce genre.",
+     "ctrls": []
+    },
+    {
+     "t": "Matrice de corrélation",
+     "sub": "Calculée avec pandas DataFrame.corr.",
+     "w": 2,
+     "tall": false,
+     "html": false,
+     "read": "chaque case croise deux variables. Orange = elles augmentent ensemble ; bleu = l'une baisse quand l'autre monte ; sombre = pas de lien. « ns » = non significatif. Survolez une case pour voir la p-value et le nombre de films.",
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "spearman",
+         "Spearman (rangs)"
+        ],
+        [
+         "pearson",
+         "Pearson (linéaire)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Lire une p-value, et pourquoi corrélation ≠ causalité",
+     "sub": "Les deux précautions à garder en tête pour tout le site.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Scores recodés à la main",
+     "sub": "Variance, covariance, Pearson et Spearman écrits en Python, comparés à pandas / numpy (note × log votes).",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "si nos fonctions sont justes, les deux colonnes sont identiques.",
+     "ctrls": []
+    },
+    {
+     "t": "Statistiques descriptives",
+     "sub": "Équivalent de DataFrame.describe().",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": "comparez la moyenne (mean) et la médiane (50 %) : un écart important signale une distribution asymétrique.",
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "reseau",
+   "name": "Réseau des acteurs",
+   "title": "Le petit monde des têtes d'affiche.",
+   "q": "Comment les acteurs sont-ils connectés ? Le réseau forme-t-il des communautés ?",
+   "intro": "TP « Network data analysis » (Gephi + networkx). Nœud = acteur présent dans au moins 4 films (parmi les 3 têtes d'affiche Wikidata), lien = au moins un film en commun. Toutes les mesures sont calculées avec <b>networkx</b> ; les communautés avec Louvain (même algorithme que <code>cdlib.algorithms.louvain</code>). Le graphe est exporté en <code>data/costars.graphml</code> pour Gephi.",
+   "warn": null,
+   "verdict": "Oui, et ce n'est pas un hasard. C'est un <b>petit monde</b> : deux acteurs sont séparés en moyenne par 3,0 liens, et leurs partenaires ont joué ensemble bien plus souvent que dans des réseaux aléatoires (transitivité 0,0888 contre 0,0156 ; z = 127). Louvain trouve <b>13 communautés</b>, significatives mais qui se recouvrent (modularité 0,29). Une seule se distingue par la culture, le <b>cinéma indien</b> ; les autres sont des cercles d'acteurs qui tournent ensemble. Enfin, les acteurs les plus connectés jouent dans des films qui <b>rapportent plus</b> (ρ = 0,32), mais <b>pas mieux notés</b> (ρ = 0,03, non significatif).",
+   "caution": "Les acteurs centraux sont d'abord ceux qui tournent dans de grosses productions, avec beaucoup de têtes d'affiche : le budget est un facteur de confusion. Être central ne « cause » pas le succès.",
+   "charts": [
+    {
+     "t": "Le réseau des co-vedettes",
+     "sub": "Disposition spring layout (networkx). Taille = degré.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": "chaque point est un acteur, chaque trait un film partagé ; plus le point est gros, plus l'acteur a de partenaires. Changez la couleur pour comparer les communautés et les différentes centralités.",
+     "ctrls": [
+      {
+       "k": "col",
+       "opts": [
+        [
+         "1.0",
+         "Communautés (résolution 1)"
+        ],
+        [
+         "0.5",
+         "Communautés (résolution 0,5)"
+        ],
+        [
+         "2.0",
+         "Communautés (résolution 2)"
+        ],
+        [
+         "deg",
+         "Degré"
+        ],
+        [
+         "btw",
+         "Intermédiarité (betweenness)"
+        ],
+        [
+         "clo",
+         "Proximité (closeness)"
+        ],
+        [
+         "pr",
+         "PageRank"
+        ],
+        [
+         "cc",
+         "Clustering local"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Propriétés du réseau et petit monde",
+     "sub": "Comparaison avec un graphe aléatoire de même taille (nx.gnm_random_graph).",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "comparez chaque mesure à celle du graphe aléatoire : une transitivité bien plus forte, avec une distance moyenne proche, est la signature d'un petit monde.",
+     "ctrls": []
+    },
+    {
+     "t": "Distribution des degrés",
+     "sub": "Nombre d'acteurs par degré (axes logarithmiques).",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": "axes logarithmiques. La pente descendante montre que beaucoup d'acteurs ont peu de partenaires, et que quelques « hubs » en ont énormément.",
+     "ctrls": []
+    },
+    {
+     "t": "Centralités",
+     "sub": "Les 20 acteurs les plus et les moins centraux.",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "choisissez une métrique dans le menu, le tableau se trie selon elle. Degré = nombre de partenaires ; intermédiarité = rôle de pont ; proximité = distance moyenne aux autres ; PageRank = importance des partenaires ; clustering = partenaires qui ont aussi joué ensemble.",
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "deg",
+         "Degré"
+        ],
+        [
+         "btw",
+         "Intermédiarité"
+        ],
+        [
+         "clo",
+         "Proximité"
+        ],
+        [
+         "pr",
+         "PageRank"
+        ],
+        [
+         "cc",
+         "Clustering local"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Communautés détectées (Louvain)",
+     "sub": "Taille et acteurs les plus connectés de chaque communauté.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": "chaque ligne est une communauté, avec ses acteurs les plus connectés : regardez si elle correspond à un type de cinéma.",
+     "ctrls": [
+      {
+       "k": "r",
+       "opts": [
+        [
+         "1.0",
+         "Résolution 1"
+        ],
+        [
+         "0.5",
+         "Résolution 0,5"
+        ],
+        [
+         "2.0",
+         "Résolution 2"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Ces structures sont-elles dues au hasard ?",
+     "sub": "Le vrai réseau comparé à deux modèles nuls : graphes aléatoires de même taille, et graphes qui gardent le degré de chaque acteur.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Centralité et succès",
+     "sub": "Chaque point est un acteur : son degré, et la valeur médiane des films où il tient l'affiche.",
+     "w": 1,
+     "tall": false,
+     "html": false,
+     "read": null,
+     "ctrls": [
+      {
+       "k": "y",
+       "opts": [
+        [
+         "rev",
+         "Recettes médianes de ses films"
+        ],
+        [
+         "note",
+         "Note médiane de ses films"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Qui sont les communautés ?",
+     "sub": "Langue et genre principaux des films de chaque communauté, note et recettes médianes.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "transfo",
+   "name": "Carte des films",
+   "title": "Transformer les données pour voir les films.",
+   "q": "Peut-on représenter 1 500 films en 2D selon leurs genres et leur casting ?",
+   "intro": "TP « Other data types / data transformation ». Les 1 500 films les plus votés sont décrits par un vecteur binaire de 420 attributs (genres, acteurs et réalisateurs fréquents), l'équivalent de la matrice films × utilisateurs du TP. Réduction de dimension avec l'<b>ACP</b> et <b>t-SNE</b> (scikit-learn), ACP recodée avec numpy, puis passage de la <b>similarité cosinus</b> à un graphe networkx.",
+   "warn": null,
+   "verdict": "Oui, avec t-SNE : les films qui partagent genres et casting forment des îlots lisibles. L'ACP n'y parvient pas ici : ses deux axes ne gardent que <b>17,7 %</b> de l'information, car les 420 attributs binaires sont peu corrélés entre eux. Le graphe de similarité cosinus (seuil 0,6) regroupe 1 379 films en communautés très homogènes (modularité 0,78).",
+   "caution": "La carte montre des ressemblances de genres et de casting, pas de succès. Les distances entre îlots de t-SNE ne sont pas interprétables.",
+   "charts": [
+    {
+     "t": "Carte des films",
+     "sub": "Chaque point est un film, coloré par famille de genre.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": "deux films proches sur la carte partagent des genres, des acteurs ou un réalisateur. La position absolue et la taille des îlots n'ont pas de sens : seul le voisinage compte.",
+     "ctrls": [
+      {
+       "k": "m",
+       "opts": [
+        [
+         "tsne30",
+         "t-SNE (perplexité 30)"
+        ],
+        [
+         "tsne10",
+         "t-SNE (perplexité 10)"
+        ],
+        [
+         "tsne50",
+         "t-SNE (perplexité 50)"
+        ],
+        [
+         "pca50_tsne30",
+         "ACP 50D puis t-SNE"
+        ],
+        [
+         "pca",
+         "ACP (2 axes)"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "t": "Interprétation : que montrent l'ACP et t-SNE ?",
+     "sub": "Les attributs qui portent les deux axes de l'ACP, et ce que forment les îlots de t-SNE.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "ACP recodée à la main",
+     "sub": "Centrage, matrice de covariance, vecteurs propres (numpy), comparés à sklearn.decomposition.PCA.",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "si les deux lignes sont identiques, notre ACP est correcte.",
+     "ctrls": []
+    },
+    {
+     "t": "De la similarité au graphe",
+     "sub": "Similarité cosinus entre films, seuillée, puis graphe networkx (sans boucles ni nœuds isolés).",
+     "w": 1,
+     "tall": false,
+     "html": true,
+     "read": "plus le seuil monte, plus on ne garde que les paires de films très semblables : moins de liens, et davantage de petites composantes.",
+     "ctrls": []
+    },
+    {
+     "t": "Graphe de similarité (seuil 0,6)",
+     "sub": "Couleur = communauté Louvain. Survolez un point pour voir le film.",
+     "w": 2,
+     "tall": true,
+     "html": false,
+     "read": "chaque point est un film, relié aux films dont la similarité cosinus dépasse 0,6 ; une couleur = une communauté de films semblables.",
+     "ctrls": []
+    }
+   ]
+  },
+  {
+   "key": "projet",
+   "name": "Le projet",
+   "title": "Le projet : d'où l'on part.",
+   "q": "Quel est l'objectif, quelles questions nous sommes-nous posées, et d'où viennent les données ?",
+   "intro": "Ce dossier présente le projet avant les analyses : son objectif, les 9 questions posées au départ (avec leur réponse et le dossier qui la détaille), et la façon dont nous avons constitué la base de données.",
+   "warn": null,
+   "verdict": null,
+   "caution": false,
+   "charts": [
+    {
+     "t": "L'objectif premier",
+     "sub": "Pourquoi ce sujet, et comment nous mesurons le succès.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Les 9 questions de départ, et leurs réponses",
+     "sub": "Listées avant toute collecte de données. Le bouton de la dernière colonne ouvre le dossier qui détaille la réponse.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    },
+    {
+     "t": "Comment et pourquoi nous avons récupéré les données",
+     "sub": "Six sources publiques, gratuites et sans clé d'API, assemblées par scripts/build_real_data.py.",
+     "w": 2,
+     "tall": false,
+     "html": true,
+     "read": null,
+     "ctrls": []
+    }
+   ]
+  }
+ ]
+}
