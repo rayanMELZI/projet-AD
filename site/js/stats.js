@@ -1,5 +1,6 @@
 /* CINÉMA 360 — moteur statistique (sans dépendance)
- * Corrélations, régression OLS, tests, K-means, ACP, k-NN. */
+ * Statistiques descriptives légères qui réagissent aux filtres du site (corrélations des légendes,
+ * test de Mann-Whitney, régression du laboratoire). Les méthodes des TPs sont calculées en Python. */
 (function () {
   const S = {};
 
@@ -120,131 +121,8 @@
     return { U, z, p: S.pTwo(z), effect: 2 * U / (n1 * n2) - 1 };
   };
 
-  // générateur pseudo-aléatoire reproductible
-  S.rng = seed => () => {
-    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
-    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
-    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-    return ((t ^ t >>> 14) >>> 0) / 4294967296;
-  };
-
-  // centrage-réduction par colonne
-  S.standardize = X => {
-    const p = X[0].length, mu = [], sd = [];
-    for (let j = 0; j < p; j++) {
-      const c = X.map(r => r[j]); mu.push(S.mean(c)); sd.push(S.std(c) || 1);
-    }
-    return { Z: X.map(r => r.map((v, j) => (v - mu[j]) / sd[j])), mu, sd };
-  };
-
-  const d2 = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += (a[i] - b[i]) ** 2; return s; };
-
-  // K-means (initialisation k-means++, plusieurs essais)
-  S.kmeans = (X, k, { seed = 7, nInit = 5, maxIter = 60 } = {}) => {
-    const rand = S.rng(seed);
-    let best = null;
-    for (let run = 0; run < nInit; run++) {
-      const C = [X[Math.floor(rand() * X.length)].slice()];
-      while (C.length < k) {
-        const D = X.map(x => Math.min(...C.map(c => d2(x, c))));
-        let r = rand() * S.sum(D), i = 0;
-        while ((r -= D[i]) > 0 && i < D.length - 1) i++;
-        C.push(X[i].slice());
-      }
-      let lab = new Array(X.length).fill(0);
-      for (let it = 0; it < maxIter; it++) {
-        let moved = false;
-        for (let i = 0; i < X.length; i++) {
-          let bi = 0, bd = Infinity;
-          for (let c = 0; c < k; c++) { const d = d2(X[i], C[c]); if (d < bd) { bd = d; bi = c; } }
-          if (lab[i] !== bi) { lab[i] = bi; moved = true; }
-        }
-        for (let c = 0; c < k; c++) {
-          const pts = X.filter((_, i) => lab[i] === c);
-          if (pts.length) C[c] = C[c].map((_, j) => S.mean(pts.map(p => p[j])));
-        }
-        if (!moved && it > 0) break;
-      }
-      const inertia = S.sum(X.map((x, i) => d2(x, C[lab[i]])));
-      if (!best || inertia < best.inertia) best = { labels: lab, centroids: C, inertia };
-    }
-    // ré-étiquetage stable : clusters triés par taille décroissante
-    const sizes = Array.from({ length: k }, (_, c) => best.labels.filter(l => l === c).length);
-    const order = sizes.map((s, c) => [s, c]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-    const remap = {}; order.forEach((c, i) => remap[c] = i);
-    best.labels = best.labels.map(l => remap[l]);
-    best.centroids = order.map(c => best.centroids[c]);
-    best.sizes = order.map(c => sizes[c]);
-    return best;
-  };
-
-  // silhouette moyenne (échantillon)
-  S.silhouette = (X, labels, k, maxN = 500) => {
-    const rand = S.rng(3), idx = X.map((_, i) => i).sort(() => rand() - 0.5).slice(0, maxN);
-    let tot = 0, cnt = 0;
-    for (const i of idx) {
-      const dsum = new Array(k).fill(0), dn = new Array(k).fill(0);
-      for (const j of idx) if (j !== i) { dsum[labels[j]] += Math.sqrt(d2(X[i], X[j])); dn[labels[j]]++; }
-      const a = dn[labels[i]] ? dsum[labels[i]] / dn[labels[i]] : 0;
-      let b = Infinity;
-      for (let c = 0; c < k; c++) if (c !== labels[i] && dn[c]) b = Math.min(b, dsum[c] / dn[c]);
-      if (isFinite(b)) { tot += (b - a) / Math.max(a, b); cnt++; }
-    }
-    return cnt ? tot / cnt : NaN;
-  };
-
-  // valeurs/vecteurs propres d'une matrice symétrique (Jacobi)
-  S.eigSym = A0 => {
-    const n = A0.length, A = A0.map(r => r.slice());
-    const V = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => +(i === j)));
-    for (let sweep = 0; sweep < 100; sweep++) {
-      let off = 0;
-      for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) off += A[i][j] ** 2;
-      if (off < 1e-12) break;
-      for (let p = 0; p < n; p++) for (let q = p + 1; q < n; q++) {
-        if (Math.abs(A[p][q]) < 1e-14) continue;
-        const th = (A[q][q] - A[p][p]) / (2 * A[p][q]);
-        const t = Math.sign(th || 1) / (Math.abs(th) + Math.sqrt(th * th + 1));
-        const c = 1 / Math.sqrt(t * t + 1), s = t * c;
-        for (let k = 0; k < n; k++) {
-          const akp = A[k][p], akq = A[k][q];
-          A[k][p] = c * akp - s * akq; A[k][q] = s * akp + c * akq;
-        }
-        for (let k = 0; k < n; k++) {
-          const apk = A[p][k], aqk = A[q][k];
-          A[p][k] = c * apk - s * aqk; A[q][k] = s * apk + c * aqk;
-        }
-        for (let k = 0; k < n; k++) {
-          const vkp = V[k][p], vkq = V[k][q];
-          V[k][p] = c * vkp - s * vkq; V[k][q] = s * vkp + c * vkq;
-        }
-      }
-    }
-    const vals = A.map((r, i) => r[i]);
-    const ord = vals.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
-    return { values: ord.map(i => vals[i]), vectors: ord.map(i => V.map(r => r[i])) };
-  };
-
-  // ACP normée (sur données centrées-réduites)
-  S.pca = Z => {
-    const n = Z.length, p = Z[0].length;
-    const C = Array.from({ length: p }, (_, a) => Array.from({ length: p }, (_, b) =>
-      S.sum(Z.map(r => r[a] * r[b])) / (n - 1)));
-    const { values, vectors } = S.eigSym(C);
-    // orientation conventionnelle : la plus grande composante positive
-    vectors.forEach(v => { const m = v.reduce((a, b) => Math.abs(b) > Math.abs(a) ? b : a, 0); if (m < 0) v.forEach((_, i) => v[i] *= -1); });
-    const tot = S.sum(values);
-    return {
-      values, vectors,
-      explained: values.map(v => v / tot),
-      scores: Z.map(r => vectors.map(v => S.sum(v.map((w, j) => w * r[j])))),
-      loadings: vectors.map((v, k) => v.map(w => w * Math.sqrt(Math.max(values[k], 0)))) // corrélations var/axe
-    };
-  };
-
-  // k plus proches voisins (distance euclidienne sur données réduites)
-  S.knn = (Z, i, k) => Z.map((z, j) => [j, d2(z, Z[i])]).filter(x => x[0] !== i)
-    .sort((a, b) => a[1] - b[1]).slice(0, k);
+  // K-means, silhouette, ACP et plus proches voisins ne sont PAS recodés ici : ils sont calculés en Python
+  // (scikit-learn) par scripts/compute_analyses.py et lus dans data/analyses.js.
 
   // percentile d'une valeur dans une distribution
   S.percentile = (arr, v) => arr.length ? arr.filter(x => x <= v).length / arr.length * 100 : NaN;

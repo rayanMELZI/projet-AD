@@ -11,8 +11,8 @@
     { n: 'I', name: 'Le projet', sub: 'Avant le tournage', q: 'Genre, franchise, talents, jeu vidéo : quels choix de départ accompagnent le succès ?', ds: ['genres', 'franchises', 'talents', 'gaming'] },
     { n: 'II', name: 'La sortie', sub: 'En salle', q: 'Que rapportent les films, et le public suit-il les mêmes films que les votants ?', ds: ['boxoffice', 'popularity'] },
     { n: 'III', name: 'La seconde vie', sub: 'Après la salle', q: 'Le buzz en ligne et le streaming racontent-ils un autre succès ?', ds: ['social', 'streaming'] },
-    { n: 'IV', name: 'Le verdict', sub: 'Ce qui fait un succès', q: 'Peut-on dresser des profils de films et modéliser leur réussite ?', ds: ['profiles', 'regression'] },
-    { n: '✦', name: 'Les coulisses', sub: 'Méthode et données', q: 'Toute la base film par film, et d\'où viennent les données.', ds: ['explorer', 'quality'] },
+    { n: 'IV', name: 'Le verdict', sub: 'Ce qui fait un succès', q: 'Peut-on dresser des profils de films et modéliser leur réussite ?', ds: ['profiles', 'reseau', 'transfo', 'regression'] },
+    { n: '✦', name: 'Les coulisses', sub: 'Méthode et données', q: 'Toute la base film par film, et d\'où viennent les données.', ds: ['exploration', 'explorer', 'quality'] },
   ];
   const ORDER = ACTS.flatMap(a => a.ds).filter(k => DOS.D.some(d => d.key === k));
   DOS.D.forEach(d => { if (!ORDER.includes(d.key)) ORDER.push(d.key); });
@@ -184,16 +184,11 @@
   on('colorUI', () => { syncColor && syncColor(); renderLegend(); });
 
   // ---------------- le billet (fiche film) ----------------
-  const SIMF = [m => m.vote_average, m => Math.log10(m.vote_count + 1), m => Math.log10(m.popularity || 300), m => m.year, m => m.runtime || 110];
-  let simZ = null;
+  // films similaires : k plus proches voisins précalculés en Python (scikit-learn NearestNeighbors, scripts/compute_analyses.py)
+  let simById = null;
   function similar(m, k = 5) {
-    if (!simZ) simZ = S.standardize(state.all.map(x => SIMF.map(f => f(x)))).Z;
-    const zi = simZ[m.idx];
-    return state.all.map((x, j) => {
-      let d = 0; for (let a = 0; a < zi.length; a++) d += (simZ[j][a] - zi[a]) ** 2;
-      const shared = x.genres.filter(g => m.genres.includes(g)).length;
-      return [x, d - shared * 0.8 - (x.collection && x.collection === m.collection ? 3 : 0) - (x.director === m.director ? 1 : 0)];
-    }).filter(([x]) => x !== m).sort((a, b) => a[1] - b[1]).slice(0, k).map(x => x[0]);
+    if (!simById) simById = new Map(state.all.map(x => [x.id, x]));
+    return ((window.ANALYSES.similar || {})[m.id] || []).map(id => simById.get(id)).filter(Boolean).slice(0, k);
   }
   // petit histogramme SVG (pas de Plotly dans le billet)
   function bars(vals, cols, title) {
