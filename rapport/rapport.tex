@@ -86,7 +86,8 @@
 \includegraphics[width=.82\textwidth]{captures/hall.jpg}\\[2cm]
 {\large Katia \textsc{Bellahsene} \quad·\quad Rayane \textsc{Melzi} \quad·\quad Anis \textsc{Belaggoun}}\\[.4cm]
 {\sffamily UE Analyse de données — M2 TIW / Data Science — Université Lyon 1}\\[.3cm]
-{\sffamily\small Décembre 2026}
+{\sffamily\small Décembre 2026}\\[.5cm]
+{\sffamily\small\color{or} \href{https://projetad.rayanemelzi.dev/}{\color{or}projetad.rayanemelzi.dev}}
 \end{center}
 \end{titlepage}
 \nopagecolor\color{black}
@@ -104,6 +105,18 @@ Principaux résultats : budget et recettes sont fortement liés ($\rho = 0{,}79$
 un nuage continu plutôt que des groupes nets. Le réseau des co-vedettes est un \og petit monde\fg{} structuré en communautés qui
 correspondent à des types de cinéma. Côté streaming, nos données montrent une coexistence plutôt qu'un remplacement des salles. Toutes ces conclusions sont des \emph{associations}, pas des causalités.
 
+\begin{verdict}[ \textendash{} en ligne]
+\textbf{Le projet en ligne, sur notre propre infrastructure.} Le site, sa version Dash et le rapport Dash sont hébergés sur
+notre propre serveur (celui de Rayane Melzi), et non sur une plateforme d'hébergement tierce : les deux applications Dash y
+tournent en continu sous \code{gunicorn}, derrière un serveur web \code{nginx} qui sert aussi le site statique.
+\begin{itemize}[leftmargin=5mm,itemsep=1pt,topsep=3pt]
+\item Site CINÉMA 360 : \url{https://projetad.rayanemelzi.dev/}
+\item Le site complet en version Dash : \url{https://projetad.rayanemelzi.dev/app/}
+\item Rapport d'analyse Dash : \url{https://projetad.rayanemelzi.dev/rapport/}
+\item Code source : \url{https://github.com/rayanMELZI/projet-AD}
+\end{itemize}
+\end{verdict}
+
 \vspace{4pt}
 \begin{center}
 \small
@@ -113,6 +126,7 @@ Livrable & Contenu \\
 \midrule
 \endhead
 Site CINÉMA 360 & \code{index.html} : hall, salle, 16 dossiers (question $\to$ verdict $\to$ graphiques), studio, jeux \\
+Site en version Dash & \code{python dashboard/site\_dash/app.py} : tout le site reproduit en Dash, page par page, calculs en Python côté serveur \\
 Rapport Dash & \code{python dashboard/app.py} : une section par TP, graphiques interactifs, captures cliquables du site \\
 Calculs & \code{scripts/compute\_analyses.py} (TPs) et \code{scripts/build\_real\_data.py} (collecte des données) \\
 Ce document & \code{rapport/rapport.tex}, figures générées par \code{rapport/figures.py} \\
@@ -801,7 +815,7 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 
 \subsection{Le rapport Dash}
 \noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
-\capture{captures/annot_dash_accueil.png}{http://127.0.0.1:8050/}
+\capture{captures/annot_dash_accueil.png}{projetad.rayanemelzi.dev/rapport/}
 \end{minipage}\hfill
 \begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
@@ -814,7 +828,7 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \par\vspace{10pt}
 
 \noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
-\capture{captures/annot_dash_clustering.png}{http://127.0.0.1:8050/\#cluster}
+\capture{captures/annot_dash_clustering.png}{projetad.rayanemelzi.dev/rapport/\#cluster}
 \end{minipage}\hfill
 \begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
@@ -855,6 +869,7 @@ python3 -m venv .venv \&\& source .venv/bin/activate\\
 pip install -r requirements.txt\\
 python scripts/compute\_analyses.py \quad \# analyses des TPs -> data/analyses.js\\
 python dashboard/app.py \quad\quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
+python dashboard/site\_dash/app.py \quad \# le site en Dash -> http://127.0.0.1:8051\\
 open index.html \quad\quad\quad\quad\quad\quad\quad \# site CINÉMA 360\\
 cd rapport \&\& python figures.py \&\& latexmk -pdf rapport.tex \quad \# ce document
 \end{lecture}
