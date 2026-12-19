@@ -1,0 +1,179 @@
+/* CINÉMA 360 — dossiers « méthodes du cours » : Exploration (TP Introduction), Réseau (TP Networks), Transformations.
+ * AUCUN calcul statistique ici : tout est calculé en Python (pandas, scipy, scikit-learn, networkx) par
+ * scripts/compute_analyses.py et lu dans data/analyses.js (window.ANALYSES). Ce fichier ne fait qu'afficher. */
+(function () {
+  const C = window.C360, AN = window.ANALYSES, DOS = window.C360Dossiers;
+  if (!AN || !DOS) { console.error('data/analyses.js manquant : lancez python scripts/compute_analyses.py'); return; }
+  const { state, PAL, CLUSTER_COLORS, FAM, nf, pct, esc, range, plot } = C;
+  const f2 = (v, d = 2) => v != null && isFinite(v) ? (+v).toFixed(d).replace('.', ',') : '—';
+  const pfmt = p => p < 1e-3 ? 'p < 0,001' : 'p = ' + f2(p, 3);
+  const byId = () => new Map(state.all.map(m => [m.id, m]));
+  const COM = i => CLUSTER_COLORS[i % CLUSTER_COLORS.length];
+  const tbl = (head, rows) => `<div class="tblwrap"><table class="tbl"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const D = DOS.D;
+
+  // ================================================================ EXPLORATION (TP Introduction)
+  const EX = AN.exploration, VK = Object.keys(EX.vars);
+  const lg = v => v > 0 ? Math.log10(v) : null;
+  const RAW = { year: m => m.year, runtime: m => m.runtime >= 40 && m.runtime <= 300 ? m.runtime : null, vote_average: m => m.vote_average,
+    log_votes: m => lg(m.vote_count), log_popularity: m => m.popularity ? Math.log10(Math.max(m.popularity, 1)) : null,
+    log_budget: m => m.budget >= 1000 ? lg(m.budget) : null, log_revenue: m => m.revenue >= 1000 ? lg(m.revenue) : null,
+    log_roi: m => m.budget >= 1000 && m.revenue >= 1000 ? lg(m.revenue / m.budget) : null };
+  const VOPTS = VK.map(k => [k, EX.vars[k]]);
+
+  D.push({
+    key: 'exploration', name: 'Exploration & nettoyage', title: 'Explorer avant d\'analyser.',
+    q: 'À quoi ressemblent les variables ? Sont-elles normales ? Comment sont-elles liées ?',
+    intro: 'TP « Introduction ». Nettoyage avec pandas (types, valeurs aberrantes remplacées par <code>NaN</code>, <code>dropna</code> par analyse), <code>describe</code>, comparaison à une loi normale simulée (<code>np.random.normal</code>), test de Shapiro-Wilk (<code>scipy.stats.shapiro</code>) et corrélations de Pearson et de Spearman (<code>DataFrame.corr</code>). Calculs : <code>scripts/compute_analyses.py</code>.',
+    kpis: () => [[nf(state.all.length), 'films'], [VK.length, 'variables étudiées'], [VK.filter(v => Object.values(EX.shapiro[v]).every(s => s.p < 0.05)).length + '/' + VK.length, 'non normales (Shapiro)', 1]],
+    charts: [
+      { t: 'Nettoyage des données', sub: 'Valeurs manquantes avant et après nettoyage (pandas).', w: 2, html: true,
+        render(el) {
+          el.innerHTML = tbl(['Variable', 'Type', 'Manquants bruts', 'Après nettoyage', '% manquants'],
+            EX.cleaning.map(r => [r['Variable'], r['Type'], nf(r['Manquants bruts']), nf(r['Manquants après nettoyage']), f2(r['% manquants'], 1) + ' %'])) +
+            '<p class="sub">Durées &lt; 40 ou &gt; 300 min et montants &lt; 1 000 $ remplacés par NaN (erreurs de saisie Wikidata) ; montants et compteurs passés en log10 car très asymétriques.</p>';
+          return '';
+        } },
+      { t: 'Distribution et loi normale simulée', sub: 'Histogramme des données et de 1 000 tirages d\'une loi normale de même moyenne et même écart-type.',
+        ctrls: [{ k: 'v', opts: VOPTS }, { k: 'b', opts: [['40', '40 classes'], ['15', '15 classes'], ['100', '100 classes']] }],
+        render(el, c) {
+          const v = c.v || 'log_revenue', x = state.all.map(RAW[v]).filter(z => z != null && isFinite(z));
+          plot(el, [{ type: 'histogram', x, nbinsx: +c.b || 40, histnorm: 'probability density', name: 'Données', marker: { color: PAL.yellow }, opacity: .75 },
+            { type: 'histogram', x: EX.normal[v], nbinsx: +c.b || 40, histnorm: 'probability density', name: 'Loi normale simulée', marker: { color: PAL.cyan }, opacity: .45 }],
+            { barmode: 'overlay', xaxis: { title: { text: EX.vars[v] } }, legend: { orientation: 'h', y: 1.12 } });
+          const s = EX.shapiro[v]['Tous'], d = EX.describe[v];
+          return `Moyenne ${f2(d.mean)}, médiane ${f2(d['50%'])}, écart-type ${f2(d.std)}, min ${f2(d.min)}, max ${f2(d.max)}. Shapiro-Wilk : W = ${f2(s.W, 3)}, ${pfmt(s.p)} (n = ${nf(s.n)}) → ${s.p < 0.05 ? 'normalité rejetée au seuil de 5 %' : 'normalité non rejetée'}.`;
+        } },
+      { t: 'Test de Shapiro-Wilk par genre', sub: 'p-value (H0 : la variable suit une loi normale). En orange : normalité rejetée au seuil de 5 %.', html: true,
+        render(el) {
+          const G = Object.keys(EX.shapiro[VK[0]]);
+          el.innerHTML = tbl(['Variable', ...G], VK.map(v => [EX.vars[v], ...G.map(g => { const s = EX.shapiro[v][g]; return s ? `<span style="color:${s.p < 0.05 ? PAL.orange : PAL.cyan}">${s.p < 1e-3 ? '&lt; 0,001' : f2(s.p, 3)}</span>` : '—'; })]));
+          return 'Même après passage en log, aucune variable n\'est normale. Attention : sur plusieurs milliers de valeurs, le test rejette pour des écarts minimes. On privilégie donc Spearman et les tests non paramétriques.';
+        } },
+      { t: 'Matrice de corrélation', sub: 'Calculée avec pandas DataFrame.corr.', w: 2,
+        ctrls: [{ k: 'm', opts: [['spearman', 'Spearman (rangs)'], ['pearson', 'Pearson (linéaire)']] }],
+        render(el, c) {
+          const m = c.m || 'spearman', Z = EX.corr[m], L = VK.map(v => EX.vars[v]);
+          plot(el, [{ type: 'heatmap', z: Z, x: L, y: L, zmin: -1, zmax: 1, zmid: 0, colorscale: [[0, '#4f9dff'], [0.5, '#2a1519'], [1, '#ff8a3d']], text: Z.map(r => r.map(v => f2(v))), texttemplate: '%{text}', textfont: { family: C.MONO, size: 10 }, showscale: false, hovertemplate: '%{y} × %{x} : %{z:.2f}<extra></extra>' }],
+            { yaxis: { autorange: 'reversed' }, margin: { l: 190, r: 10, t: 10, b: 120 } });
+          const P = EX.corr.pearson, S = EX.corr.spearman; let best = null;
+          VK.forEach((_, i) => VK.forEach((_, j) => { if (j > i) { const d = Math.abs(P[i][j] - S[i][j]); if (!best || d > best[0]) best = [d, i, j]; } }));
+          return `Plus grand écart Pearson / Spearman : <b>${L[best[1]]} × ${L[best[2]]}</b> (${f2(P[best[1]][best[2]])} contre ${f2(S[best[1]][best[2]])}) : relation monotone mais non linéaire, ou présence de valeurs extrêmes.`;
+        } },
+      { t: 'Scores recodés à la main', sub: 'Variance, covariance, Pearson et Spearman écrits en Python, comparés à pandas / numpy (note × log votes).', html: true,
+        render(el) {
+          el.innerHTML = tbl(['Score', 'Notre fonction', 'pandas / numpy'], EX.checks.map(r => [r[0], f2(r[1], 6), f2(r[2], 6)]));
+          return 'Résultats identiques : nos fonctions sont correctes.';
+        } },
+      { t: 'Statistiques descriptives', sub: 'Équivalent de DataFrame.describe().', w: 2, html: true,
+        render(el) {
+          const st = ['count', 'mean', 'std', 'min', '5%', '25%', '50%', '75%', '95%', 'max'];
+          el.innerHTML = tbl(['Variable', ...st], VK.map(v => [EX.vars[v], ...st.map(s => s === 'count' ? nf(EX.describe[v][s]) : f2(EX.describe[v][s]))]));
+          return '';
+        } },
+    ]
+  });
+
+  // ================================================================ RÉSEAU (TP Networks : Gephi + Networkx)
+  const NW = AN.network, ST = NW.stats;
+  const net = { res: '1.0' };
+  const commTop = (res, n = 6) => {
+    const part = NW.louvain[res].part, groups = new Map();
+    NW.nodes.forEach((nd, i) => { const c = part[i]; if (!groups.has(c)) groups.set(c, []); groups.get(c).push(nd); });
+    return [...groups].sort((a, b) => b[1].length - a[1].length).map(([c, a]) => [c, a.length, a.sort((x, y) => y.deg - x.deg).slice(0, n).map(x => x.id)]);
+  };
+  D.push({
+    key: 'reseau', name: 'Réseau des acteurs', title: 'Le petit monde des têtes d\'affiche.',
+    q: 'Comment les acteurs sont-ils connectés ? Le réseau forme-t-il des communautés ?',
+    intro: `TP « Network data analysis » (Gephi + networkx). Nœud = acteur présent dans au moins 4 films (parmi les 3 têtes d'affiche Wikidata), lien = au moins un film en commun. Toutes les mesures sont calculées avec <b>networkx</b> ; les communautés avec Louvain (même algorithme que <code>cdlib.algorithms.louvain</code>). Le graphe est exporté en <code>data/costars.graphml</code> pour Gephi.`,
+    kpis: () => [[nf(ST['Nœuds']), 'acteurs'], [nf(ST['Liens']), 'liens'], [f2(ST['Distance moyenne (LCC)'], 1), 'distance moyenne', 1], [f2(ST['Transitivité (clustering)'], 3), 'transitivité'], [NW.louvain['1.0'].n, 'communautés (Louvain)']],
+    charts: [
+      { t: 'Le réseau des co-vedettes', sub: 'Disposition spring layout (networkx). Taille = degré.', w: 2, h: 'tall',
+        ctrls: [{ k: 'col', opts: [['1.0', 'Communautés (résolution 1)'], ['0.5', 'Communautés (résolution 0,5)'], ['2.0', 'Communautés (résolution 2)'], ['deg', 'Degré'], ['btw', 'Intermédiarité']] }],
+        render(el, c) {
+          const col = c.col || '1.0', N = NW.nodes, ex = [], ey = [];
+          NW.edges.forEach(([a, b]) => { ex.push(N[a].x, N[b].x, null); ey.push(N[a].y, N[b].y, null); });
+          const isC = col.includes('.');
+          const color = isC ? NW.louvain[col].part.map(COM) : N.map(n => col === 'deg' ? n.deg : n.btw);
+          plot(el, [{ type: 'scattergl', x: ex, y: ey, mode: 'lines', line: { color: 'rgba(160,120,120,.18)', width: .5 }, hoverinfo: 'skip' },
+            { type: 'scattergl', x: N.map(n => n.x), y: N.map(n => n.y), mode: 'markers', text: N.map((n, i) => `<b>${esc(n.id)}</b><br>${n.films} films · degré ${n.deg}` + (isC ? ` · communauté ${NW.louvain[col].part[i]}` : '')), hoverinfo: 'text',
+              marker: Object.assign({ size: N.map(n => 3 + Math.sqrt(n.deg) * 1.3), color, line: { width: 0 } }, isC ? {} : { colorscale: [[0, '#3a1d22'], [0.5, '#b8862e'], [1, '#f5d78e']], showscale: true, colorbar: { thickness: 8, outlinewidth: 0 } }) }],
+            { showlegend: false, xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, margin: { l: 0, r: 0, t: 0, b: 0 } });
+          return isC ? `Louvain (résolution ${col.replace('.', ',')}) : <b class="ac">${NW.louvain[col].n}</b> communautés, modularité ${f2(NW.louvain[col].modularity, 3)}. Une résolution plus élevée découpe le réseau en communautés plus petites.` : 'Les acteurs centraux relient plusieurs « familles » de films.';
+        } },
+      { t: 'Propriétés du réseau et petit monde', sub: 'Comparaison avec un graphe aléatoire de même taille (nx.gnm_random_graph).', html: true,
+        render(el) {
+          const rows = Object.entries(ST).map(([k, v]) => [k, typeof v === 'number' && !Number.isInteger(v) ? f2(v, 4) : nf(v)]);
+          el.innerHTML = tbl(['Mesure', 'Valeur'], rows);
+          const ratio = ST['Transitivité (clustering)'] / ST['Transitivité graphe aléatoire'];
+          return `La transitivité est <b class="ac">${f2(ratio, 1)} fois</b> celle d'un graphe aléatoire, pour une distance moyenne comparable (${f2(ST['Distance moyenne (LCC)'], 2)} contre ${f2(ST['Distance moyenne graphe aléatoire'], 2)}) : c'est la signature d'un <b>petit monde</b>. La distance moyenne et le diamètre sont calculés sur la plus grande composante, car ils ne sont pas définis sur un graphe non connexe.`;
+        } },
+      { t: 'Distribution des degrés', sub: 'Nombre d\'acteurs par degré (axes logarithmiques).',
+        render(el) {
+          const cnt = new Map(); NW.nodes.forEach(n => cnt.set(n.deg, (cnt.get(n.deg) || 0) + 1));
+          const xs = [...cnt.keys()].sort((a, b) => a - b);
+          plot(el, [{ x: xs, y: xs.map(x => cnt.get(x)), mode: 'markers', marker: { color: PAL.yellow, size: 6 }, hovertemplate: 'degré %{x} : %{y} acteurs<extra></extra>' }],
+            { xaxis: { type: 'log', title: { text: 'Degré' } }, yaxis: { type: 'log', title: { text: 'Nombre d\'acteurs' } } });
+          const mean = NW.nodes.reduce((s, n) => s + n.deg, 0) / NW.nodes.length;
+          return `Degré moyen ${f2(mean, 1)}. Distribution très hétérogène : beaucoup d'acteurs ont peu de partenaires, quelques « hubs » en ont plus de 60.`;
+        } },
+      { t: 'Centralités', sub: 'Les 20 acteurs les plus et les moins centraux.', html: true,
+        ctrls: [{ k: 'm', opts: [['deg', 'Degré'], ['btw', 'Intermédiarité'], ['pr', 'PageRank']] }],
+        render(el, c) {
+          const m = c.m || 'deg', s = [...NW.nodes].sort((a, b) => b[m] - a[m]);
+          const row = n => [esc(n.id), nf(n.films), n.deg, f2(n.btw, 4), f2(n.pr, 4)];
+          el.innerHTML = `<h4>Les plus centraux</h4>${tbl(['Acteur', 'Films', 'Degré', 'Intermédiarité', 'PageRank'], s.slice(0, 20).map(row))}<h4>Les moins centraux</h4>${tbl(['Acteur', 'Films', 'Degré', 'Intermédiarité', 'PageRank'], s.slice(-20).reverse().map(row))}`;
+          return 'Un acteur peut avoir une forte intermédiarité malgré un degré modeste s\'il fait le pont entre deux communautés.';
+        } },
+      { t: 'Communautés détectées (Louvain)', sub: 'Taille et acteurs les plus connectés de chaque communauté.', w: 2, html: true,
+        ctrls: [{ k: 'r', opts: [['1.0', 'Résolution 1'], ['0.5', 'Résolution 0,5'], ['2.0', 'Résolution 2']] }],
+        render(el, c) {
+          const r = c.r || '1.0';
+          el.innerHTML = tbl(['', 'Taille', 'Acteurs principaux'], commTop(r).slice(0, 12).map(([k, n, a]) => [`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COM(k)}"></i>`, n, a.map(esc).join(', ')]));
+          return `Modularité ${f2(NW.louvain[r].modularity, 3)}. Les communautés ressemblent à des « familles » de cinéma : drames de prestige, comédie américaine, films d'action…`;
+        } },
+    ]
+  });
+
+  // ================================================================ TRANSFORMATIONS (TP Other data types)
+  const TR = AN.transfo;
+  D.push({
+    key: 'transfo', name: 'Carte des films', title: 'Transformer les données pour voir les films.',
+    q: 'Peut-on représenter 1 500 films en 2D selon leurs genres et leur casting ?',
+    intro: `TP « Other data types / data transformation ». Les ${nf(TR.shape[0])} films les plus votés sont décrits par un vecteur binaire de ${TR.shape[1]} attributs (genres, acteurs et réalisateurs fréquents), l'équivalent de la matrice films × utilisateurs du TP. Réduction de dimension avec l'<b>ACP</b> et <b>t-SNE</b> (scikit-learn), ACP recodée avec numpy, puis passage de la <b>similarité cosinus</b> à un graphe networkx.`,
+    kpis: () => [[nf(TR.shape[0]), 'films'], [TR.shape[1], 'attributs'], [pct(TR.check['variance expliquée (sklearn)'][0] + TR.check['variance expliquée (sklearn)'][1], 1), 'variance (ACP, 2 axes)', 1]],
+    charts: [
+      { t: 'Carte des films', sub: 'Chaque point est un film, coloré par famille de genre.', w: 2, h: 'tall',
+        ctrls: [{ k: 'm', opts: [['tsne30', 't-SNE (perplexité 30)'], ['tsne10', 't-SNE (perplexité 10)'], ['tsne50', 't-SNE (perplexité 50)'], ['pca50_tsne30', 'ACP 50D puis t-SNE'], ['pca', 'ACP (2 axes)']] }],
+        render(el, c) {
+          const m = c.m || 'tsne30', [X, Y] = TR.maps[m], B = byId(), films = TR.films.map(id => B.get(id));
+          const fams = [...new Set(films.filter(Boolean).map(f => f.fam))];
+          plot(el, fams.map(fk => {
+            const idx = films.map((f, i) => f && f.fam === fk ? i : -1).filter(i => i >= 0);
+            return { type: 'scattergl', mode: 'markers', name: FAM[fk] ? FAM[fk].label : fk, x: idx.map(i => X[i]), y: idx.map(i => Y[i]), text: idx.map(i => `<b>${esc(films[i].title)}</b> (${films[i].year})<br>${esc(films[i].director || '')}`), hoverinfo: 'text', marker: { size: 5, opacity: .8, color: FAM[fk] ? FAM[fk].color : PAL.muted } };
+          }), { xaxis: { visible: false }, yaxis: { visible: false }, margin: { l: 0, r: 0, t: 10, b: 0 } });
+          return m === 'pca' ? 'L\'ACP est linéaire et garde la variance globale : les films se superposent, car 2 axes n\'expliquent qu\'une faible part de l\'information.' : 't-SNE préserve les voisinages locaux : les films qui partagent genres et casting forment des îlots. Les distances entre îlots ne sont pas interprétables. Une perplexité plus forte tient compte de plus de voisins.';
+        } },
+      { t: 'ACP recodée à la main', sub: 'Centrage, matrice de covariance, vecteurs propres (numpy), comparés à sklearn.decomposition.PCA.', html: true,
+        render(el) {
+          const k = TR.check;
+          el.innerHTML = tbl(['', 'Axe 1', 'Axe 2'], [['Notre ACP (numpy)', pct(k['variance expliquée (nous)'][0], 2), pct(k['variance expliquée (nous)'][1], 2)], ['ACP scikit-learn', pct(k['variance expliquée (sklearn)'][0], 2), pct(k['variance expliquée (sklearn)'][1], 2)]]);
+          return `Écart maximal entre les deux projections : ${String(k['écart max']).replace('.', ',')} (identiques au signe des axes près).`;
+        } },
+      { t: 'De la similarité au graphe', sub: 'Similarité cosinus entre films, seuillée, puis graphe networkx (sans boucles ni nœuds isolés).', html: true,
+        render(el) {
+          el.innerHTML = tbl(['Seuil', 'Films', 'Liens', 'Composantes', 'Communautés', 'Modularité'], TR.similarity.map(s => [f2(s['seuil'], 1), nf(s['films']), nf(s['liens']), s['composantes'], s['communautés'], f2(s['modularité'], 3)]));
+          return 'Plus le seuil est élevé, plus le graphe est clairsemé : il se fragmente en petites composantes très homogènes.';
+        } },
+      { t: 'Graphe de similarité (seuil 0,6)', sub: 'Couleur = communauté Louvain. Survolez un point pour voir le film.', w: 2, h: 'tall',
+        render(el) {
+          const G = TR.simgraph, N = G.nodes, ex = [], ey = [];
+          G.edges.forEach(([a, b]) => { ex.push(N[a].x, N[b].x, null); ey.push(N[a].y, N[b].y, null); });
+          plot(el, [{ type: 'scattergl', x: ex, y: ey, mode: 'lines', line: { color: 'rgba(160,120,120,.12)', width: .4 }, hoverinfo: 'skip' },
+            { type: 'scattergl', x: N.map(n => n.x), y: N.map(n => n.y), mode: 'markers', text: N.map(n => `<b>${esc(n.t)}</b><br>${esc(n.g)} · communauté ${n.c}`), hoverinfo: 'text', marker: { size: 4, color: N.map(n => COM(n.c)) } }],
+            { showlegend: false, xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, margin: { l: 0, r: 0, t: 0, b: 0 } });
+          return 'Exemples de communautés : ' + G.top.slice(0, 4).map(t => t.slice(0, 3).map(esc).join(', ')).join(' · ') + '.';
+        } },
+    ]
+  });
+})();

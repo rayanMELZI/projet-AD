@@ -37,20 +37,11 @@
   }
 
   // ---------- K-means + ACP (utilisés par le placement « profils » et la couleur « profil ») ----------
-  const PCA_VARS = [
-    ['Budget (log)', m => Math.log10(m.budget)], ['Recettes (log)', m => Math.log10(m.revenue)],
-    ['Rentabilité (log)', m => Math.log10(m.roi)], ['Note', m => m.vote_average],
-    ['Votes (log)', m => Math.log10(m.vote_count + 1)], ['Vues Wikipédia (log)', m => Math.log10(m.popularity)],
-    ['Durée', m => m.runtime || 105], ['Année', m => m.year]];
+  // K-means et ACP calculés en Python (scikit-learn) par scripts/compute_analyses.py -> data/analyses.js
   function computeClusters(k = 5) {
-    const base = state.all.filter(m => m.hasMoney && m.vote_count > 0 && m.popularity && m.runtime);
-    const X = base.map(m => PCA_VARS.map(v => v[1](m)));
-    const { Z, mu, sd } = S.standardize(X);
-    const km = S.kmeans(Z, k, { seed: 11, nInit: 4 });
-    const pca = S.pca(Z);
-    const names = window.C360.nameClusters(km.centroids, ['lb', 'lr', 'roi', 'note', 'lv', 'lp', 'rt', 'yr']);
-    state.clusters = { k, base, X, Z, mu, sd, km, pca, names, vars: PCA_VARS.map(v => v[0]),
-      byId: new Map(base.map((m, i) => [m.id, km.labels[i]])), pcaById: new Map(base.map((m, i) => [m.id, pca.scores[i]])) };
+    const AN = window.ANALYSES.clustering, r = AN.kmeans[k];
+    state.clusters = { k, names: window.C360.nameClusters(r.centroids, AN.vars), vars: AN.labels, pca: AN.pca,
+      byId: new Map(AN.ids.map((id, i) => [id, r.labels[i]])), pcaById: new Map(AN.ids.map((id, i) => [id, AN.pca.scores[i]])) };
   }
 
   // ---------- groupes de rangées pour chaque placement ----------
