@@ -25,6 +25,8 @@ Les réponses sont dans la section « Principaux résultats et leur interprétat
 
 ## Les livrables
 
+**Par où commencer ?** Nous recommandons le **site CINÉMA 360** (https://projetad.rayanemelzi.dev/, ou `index.html` en local) : c'est la restitution que nous préférons, la plus complète, et elle s'ouvre sans rien installer. Les applications Dash la complètent.
+
 | Livrable | Où | Pour quoi faire |
 |---|---|---|
 | **Rapport Dash** | `dashboard/app.py` → http://127.0.0.1:8050 | La méthode et les résultats, TP par TP, avec des graphiques interactifs et des captures cliquables du site |
@@ -43,18 +45,30 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
 ```bash
-git clone https://github.com/rayanMELZI/projet-AD.git
+git clone https://github.com/rayanMELZI/projet-AD.git   # branche principale main : la version rendue
 cd projet-AD
-git checkout analyses-python       # la version rendue (inutile une fois fusionnée dans main)
 
-python3 -m venv .venv
-source .venv/bin/activate          # Windows : .venv\Scripts\activate
+python3 -m venv .venv              # ou « python -m venv .venv » si la commande python3 n'existe pas
+source .venv/bin/activate          # macOS / Linux (sous Windows, c'est Scripts au lieu de bin : voir ci-dessous)
 pip install -r requirements.txt
 
 python dashboard/app.py            # rapport Dash  -> http://127.0.0.1:8050
 python dashboard/site_dash/app.py  # le site complet en Dash -> http://127.0.0.1:8051
-open index.html                    # site (macOS ; sous Windows ou Linux, double-cliquez sur index.html)
+open index.html                    # site, macOS (Windows : start index.html · Linux : xdg-open index.html)
 ```
+
+> **Activer l'environnement : `bin` ou `Scripts` ?** Le dossier n'a pas le même nom selon le système.
+>
+> | Système / terminal | Commande |
+> |---|---|
+> | macOS, Linux | `source .venv/bin/activate` |
+> | Windows, Git Bash | `source .venv/Scripts/activate` |
+> | Windows, PowerShell | `.venv\Scripts\Activate.ps1` |
+> | Windows, invite de commandes (cmd) | `.venv\Scripts\activate.bat` |
+>
+> Si PowerShell refuse d'exécuter le script, lancez une fois `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Avec `uv`, aucune activation n'est nécessaire : `uv run` s'en charge.
+
+> **`python` ou `python3` ?** Selon l'installation, la commande s'appelle `python3` (macOS, Linux) ou `python` (Windows, Anaconda). Tapez `python3 --version` : si la commande est introuvable, utilisez `python` partout à la place, à condition que `python --version` affiche bien 3.10 ou plus. Une fois l'environnement `.venv` activé, `python` suffit dans tous les cas.
 
 Avec [uv](https://docs.astral.sh/uv/) (le projet a un `pyproject.toml`), c'est encore plus court :
 
@@ -66,7 +80,11 @@ uv run python dashboard/site_dash/app.py  # le site en Dash     -> http://127.0.
 
 Sur le serveur : `uv sync --extra serveur` installe aussi gunicorn ; les commandes de la section « Déploiement » se lancent alors précédées de `uv run`.
 
-Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni connexion n'est requise. Le premier affichage du rapport Dash prend environ 30 secondes (calcul des distances du réseau et de t-SNE), ensuite les résultats sont en cache.
+Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni connexion n'est requise.
+
+> **Ouvrir le site :** `open` n'existe que sur macOS. Sous Windows (PowerShell, terminal de VS Code, cmd) : `start index.html` ; sous Linux : `xdg-open index.html`. Ou double-cliquez simplement sur `index.html`.
+
+> **Le rapport Dash doit être lancé pour s'afficher.** Ses graphiques et ses captures du site sont servis par l'application : tant que `python dashboard/app.py` ne tourne pas, http://127.0.0.1:8050 reste vide et le bouton « Le rapport » du site ne mène nulle part. Gardez ce terminal ouvert. Au premier lancement, comptez **environ 30 secondes** avant que tout apparaisse (calcul des distances du réseau et de t-SNE) ; ensuite c'est immédiat. Même principe pour la version Dash du site (port 8051), dont les pages mettent quelques secondes à se remplir.
 
 > **Pourquoi un environnement virtuel ?** Dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue (« numpy.core.multiarray failed to import »). Le `.venv` évite ce conflit.
 
@@ -328,16 +346,9 @@ location /app/ {
 
 Si le rapport est servi ailleurs (sous-domaine, autre port), il suffit de définir `window.DASH_URL` avant le petit script en bas de `index.html`.
 
-## Branches et fusion
+## Branches
 
-- `main` : première version du site (avant la refonte).
-- `refonte-salle` : refonte « salle de cinéma » de l'interface.
-- `analyses-python` : à partir de `refonte-salle`, ajoute les calculs Python, le rapport Dash, les verdicts, le rapport LaTeX et ce README. **C'est la version à rendre.**
+- **`main` : la branche principale, avec la version rendue.** Elle contient tout : le site, les calculs Python, le rapport Dash, la version Dash du site, le rapport LaTeX et ce README (fusion de la *pull request* n° 1).
+- `refonte-salle` et `analyses-python` : les branches de travail, désormais fusionnées dans `main`. Elles sont gardées pour l'historique.
 
-Pour que le dépôt montre directement la bonne version :
-
-```bash
-git checkout main
-git merge analyses-python          # main ne contient rien d'autre : la fusion se fait sans conflit
-git push
-```
+Pour récupérer la dernière version : `git checkout main && git pull`.

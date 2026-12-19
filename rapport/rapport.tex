@@ -134,6 +134,11 @@ Ce document & \code{rapport/rapport.tex}, figures générées par \code{rapport/
 \end{xltabular}
 \end{center}
 
+\noindent\textbf{Par où commencer ?} Nous recommandons de découvrir le projet par \textbf{le site CINÉMA 360}
+(\url{https://projetad.rayanemelzi.dev/}) : c'est la restitution que nous préférons, la plus complète et la plus agréable à parcourir,
+et elle s'ouvre directement, sans rien installer. Les deux applications Dash la complètent : le rapport Dash détaille la méthode TP par TP,
+et la version Dash du site montre les mêmes pages calculées en Python côté serveur.
+
 \tableofcontents
 \newpage
 
@@ -759,8 +764,8 @@ différences…), hors du cadre de ce projet.
 
 % ------------------------------------------------------------------ 9
 \section{Visite guidée de la restitution}
-Les résultats sont restitués de deux façons complémentaires : le \textbf{site CINÉMA 360}, pour explorer, et le
-\textbf{rapport Dash}, pour suivre la méthode TP par TP. Les numéros sur les captures renvoient aux légendes.
+Les résultats sont restitués de deux façons complémentaires : le \textbf{site CINÉMA 360}, pour explorer (c'est la porte d'entrée
+que nous recommandons), et le \textbf{rapport Dash}, pour suivre la méthode TP par TP. Les numéros sur les captures renvoient aux légendes.
 
 \subsection{Le hall : l'accueil du site}
 \noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
@@ -876,23 +881,44 @@ Tout part du dépôt GitHub, qui contient le code, les données déjà collecté
 \code{powershell -c "irm https://astral.sh/uv/install.ps1 | iex"} (Windows).
 \end{itemize}
 Pour vérifier : \code{git --version}, puis \code{python3 --version} ou \code{uv --version}.
+
+\textbf{\code{python} ou \code{python3} ?} Selon l'installation, la commande s'appelle \code{python3} (macOS, Linux) ou \code{python}
+(Windows, Anaconda). Si \code{python3} est introuvable, remplacez-la par \code{python} dans les commandes ci-dessous, à condition que
+\code{python --version} affiche bien 3.10 ou plus. Une fois l'environnement \code{.venv} activé, \code{python} suffit partout.
+
+On récupère ensuite la branche principale \code{main}, qui contient la version rendue :
 \begin{lecture}
 \ttfamily\small
 git clone https://github.com/rayanMELZI/projet-AD.git\\
-cd projet-AD\\
-git checkout analyses-python \quad \# la version rendue
+cd projet-AD
 \end{lecture}
 Puis, avec \code{pip} :
 \begin{lecture}
 \ttfamily\small
-python3 -m venv .venv \&\& source .venv/bin/activate\\
+python3 -m venv .venv \quad \# ou : python -m venv .venv\\
+source .venv/bin/activate \quad \# macOS, Linux (Windows : voir ci-dessous)\\
 pip install -r requirements.txt\\
 python scripts/compute\_analyses.py \quad \# analyses des TPs -> data/analyses.js\\
 python dashboard/app.py \quad\quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
 python dashboard/site\_dash/app.py \quad \# le site en Dash -> http://127.0.0.1:8051\\
-open index.html \quad\quad\quad\quad\quad\quad\quad \# site CINÉMA 360\\
+open index.html \quad\quad\quad\quad\quad\quad\quad \# site (macOS ; Windows : start index.html)\\
 cd rapport \&\& python figures.py \&\& latexmk -pdf rapport.tex \quad \# ce document
 \end{lecture}
+\textbf{Activer l'environnement : \code{bin} ou \code{Scripts} ?} Sous Windows, le dossier s'appelle \code{Scripts} et non \code{bin} :
+\begin{center}\small
+\begin{tabular}{ll}
+\toprule
+Système / terminal & Commande d'activation \\
+\midrule
+macOS, Linux & \code{source .venv/bin/activate} \\
+Windows, Git Bash & \code{source .venv/Scripts/activate} \\
+Windows, PowerShell & \code{.venv\textbackslash Scripts\textbackslash Activate.ps1} \\
+Windows, invite de commandes & \code{.venv\textbackslash Scripts\textbackslash activate.bat} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Si PowerShell refuse d'exécuter le script : \code{Set-ExecutionPolicy -Scope CurrentUser RemoteSigned}, une seule fois. Avec \code{uv}, rien à activer.
+
 Ou, plus simplement, avec \code{uv} grâce au fichier \code{pyproject.toml} du dépôt :
 \begin{lecture}
 \ttfamily\small
@@ -900,6 +926,17 @@ uv sync \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \# environnement
 uv run python dashboard/app.py \quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
 uv run python dashboard/site\_dash/app.py \# le site en Dash -> http://127.0.0.1:8051
 \end{lecture}
+\textbf{Ouvrir le site.} \code{open index.html} ne marche que sur macOS. Sous Windows (PowerShell, terminal de VS Code ou
+invite de commandes) : \code{start index.html} ; sous Linux : \code{xdg-open index.html}. On peut aussi simplement double-cliquer sur
+\code{index.html} dans l'explorateur de fichiers, ou utiliser la version en ligne.
+
+\textbf{Le rapport Dash doit être lancé pour s'afficher.} Ses graphiques et les captures du site qu'il contient sont servis par
+l'application : tant que \code{python dashboard/app.py} (ou \code{uv run python dashboard/app.py}) ne tourne pas, la page
+\url{http://127.0.0.1:8050} reste vide, et le bouton \og Le rapport\fg{} du site ne mène nulle part. Laissez ce terminal ouvert pendant
+la consultation. Au premier lancement, comptez \textbf{environ 30 secondes} avant que tout apparaisse (calcul des distances du réseau
+et de t-SNE) ; les visites suivantes sont immédiates. Il en va de même pour la version Dash du site (\code{dashboard/site\_dash/app.py},
+port 8051), dont les pages mettent quelques secondes à se remplir.
+
 La collecte des données brutes (\code{python scripts/build\_real\_data.py}, environ 45 minutes) n'est nécessaire que pour les
 mettre à jour : les fichiers produits sont fournis dans le dépôt.
 
