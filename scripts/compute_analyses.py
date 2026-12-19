@@ -58,6 +58,9 @@ def exploration():
     for m in ("pearson", "spearman"):
         c = df[list(A.NUM_VARS)].corr(method=m)
         out["corr"][m] = rm(c.values, 3)
+        P, N = A.corr_pvalues(m)
+        out.setdefault("corr_p", {})[m] = [[float(f"{v:.2e}") for v in r] for r in P]
+        out["corr_n"] = N.tolist()
     # vérification des fonctions « maison » contre pandas / numpy (TP1, partie 5)
     x = df.dropna(subset=["vote_average", "log_votes"])
     a, b = x["vote_average"], x["log_votes"]
@@ -141,7 +144,8 @@ def network():
     out = {"stats": {k: R(v) if isinstance(v, float) else v for k, v in st.items()},
            "nodes": [{"id": n, "films": G.nodes[n]["films"], "x": R(pos[n][0], 3), "y": R(pos[n][1], 3),
                       "deg": int(cent.at[n, "degré"]), "btw": R(cent.at[n, "intermédiarité"], 5),
-                      "pr": R(cent.at[n, "pagerank"], 5)} for n in nodes],
+                      "clo": R(cent.at[n, "proximité"], 4), "pr": R(cent.at[n, "pagerank"], 5),
+                      "cc": R(cent.at[n, "clustering local"], 3)} for n in nodes],
            "edges": [[idx[a], idx[b], d["weight"]] for a, b, d in G.edges(data=True)], "louvain": {}}
     for res in (0.5, 1.0, 2.0):
         part, Q, comms = A.louvain(G, res)

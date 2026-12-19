@@ -7,10 +7,14 @@ Analyse de **5 879 films réels** sortis entre 2000 et 2025 (IMDb, Wikidata, Wik
 ## Lancer le rapport Dash (livrable principal)
 
 ```bash
+python3 -m venv .venv
+source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 python dashboard/app.py
 # puis ouvrir http://127.0.0.1:8050
 ```
+
+Nous conseillons un environnement virtuel : dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue alors (« numpy.core.multiarray failed to import »).
 
 L'application Dash prend la forme d'un **rapport interactif** sur une seule page : résumé, sommaire, une section par TP (texte d'analyse, graphiques interactifs, encadré « À retenir »), puis méthodologie et limites. Aucune clé ni connexion n'est nécessaire : elle lit `data/movies.csv`, déjà présent dans le dépôt. Le premier affichage prend environ 30 secondes (calcul des distances du réseau et de t-SNE), ensuite les résultats sont en cache.
 
@@ -36,6 +40,15 @@ Le rapport Dash et le site partagent le même code d'analyse : `dashboard/analys
 | 3 · Réseau | Networks (Gephi + Networkx) | graphe des co-vedettes ; nœuds, liens, densité, transitivité, composantes connexes, distance moyenne et diamètre sur la plus grande composante ; comparaison avec `gnm_random_graph` (petit monde) ; distribution des degrés, 20 nœuds les plus et les moins connectés, intermédiarité, PageRank ; communautés de Louvain avec résolution réglable et modularité ; export `data/costars.graphml` pour Gephi |
 | 4 · Transformations | Other data types / transformations | matrice films × attributs (genres, acteurs, réalisateurs) ; ACP sklearn et ACP recodée avec numpy (vérification de l'égalité) ; t-SNE à perplexité réglable ; ACP 50D puis t-SNE 2D ; similarité cosinus → seuil → graphe networkx → communautés |
 | Méthodologie | — | synthèse des TPs appliqués et des limites |
+
+### Lecture des résultats : questions, verdicts, p-values, causalité
+
+- Chaque dossier du site pose une **question**, puis donne un **verdict** chiffré, calculé en Python sur l'ensemble de la base, avec les p-values des tests (`scipy.stats.spearmanr`, `mannwhitneyu`).
+- Chaque verdict est suivi d'une mise en garde **« corrélation ≠ causalité »** propre au dossier : facteur de confusion, causalité inverse ou biais de sélection.
+- Les graphiques des TPs ont une ligne **« Comment lire »**.
+- La matrice de corrélation donne la p-value et l'effectif de chaque paire, et marque « ns » les corrélations non significatives.
+- Le dossier Exploration explique comment lire une p-value (significatif ne veut pas dire fort).
+- Le réseau propose les centralités du TP Gephi : degré, intermédiarité, proximité, PageRank et coefficient de clustering local.
 
 ### Principaux résultats
 
@@ -125,6 +138,7 @@ site/js/core.js               état, filtres, formats, thème Plotly
 site/js/salle.js              la salle : plan de fauteuils D3 / canvas, placements
 site/js/dossiers.js           les dossiers thématiques et leurs graphiques
 site/js/methodes.js           dossiers Exploration, Réseau, Carte des films (affichage de data/analyses.js)
+site/js/verdicts.js           question → verdict de chaque dossier, aide « Comment lire »
 site/js/attractions.js        le studio (simulateur), le quiz et le duel
 site/js/ui.js                 navigation (hall, actes), filtres, billet, recherche, projection
 site/vendor/                  D3 7.9.0 et Plotly 2.35.2 (licences BSD / MIT)
