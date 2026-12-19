@@ -245,16 +245,17 @@ Tout est automatisé dans \code{scripts/build\_real\_data.py}. La figure~\ref{fi
 \node[etape,right=12mm of wp] (fus) {Filtrage et fusion\\\tiny\mdseries par identifiant IMDb};
 \node[etape,right=of fus] (net) {Nettoyage\\\tiny\mdseries types, aberrants, log10};
 \node[etape,right=of net] (calc) {Analyses des TPs\\\tiny\mdseries pandas, SciPy, sklearn, networkx};
-\node[livr,above right=2mm and 8mm of calc] (site) {Site CINÉMA 360\\\tiny\mdseries D3, Plotly};
-\node[livr,right=8mm of calc] (dash) {Rapport Dash};
-\node[livr,below right=2mm and 8mm of calc] (pdf) {Rapport PDF};
+\node[livr,right=10mm of calc,yshift=17mm] (site) {Site CINÉMA 360\\\tiny\mdseries D3, Plotly};
+\node[livr,below=2.5mm of site] (sited) {Site en version Dash\\\tiny\mdseries Dash, Plotly};
+\node[livr,below=2.5mm of sited] (dash) {Rapport Dash\\\tiny\mdseries Dash, Plotly};
+\node[livr,below=2.5mm of dash] (pdf) {Rapport PDF\\\tiny\mdseries \LaTeX, matplotlib};
 \foreach \n in {imdb,wd,wp,tw,nf,cpi} \draw[fleche] (\n.east) -- (fus.west);
 \draw[fleche] (fus) -- (net); \draw[fleche] (net) -- (calc);
-\draw[fleche] (calc.east) -- (site.west); \draw[fleche] (calc) -- (dash); \draw[fleche] (calc.east) -- (pdf.west);
+\foreach \n in {site,sited,dash,pdf} \draw[fleche] (calc.east) -- (\n.west);
 \node[below=1mm of net,text=gris,align=center,font=\sffamily\tiny] {\code{build\_real\_data.py}\\$\to$ \code{data/movies.csv}};
 \node[below=1mm of calc,text=gris,align=center,font=\sffamily\tiny] {\code{compute\_analyses.py}\\$\to$ \code{data/analyses.js}};
 \end{tikzpicture}}
-\caption{De la collecte à la restitution : une seule chaîne de traitement en Python alimente les trois livrables.}\label{fig:pipeline}
+\caption{De la collecte à la restitution : une seule chaîne de traitement en Python alimente les quatre livrables.}\label{fig:pipeline}
 \end{figure}
 
 \begin{description}[leftmargin=0pt,itemsep=3pt,font=\color{bordeaux}\sffamily\bfseries]
@@ -940,30 +941,29 @@ en ouvre un nouveau directement dans le dossier.
 \end{tikzpicture}}
 \end{center}
 
-\begin{tcbraster}[raster columns=3,raster equal height,raster column skip=5pt,boxrule=.4pt,arc=2pt,colback=gray!4,colframe=gray!40,
-  left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\scriptsize\raggedright,fonttitle=\sffamily\bfseries\scriptsize,colbacktitle=encre,coltitle=white]
-\begin{tcolorbox}[title=Le site]
-Depuis le dossier du projet :\\[2pt]
-macOS : \code{open index.html}\\
-Windows : \code{start index.html}\\
-Linux : \code{xdg-open index.html}\\[2pt]
-ou double-clic sur \code{index.html}, ou la version en ligne.
-\end{tcolorbox}
-\begin{tcolorbox}[title=Terminal 1 · rapport Dash]
-\code{cd projet-AD}\\
-\textbf{uv :}\\ \code{uv run python dashboard/app.py}\\
-\textbf{pip :} activer l'environnement, puis\\ \code{python dashboard/app.py}\\[2pt]
-puis ouvrir \url{http://127.0.0.1:8050}. Premier affichage : environ \textbf{30 secondes} (réseau, t-SNE), ensuite immédiat.
-Sans ce terminal, la page et le bouton \og Le rapport\fg{} du site restent vides.
-\end{tcolorbox}
-\begin{tcolorbox}[title=Terminal 2 · le site en Dash]
-\textbf{nouveau terminal}, puis :\\
-\code{cd projet-AD}\\
-\textbf{uv :}\\ \code{uv run python}\\ \code{\ \ dashboard/site\_dash/app.py}\\
-\textbf{pip :} activer l'environnement, puis\\ \code{python dashboard/site\_dash/app.py}\\[2pt]
-puis ouvrir \url{http://127.0.0.1:8051}. Les pages mettent quelques secondes à se remplir.
-\end{tcolorbox}
-\end{tcbraster}
+\newcommand{\etape}[2]{\begin{tcolorbox}[enhanced,breakable=false,colback=gray!3,colframe=encre,boxrule=.5pt,arc=3pt,left=7pt,right=7pt,top=4pt,bottom=5pt,
+  fonttitle=\sffamily\bfseries\small,colbacktitle=encre,coltitle=or!60!white,title={#1},before skip=6pt,after skip=4pt]#2\end{tcolorbox}}
+\newcommand{\term}[1]{\par\vspace{2pt}\noindent\colorbox{encre}{\parbox{\dimexpr\linewidth-2\fboxsep}{\vspace{3pt}\color{white}\ttfamily\small#1\vspace{3pt}}}\par\vspace{2pt}}
+\newcommand{\cmt}[1]{\textcolor{or!60!white}{\# #1}}
+
+\etape{Le site · aucun terminal}{\small Le plus simple : double-cliquez sur \code{index.html}, ou ouvrez la version en ligne
+\url{https://projetad.rayanemelzi.dev/}. Depuis un terminal placé dans le dossier du projet :
+\term{open index.html \hfill\cmt{macOS}\\ start index.html \hfill\cmt{Windows : PowerShell, VS Code, cmd}\\ xdg-open index.html \hfill\cmt{Linux}}}
+
+\etape{Terminal 1 · le rapport Dash \hfill \normalfont\small\ttfamily http://127.0.0.1:8050}{\small
+\textbf{Avec uv} (recommandé) :
+\term{cd projet-AD\\ uv run python dashboard/app.py}
+\textbf{Avec pip} : \code{cd projet-AD}, activer l'environnement (tableau ci-dessus), puis :
+\term{python dashboard/app.py}
+Laissez ce terminal ouvert. Au premier lancement, comptez \textbf{environ 30 secondes} avant que les graphiques et les captures
+apparaissent ; ensuite c'est immédiat. Sans ce terminal, la page et le bouton \og Le rapport\fg{} du site restent vides.}
+
+\etape{Terminal 2 · le site en version Dash \hfill \normalfont\small\ttfamily http://127.0.0.1:8051}{\small
+\textbf{Ouvrez un nouveau terminal} (dans VS Code : le bouton \og +\fg{}), puis \textbf{avec uv} :
+\term{cd projet-AD\\ uv run python dashboard/site\_dash/app.py}
+\textbf{Avec pip} : \code{cd projet-AD}, activer l'environnement, puis :
+\term{python dashboard/site\_dash/app.py}
+Laissez-le ouvert lui aussi ; les pages mettent quelques secondes à se remplir.}
 
 Pour régénérer ce document :
 \code{cd rapport}, puis \code{python figures.py} et \code{latexmk -pdf rapport.tex}. Les analyses se recalculent avec

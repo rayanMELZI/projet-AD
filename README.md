@@ -86,11 +86,37 @@ Terminal 1       uv run python dashboard/app.py             → rapport Dash,   
 Terminal 2       uv run python dashboard/site_dash/app.py   → le site en Dash,     http://127.0.0.1:8051
 ```
 
-| | Commandes |
-|---|---|
-| **Le site** | depuis le dossier du projet : macOS `open index.html` · Windows (PowerShell, VS Code, cmd) `start index.html` · Linux `xdg-open index.html` · ou double-clic |
-| **Terminal 1 · rapport Dash** | `cd projet-AD`, puis **uv :** `uv run python dashboard/app.py` · pip : activer l'environnement, puis `python dashboard/app.py`. Ouvrir http://127.0.0.1:8050 |
-| **Terminal 2 · le site en Dash** | **ouvrir un nouveau terminal**, `cd projet-AD`, puis **uv :** `uv run python dashboard/site_dash/app.py` · pip : activer l'environnement, puis `python dashboard/site_dash/app.py`. Ouvrir http://127.0.0.1:8051 |
+#### Le site · aucun terminal
+
+Double-cliquez sur `index.html`, ou ouvrez https://projetad.rayanemelzi.dev/. Depuis un terminal placé dans le dossier du projet :
+
+```bash
+open index.html        # macOS
+start index.html       # Windows (PowerShell, VS Code, cmd)
+xdg-open index.html    # Linux
+```
+
+#### Terminal 1 · le rapport Dash → http://127.0.0.1:8050
+
+**Avec uv (recommandé) :**
+
+```bash
+cd projet-AD
+uv run python dashboard/app.py
+```
+
+Avec pip : `cd projet-AD`, activer l'environnement (tableau ci-dessus), puis `python dashboard/app.py`.
+
+#### Terminal 2 · le site en version Dash → http://127.0.0.1:8051
+
+**Ouvrez un nouveau terminal** (dans VS Code : le bouton « + »), puis **avec uv :**
+
+```bash
+cd projet-AD
+uv run python dashboard/site_dash/app.py
+```
+
+Avec pip : `cd projet-AD`, activer l'environnement, puis `python dashboard/site_dash/app.py`.
 
 - **Chaque terminal doit rester ouvert** : tant que l'application ne tourne pas, sa page reste vide, et les boutons « Le rapport » / « Version Dash » du site ne mènent nulle part. Les graphiques et les captures du rapport sont servis par l'application.
 - **Premier lancement du rapport : environ 30 secondes** avant que tout apparaisse (distances du réseau, t-SNE), ensuite immédiat. Les pages de la version Dash du site mettent quelques secondes à se remplir.
