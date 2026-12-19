@@ -235,6 +235,56 @@
     ]
   });
 
+  // ================================================================ LE PROJET : objectif, questions de départ et réponses, données
+  const ANSW = [
+    ['boxoffice', 'Un gros budget garantit-il le succès ?', 'Non. Budget et recettes vont ensemble (ρ = 0,79), mais la rentabilité médiane est presque la même quel que soit le budget, et la note n\'en dépend pas (ρ = −0,04, non significatif).'],
+    ['genres', 'Quels genres réussissent, et auprès de qui ?', 'Les mieux notés (Documentaire, Histoire, Biographie) ne sont pas les plus rentables (Aventure, Animation, Science-Fiction).'],
+    ['popularity', 'Un film populaire est-il forcément apprécié ?', 'Faiblement : votes × note ρ = 0,27 ; vues Wikipédia × note ρ = 0,21.'],
+    ['franchises', 'Les franchises dominent-elles le cinéma ?', 'Elles rapportent beaucoup plus (354 M$ contre 72 M$ de recettes médianes) pour une note presque égale ; leur part reste stable (14 à 15 % des films).'],
+    ['talents', 'Les stars font-elles le succès ?', 'Elles vont avec des recettes plus élevées, mais aussi avec des budgets deux fois plus gros, et pas avec de meilleures notes. Dans le réseau, les acteurs connectés vont avec des films qui rapportent plus (ρ = 0,32), pas mieux notés.'],
+    ['gaming', 'Les adaptations de jeux vidéo réussissent-elles ?', 'Moins bien notées (6,0 contre 6,6), mais en net progrès depuis 2016 (5,5 → 6,3).'],
+    ['social', 'Le buzz en ligne va-t-il avec le succès ?', 'Les vues Wikipédia oui (ρ = 0,53 avec les recettes), les tweets beaucoup moins (ρ = 0,16) ; le sentiment des tweets suit la note.'],
+    ['streaming', 'Succès en salle et sur Netflix vont-ils de pair ?', 'Plutôt : heures vues × recettes ρ = 0,46 ; mais les heures vues ne dépendent pas de la note.'],
+    ['profiles', 'Peut-on dégager des profils types de films ?', 'Pas de familles nettes : un continuum (silhouette maximale 0,32). K-means en tire quatre profils descriptifs.'],
+  ];
+  D.push({
+    key: 'projet', name: 'Le projet', title: 'Le projet : d\'où l\'on part.',
+    q: 'Quel est l\'objectif, quelles questions nous sommes-nous posées, et d\'où viennent les données ?',
+    intro: 'Ce dossier présente le projet avant les analyses : son objectif, les 9 questions posées au départ (avec leur réponse et le dossier qui la détaille), et la façon dont nous avons constitué la base de données.',
+    caution: false,
+    kpis: () => [[nf(state.all.length), 'films réels'], ['2000 – 2025', 'période'], ['6', 'sources publiques'], ['9', 'questions de départ', 1]],
+    charts: [
+      { t: 'L\'objectif premier', sub: 'Pourquoi ce sujet, et comment nous mesurons le succès.', w: 2, html: true,
+        render(el) {
+          el.innerHTML = `<div class="prose"><p>Entre 2000 et 2025, le cinéma a changé : les franchises et les univers partagés se sont multipliés, les adaptations de jeux vidéo sont devenues des succès, et le public parle des films sur Wikipédia et les réseaux sociaux avant de les regarder en streaming. Notre objectif est de vérifier, chiffres à l'appui, <b>ce qui est associé au succès d'un film</b>, et de voir si l'ère du numérique raconte un autre succès que le box-office.</p>
+            <p>Le succès n'a pas une seule définition. Nous en mesurons trois, séparément :</p><ul>
+            <li><b>Le succès commercial</b> : les recettes mondiales et la rentabilité (recettes ÷ budget).</li>
+            <li><b>Le succès critique</b> : la note moyenne IMDb.</li>
+            <li><b>L'attention</b> : les vues Wikipédia, les tweets et les heures vues sur Netflix.</li></ul></div>`;
+          return '';
+        } },
+      { t: 'Les 9 questions de départ, et leurs réponses', sub: 'Listées avant toute collecte de données. Le bouton de la dernière colonne ouvre le dossier qui détaille la réponse.', w: 2, html: true,
+        render(el) {
+          el.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>#</th><th>Question de départ</th><th>Réponse en bref</th><th>Dossier</th></tr>${ANSW.map(([k, q, a], i) =>
+            `<tr><td>${i + 1}</td><td><b>${q}</b></td><td>${a}</td><td><a class="ghost" href="#/d/${k}">${esc(D.find(d => d.key === k).name)} →</a></td></tr>`).join('')}</table></div>`;
+          return 'Chiffres sur l\'ensemble de la base, calculés en Python. Ce sont des <b>associations</b>, pas des causalités.';
+        } },
+      { t: 'Comment et pourquoi nous avons récupéré les données', sub: 'Six sources publiques, gratuites et sans clé d\'API, assemblées par scripts/build_real_data.py.', w: 2, html: true,
+        render(el) {
+          const S3 = [['IMDb', 'fichiers officiels title.basics et title.ratings', `Base centrale : les longs métrages de 2000 à 2025 avec au moins 20 000 votes, pour que les notes soient fiables (${nf(state.all.length)} films).`],
+            ['Wikidata', 'requêtes SPARQL par lots de 150 films', 'La seule source ouverte de budgets et de recettes (en dollars uniquement). Aussi : date de sortie précise au jour, réalisateur, trois têtes d\'affiche, franchise, adaptation de jeu vidéo.'],
+            ['Wikipédia', 'API Wikimedia Pageviews, 5 requêtes/s max.', 'Les vues de l\'article mesurent l\'attention du public : moyenne mensuelle, et courbe semaine par semaine autour de la sortie.'],
+            ['TweetAMovie', 'jeu de données Mendeley, indexé par IMDb', '368 726 tweets avec leur sentiment, pour mesurer le buzz (collectés fin 2019).'],
+            ['Netflix', 'rapports Excel « What We Watched »', 'La seule mesure publique du succès en streaming : heures vues par film et par semestre, rapprochées par titre et année.'],
+            ['BLS / FRED', 'indice des prix CPI-U', 'Pour comparer des recettes de 2000 et de 2025 en dollars constants.']];
+          el.innerHTML = `<div class="prose"><p>Nos trois règles : des données <b>réelles</b>, <b>publiques et gratuites</b>, accessibles <b>sans clé d'API</b>, pour que le projet soit reproductible par tous. C'est pourquoi nous n'utilisons pas TMDB, qui exige une clé.</p></div>
+            <div class="p-src" style="margin-top:6px">${S3.map(([n, h, w]) => `<div><b>${n}</b><span>${h}</span><i>${w}</i></div>`).join('')}</div>
+            <div class="prose"><p><b>La chaîne de traitement.</b> Collecte (<code>scripts/build_real_data.py</code>) → fusion par l'identifiant IMDb → nettoyage (types, valeurs aberrantes, log10) → analyses des TPs en Python (<code>scripts/compute_analyses.py</code> : pandas, SciPy, scikit-learn, networkx) → restitution dans ce site, dans le rapport Dash et dans le rapport PDF. Les téléchargements sont mis en cache, et une requête en échec arrête le script plutôt que de produire des données fausses.</p></div>`;
+          return 'Le détail des sources, de la couverture et des précautions est dans le dossier « Sources & qualité ».';
+        } },
+    ]
+  });
+
   // ================================================================ INTERPRÉTATIONS ajoutées aux dossiers Profils et Régression
   const CL = AN.clustering, REG = AN.regression;
   const prof = D.find(d => d.key === 'profiles');
