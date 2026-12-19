@@ -18,3 +18,4 @@ rapport/*.fls
 rapport/*.fdb_latexmk
 rapport/*.out
 rapport/*.toc
+uv.lock
