@@ -493,6 +493,8 @@ SECTIONS = [("objectif", "Objectif, questions et données"), ("site", "Le site C
 
 app.layout = html.Div([
     html.Header([html.A("← Retour au site", href=SITE_URL, target="_blank", rel="noopener", className="back"),
+                 html.A("Le site en version Dash →", href=os.environ.get("DASH_SITE_URL", "http://127.0.0.1:8051/" if _BASE == "/" else "/app/"),
+                        target="_blank", rel="noopener", className="back", style=dict(marginLeft="14px")),
                  html.H1("CINÉMA 360 — Rapport d'analyse"),
                  html.P("Le succès des films à l'ère du numérique · Katia Bellahsene, Rayane Melzi, Anis Belaggoun · "
                         "UE Analyse de données, M2 TIW / Data Science, Université Lyon 1")]),

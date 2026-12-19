@@ -41,6 +41,7 @@ source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
 
 python dashboard/app.py            # rapport Dash  -> http://127.0.0.1:8050
+python dashboard/site_dash/app.py  # le site complet en Dash -> http://127.0.0.1:8051
 open index.html                    # site (macOS ; sous Windows ou Linux, double-cliquez sur index.html)
 ```
 
@@ -52,6 +53,25 @@ Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni co
 
 - Sur le site, le bouton **« Le rapport ↗ »** (barre du haut) et l'encadré **« Lire le rapport interactif »** (page d'accueil) ouvrent le rapport Dash. En local, ils pointent vers `http://127.0.0.1:8050/` ; en ligne, vers `/rapport/` sur le même domaine.
 - Le rapport Dash s'ouvre sur une **galerie de captures de toutes les pages du site** (`dashboard/assets/captures/`). Chaque section des TPs se termine par la capture de la page correspondante. Un clic sur une capture ouvre la page d'origine, à l'adresse définie par la variable `SITE_URL` (par défaut https://projetad.rayanemelzi.dev/).
+
+## Le site complet en version Dash (`dashboard/site_dash/`)
+
+Une seconde application Dash reproduit **tout le site, page par page** : le hall, la salle (un fauteuil par film, cliquable, avec le billet du film), le programme et ses 16 dossiers (mêmes 97 graphiques, mêmes menus, mêmes légendes calculées, mêmes verdicts et « Comment lire »), les filtres de la billetterie, le studio, le quiz, le duel, la projection et la fiche de chaque film. Elle réutilise la feuille de style du site (`site/css/style.css`), donc l'apparence est identique.
+
+La différence : **ici, tout est calculé en Python côté serveur** (pandas, numpy, SciPy, scikit-learn, networkx), y compris ce qui suit les filtres (corrélations, tests de Mann-Whitney, régressions du laboratoire et du studio, quiz). Le navigateur ne fait qu'afficher.
+
+- Sur le site, le bouton **« Version Dash ↗ »** et l'encadré **« Ouvrir la version Dash »** du hall y mènent (local : `http://127.0.0.1:8051/` ; en ligne : `/app/`).
+- Dans l'application, **« Le site ↗ »** ramène au site d'origine et **« Le rapport ↗ »** ouvre le rapport Dash.
+- Les textes des dossiers sont extraits du site par `node scripts/extract_site_texts.js . dashboard/site_dash/site_texts.json` : les deux versions restent identiques.
+
+| Fichier | Rôle |
+|---|---|
+| `core.py` | chargement des données, filtres, formats, thème Plotly, statistiques |
+| `dossiers_a.py` … `dossiers_e.py` | les 16 dossiers (calculs + graphiques) |
+| `registry.py` | assemble les dossiers dans l'ordre du programme |
+| `salle.py` | plan de la salle et billet du film |
+| `attractions.py` | studio, quiz, duel |
+| `app.py` | pages, navigation et callbacks Dash |
 
 ## Le rapport Dash
 
@@ -257,11 +277,23 @@ DASH_BASE_PATH=/rapport/ SITE_URL=https://projetad.rayanemelzi.dev/ \
   gunicorn -w 2 -b 127.0.0.1:8050 --timeout 120 app:server
 ```
 
+La version Dash du site se sert de la même façon, sous `/app/` :
+
+```bash
+cd dashboard
+DASH_SITE_BASE=/app/ SITE_URL=/ REPORT_URL=/rapport/ \
+  gunicorn -w 2 -b 127.0.0.1:8051 --timeout 120 "site_dash.app:server"
+```
+
 Puis, côté nginx, sans retirer le préfixe :
 
 ```nginx
 location /rapport/ {
     proxy_pass http://127.0.0.1:8050;
+    proxy_set_header Host $host;
+}
+location /app/ {
+    proxy_pass http://127.0.0.1:8051;
     proxy_set_header Host $host;
 }
 ```
@@ -270,6 +302,8 @@ location /rapport/ {
 |---|---|---|
 | `DASH_BASE_PATH` | préfixe d'URL du rapport Dash | `/` |
 | `SITE_URL` | adresse du site, utilisée par les captures cliquables | `https://projetad.rayanemelzi.dev/` |
+| `DASH_SITE_BASE` | préfixe d'URL de la version Dash du site | `/` |
+| `REPORT_URL` | adresse du rapport, pour le lien de la version Dash | `http://127.0.0.1:8050/` en local, `/rapport/` en ligne |
 
 Si le rapport est servi ailleurs (sous-domaine, autre port), il suffit de définir `window.DASH_URL` avant le petit script en bas de `index.html`.
 
