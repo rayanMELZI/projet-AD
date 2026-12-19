@@ -1,0 +1,28 @@
+[project]
+name = "cinema360"
+version = "1.0.0"
+description = "CINÉMA 360 — le succès des films à l'ère du numérique (projet d'analyse de données, M2 TIW, Lyon 1)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+  { name = "Katia Bellahsene" },
+  { name = "Rayane Melzi" },
+  { name = "Anis Belaggoun" },
+]
+dependencies = [
+  "dash>=4.0",
+  "plotly>=5.20",
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "scipy>=1.11",
+  "scikit-learn>=1.3",
+  "networkx>=3.1",
+  "requests>=2.31",
+  "openpyxl>=3.1",
+]
+
+[project.optional-dependencies]
+serveur = ["gunicorn>=21"]
+
+[tool.uv]
+package = false

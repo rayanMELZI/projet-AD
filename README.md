@@ -45,6 +45,16 @@ python dashboard/site_dash/app.py  # le site complet en Dash -> http://127.0.0.1
 open index.html                    # site (macOS ; sous Windows ou Linux, double-cliquez sur index.html)
 ```
 
+Avec [uv](https://docs.astral.sh/uv/) (le projet a un `pyproject.toml`), c'est encore plus court :
+
+```bash
+uv sync                                   # crée .venv et installe les dépendances
+uv run python dashboard/app.py            # rapport Dash        -> http://127.0.0.1:8050
+uv run python dashboard/site_dash/app.py  # le site en Dash     -> http://127.0.0.1:8051
+```
+
+Sur le serveur : `uv sync --extra serveur` installe aussi gunicorn ; les commandes de la section « Déploiement » se lancent alors précédées de `uv run`.
+
 Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni connexion n'est requise. Le premier affichage du rapport Dash prend environ 30 secondes (calcul des distances du réseau et de t-SNE), ensuite les résultats sont en cache.
 
 > **Pourquoi un environnement virtuel ?** Dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue (« numpy.core.multiarray failed to import »). Le `.venv` évite ce conflit.
