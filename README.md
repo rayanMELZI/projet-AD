@@ -26,7 +26,7 @@ Les réponses sont dans la section « Principaux résultats et leur interprétat
 | Livrable | Où | Pour quoi faire |
 |---|---|---|
 | **Rapport Dash** | `dashboard/app.py` → http://127.0.0.1:8050 | La méthode et les résultats, TP par TP, avec des graphiques interactifs et des captures cliquables du site |
-| **Site CINÉMA 360** | `index.html` (en ligne : https://projetad.rayanemelzi.dev/) | La restitution complète : hall, salle, 15 dossiers (question → verdict → graphiques), studio, jeux |
+| **Site CINÉMA 360** | `index.html` (en ligne : https://projetad.rayanemelzi.dev/) | La restitution complète : hall, salle, 16 dossiers (dont « Le projet » : objectif, questions de départ et réponses, données ; puis question → verdict → graphiques), studio, jeux |
 | **Rapport PDF** | `rapport/rapport.pdf` (source `rapport/rapport.tex`) | Le rapport écrit : méthodologie, figures commentées, verdicts, limites |
 | **Calculs** | `scripts/compute_analyses.py`, `dashboard/analysis.py` | Toutes les analyses des TPs, partagées par le site et le rapport Dash |
 | **Collecte** | `scripts/build_real_data.py` | Téléchargement et fusion des sources publiques |
@@ -56,7 +56,7 @@ Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni co
 Une seule page, en forme de rapport : résumé, sommaire, puis une section par TP, chacune avec son texte d'analyse, ses graphiques interactifs, un encadré « À retenir » et la capture du site.
 
 1. **Objectif, questions et données** : l'objectif premier, les 9 questions posées au départ, et comment et pourquoi chaque source a été récupérée ;
-2. **Le site en images** : galerie cliquable des 19 pages du site ;
+2. **Le site en images** : galerie cliquable des 20 pages du site ;
 3. **Données et nettoyage** ;
 4. **Exploration** (TP Introduction) ;
 5. **Clustering** (TP Clustering) ;
@@ -155,12 +155,13 @@ Le site est mis en scène comme une salle de cinéma.
   - par profil (K-means calculé en Python).
 
   Un clic sur un fauteuil ouvre le **billet** du film : rang et fauteuil, chiffres, percentiles, courbe d'attention Wikipédia, Netflix, films similaires (k plus proches voisins, scikit-learn), liens IMDb et Wikipédia. `/` lance la recherche.
-- **Le programme** : les 15 dossiers d'analyse (plus de 80 graphiques, chacun avec une lecture chiffrée calculée automatiquement), rangés en 4 actes qui suivent la vie d'un film :
+- **Le hall** propose aussi deux entrées : **« Le projet »** (objectif, les 9 questions de départ avec leurs réponses, provenance des données) et **« Lire le rapport interactif »** (le rapport Dash).
+- **Le programme** : les 16 dossiers (plus de 80 graphiques, chacun avec une lecture chiffrée calculée automatiquement), rangés en 4 actes qui suivent la vie d'un film :
   - Acte I, *Le projet* : Genres, Franchises, Talents, Jeux vidéo ;
   - Acte II, *La sortie* : Box-office, Popularité ;
   - Acte III, *La seconde vie* : Réseaux sociaux, Streaming ;
   - Acte IV, *Le verdict* : Profils (K-means, GMM, DBSCAN + ACP), Réseau des acteurs (networkx), Carte des films (ACP, t-SNE, similarité), Laboratoire de régression ;
-  - Coulisses : Exploration & nettoyage (Shapiro-Wilk, Pearson / Spearman), Explorateur, Sources & qualité.
+  - Coulisses : Le projet, Exploration & nettoyage (Shapiro-Wilk, Pearson / Spearman), Explorateur, Sources & qualité.
 - **Le studio** : « Produisez votre film ». On choisit le genre, le budget, la durée, la date de sortie, franchise ou jeu vidéo. Une régression (MCO sur log des recettes, uniquement des variables connues avant la sortie) prédit les recettes, avec une fourchette, un verdict et des films réels comparables.
 - **Les jeux** : « Devine le box-office » (quiz en 6 questions) et « Le duel » (deux films comparés indicateur par indicateur).
 - **La billetterie** (filtres globaux : période, type, genres, votes, langue, dollars constants) et l'export CSV.

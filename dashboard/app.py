@@ -49,6 +49,7 @@ server = app.server
 SITE_URL = os.environ.get("SITE_URL", "https://projetad.rayanemelzi.dev/").rstrip("/") + "/"
 SITE_PAGES = [  # (capture, chemin dans le site, nom, question)
     ("hall", "#/hall", "Le hall", "L'accueil : chiffres clés, programme en 4 actes et lien vers ce rapport."),
+    ("projet", "#/d/projet", "Avant-propos · Le projet", "L'objectif, les 9 questions de départ et leurs réponses, la provenance des données."),
     ("salle", "#/salle", "La salle", "Chaque fauteuil est un film ; la salle se réorganise par année, genre, recettes, note ou profil."),
     ("genres", "#/d/genres", "Acte I · Genres", "Quels genres obtiennent les meilleures notes, les meilleures recettes ?"),
     ("franchises", "#/d/franchises", "Acte I · Franchises", "Les franchises dominent-elles toujours le cinéma ?"),

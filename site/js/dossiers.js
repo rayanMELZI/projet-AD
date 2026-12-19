@@ -993,6 +993,9 @@
           <li><b>Clustering</b> (scikit-learn) : StandardScaler, K-means, Gaussian Mixture, DBSCAN, silhouette, méthode du coude, ACP.</li>
           <li><b>Réseau</b> (networkx) : densité, transitivité, distances, comparaison avec un graphe aléatoire, centralités, Louvain ; export GraphML pour Gephi.</li>
           <li><b>Transformations</b> (scikit-learn, numpy) : ACP recodée et vérifiée, t-SNE, similarité cosinus → graphe.</li>
+          <li><b>Tests du réseau</b> (networkx) : comparaison à 20 graphes aléatoires et à 10 graphes à degrés conservés (z-scores) ; centralité × succès (Spearman) ; profil des communautés (Kruskal-Wallis).</li>
+          <li><b>Régression</b> (numpy) : modèle de référence par moindres carrés ordinaires, coefficients et p-values.</li>
+          <li><b>Tests de groupes</b> (scipy) : Mann-Whitney pour comparer deux groupes de films, car les variables ne sont pas normales.</li>
           <li>Films similaires de la fiche : k plus proches voisins (scikit-learn NearestNeighbors).</li>
           <li>Dans le navigateur, seules restent les statistiques légères qui suivent les filtres (corrélations des légendes, test de Mann-Whitney, régression du laboratoire).</li></ul>
           <h3>Limites</h3><ul>

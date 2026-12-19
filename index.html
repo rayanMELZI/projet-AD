@@ -7,7 +7,7 @@
 <meta name="description" content="CINÉMA 360 — le succès des films à l'ère du numérique : box-office, genres, franchises, jeux vidéo, réseaux sociaux et streaming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="site/css/style.css?v=6">
+<link rel="stylesheet" href="site/css/style.css?v=7">
 </head>
 <body>
 
@@ -48,11 +48,18 @@
     </div>
     <div class="hall-kpis" id="hall-kpis"></div>
 
+    <div class="hall-links">
+    <a class="hall-rapport" href="#/d/projet">
+      <span class="hr-k">Avant-propos</span>
+      <b>Le projet →</b>
+      <span class="hr-s">L'objectif, les 9 questions posées au départ et leurs réponses, et d'où viennent les données.</span>
+    </a>
     <a class="hall-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener">
       <span class="hr-k">Le rapport d'analyse · application Dash</span>
       <b>Lire le rapport interactif →</b>
       <span class="hr-s">La méthode et les résultats, TP par TP : exploration et tests, clustering, réseau des acteurs, transformations de données. Chaque section renvoie à la page correspondante du site.</span>
     </a>
+    </div>
 
     <div class="hall-grid">
       <div class="letterboard">
@@ -178,11 +185,11 @@ window.addEventListener("error", function (e) {
 <script src="site/js/stats.js?v=4"></script>
 <script src="site/js/core.js?v=3"></script>
 <script src="site/js/salle.js?v=5"></script>
-<script src="site/js/dossiers.js?v=6"></script>
-<script src="site/js/methodes.js?v=3"></script>
+<script src="site/js/dossiers.js?v=7"></script>
+<script src="site/js/methodes.js?v=4"></script>
 <script src="site/js/verdicts.js?v=2"></script>
 <script src="site/js/attractions.js?v=4"></script>
-<script src="site/js/ui.js?v=5"></script>
+<script src="site/js/ui.js?v=6"></script>
 <script>
   // Adresse du rapport Dash. En local (fichier ouvert directement, ou serveur sur localhost) : le serveur Dash local.
   // En ligne : /rapport/ sur le même domaine (voir la section « Déploiement » du README).
