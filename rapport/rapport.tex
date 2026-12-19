@@ -861,8 +861,17 @@ le clustering montre un continuum de films, et le réseau des acteurs un petit m
 relations restent des associations, qui appellent des données plus riches (marketing, distribution) pour aller vers la causalité.
 
 % ------------------------------------------------------------------ annexe
+\clearpage
 \appendix
 \section{Reproduire les résultats}
+Tout part du dépôt GitHub, qui contient le code, les données déjà collectées et ce rapport. Il faut Python 3.10 ou plus récent, et \code{git}.
+\begin{lecture}
+\ttfamily\small
+git clone https://github.com/rayanMELZI/projet-AD.git\\
+cd projet-AD\\
+git checkout analyses-python \quad \# la version rendue
+\end{lecture}
+Puis, avec \code{pip} :
 \begin{lecture}
 \ttfamily\small
 python3 -m venv .venv \&\& source .venv/bin/activate\\
@@ -872,6 +881,13 @@ python dashboard/app.py \quad\quad\quad\quad \# rapport Dash -> http://127.0.0.1
 python dashboard/site\_dash/app.py \quad \# le site en Dash -> http://127.0.0.1:8051\\
 open index.html \quad\quad\quad\quad\quad\quad\quad \# site CINÉMA 360\\
 cd rapport \&\& python figures.py \&\& latexmk -pdf rapport.tex \quad \# ce document
+\end{lecture}
+Ou, plus simplement, avec \code{uv} grâce au fichier \code{pyproject.toml} du dépôt :
+\begin{lecture}
+\ttfamily\small
+uv sync \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \# environnement et dépendances\\
+uv run python dashboard/app.py \quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
+uv run python dashboard/site\_dash/app.py \# le site en Dash -> http://127.0.0.1:8051
 \end{lecture}
 La collecte des données brutes (\code{python scripts/build\_real\_data.py}, environ 45 minutes) n'est nécessaire que pour les
 mettre à jour : les fichiers produits sont fournis dans le dépôt.
