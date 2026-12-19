@@ -153,7 +153,32 @@
         render(el, c) {
           const r = c.r || '1.0';
           el.innerHTML = tbl(['', 'Taille', 'Acteurs principaux'], commTop(r).slice(0, 12).map(([k, n, a]) => [`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COM(k)}"></i>`, n, a.map(esc).join(', ')]));
-          return `Modularité ${f2(NW.louvain[r].modularity, 3)}. Les communautés ressemblent à des « familles » de cinéma : drames de prestige, comédie américaine, films d'action…`;
+          return `Modularité ${f2(NW.louvain[r].modularity, 3)}. Voir la carte suivante pour le profil de chaque communauté (langue, genre, note).`;
+        } },
+      { t: 'Ces structures sont-elles dues au hasard ?', sub: 'Le vrai réseau comparé à deux modèles nuls : graphes aléatoires de même taille, et graphes qui gardent le degré de chaque acteur.', w: 2, html: true,
+        render(el) {
+          const Nl = NW.nulls, row = (lab, k) => [lab, f2(Nl.T, 4), `${f2(Nl[k].T, 4)} ± ${f2(Nl[k].T_sd, 4)}`, `z = ${f2(Nl[k].zT, 0)}`, f2(Nl.Q, 3), `${f2(Nl[k].Q, 3)} ± ${f2(Nl[k].Q_sd, 3)}`, `z = ${f2(Nl[k].zQ, 0)}`];
+          el.innerHTML = tbl(['Modèle nul', 'Transitivité réelle', 'Transitivité du modèle', 'Écart', 'Modularité réelle', 'Modularité du modèle', 'Écart'],
+            [row(`Graphe aléatoire (${Nl.er.n} tirages)`, 'er'), row(`Degrés conservés (${Nl.deg.n} tirages)`, 'deg')]);
+          return `Le z (écart en nombre d'écarts-types) dépasse largement 3 : ni le petit monde ni les communautés ne sont dus au hasard. Même quand on garde exactement le nombre de partenaires de chaque acteur, la transitivité reste ${f2(Nl.T / Nl.deg.T, 1)} fois plus faible que dans le vrai réseau : les acteurs tournent réellement en <b>cercles</b>, ce n'est pas seulement un effet des stars très connectées. La modularité, elle, reste modeste (${f2(Nl.Q, 2)}) : les communautés existent, mais se recouvrent beaucoup.`;
+        } },
+      { t: 'Centralité et succès', sub: 'Chaque point est un acteur : son degré, et la valeur médiane des films où il tient l\'affiche.',
+        ctrls: [{ k: 'y', opts: [['rev', 'Recettes médianes de ses films'], ['note', 'Note médiane de ses films']] }],
+        render(el, c) {
+          const y = c.y || 'rev', S2 = NW.success, N = NW.nodes, vals = y === 'rev' ? S2.rev : S2.note;
+          const idx = N.map((_, i) => i).filter(i => vals[i] != null);
+          plot(el, [{ type: 'scattergl', mode: 'markers', x: idx.map(i => N[i].deg), y: idx.map(i => vals[i]), text: idx.map(i => `<b>${esc(N[i].id)}</b><br>degré ${N[i].deg}`), hoverinfo: 'text+y', marker: { size: 5, color: PAL.yellow, opacity: .55 } }],
+            { xaxis: { title: { text: 'Degré (nombre de partenaires)' } }, yaxis: y === 'rev' ? { type: 'log', title: { text: 'Recettes médianes (M$)' } } : { title: { text: 'Note médiane' } } });
+          return y === 'rev' ? `ρ de Spearman = <b class="ac">${f2(S2.rho_rev, 2)}</b> (${pfmt(S2.p_rev)}, ${nf(S2.n_rev)} acteurs) : les acteurs les plus connectés jouent dans des films qui rapportent davantage.`
+            : `ρ de Spearman = <b class="ac">${f2(S2.rho_note, 2)}</b> (${pfmt(S2.p_note)}) : <b>non significatif</b>. Être très connecté ne va pas avec des films mieux notés.`;
+        } },
+      { t: 'Qui sont les communautés ?', sub: 'Langue et genre principaux des films de chaque communauté, note et recettes médianes.', w: 2, html: true,
+        render(el) {
+          const LG = { en: 'anglais', hi: 'hindi', tr: 'turc', fr: 'français' };
+          el.innerHTML = tbl(['', 'Acteurs', 'Acteurs les plus connectés', 'Langue principale', 'Genre principal', 'Note méd.', 'Recettes méd.'],
+            NW.communities.map(c => [`<i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${COM(c.c)}"></i>`, c.acteurs, c.top.map(esc).join(', '),
+              `${LG[c.langue] || c.langue} (${pct(c.part_langue)})`, `${esc(c.genre)} (${pct(c.part_genre)})`, f2(c.note, 1), c.recettes != null ? nf(c.recettes) + ' M$' : '—']));
+          return `<b>Interprétation.</b> Une seule communauté se distingue nettement par la culture : le <b>cinéma indien</b> (${pct(NW.communities.find(c => c.langue === 'hi').part_langue)} de films en hindi, note médiane ${f2(NW.communities.find(c => c.langue === 'hi').note, 1)}). Toutes les autres sont anglophones à plus de 80 % et mélangent action et comédie : ce ne sont pas des « genres », mais des <b>cercles d'acteurs qui tournent souvent ensemble</b> (même génération, mêmes studios, mêmes franchises). La note médiane diffère entre communautés (test de Kruskal-Wallis, ${pfmt(NW.kruskal_note.p)}), surtout à cause de la communauté indienne.`;
         } },
     ]
   });
@@ -177,6 +202,16 @@
           }), { xaxis: { visible: false }, yaxis: { visible: false }, margin: { l: 0, r: 0, t: 10, b: 0 } });
           return m === 'pca' ? 'L\'ACP est linéaire et garde la variance globale : les films se superposent, car 2 axes n\'expliquent qu\'une faible part de l\'information.' : 't-SNE préserve les voisinages locaux : les films qui partagent genres et casting forment des îlots. Les distances entre îlots ne sont pas interprétables. Une perplexité plus forte tient compte de plus de voisins.';
         } },
+      { t: 'Interprétation : que montrent l\'ACP et t-SNE ?', sub: 'Les attributs qui portent les deux axes de l\'ACP, et ce que forment les îlots de t-SNE.', w: 2, html: true,
+        render(el) {
+          const T2 = TR.pca_top, li = a => a.map(([n, v]) => `${esc(n)} (${f2(v, 2)})`).join(', ');
+          el.innerHTML = `<div class="prose"><ul>
+            <li><b>Axe 1 de l'ACP : spectacle contre drame.</b> Côté positif : ${li(T2[0].pos)} ; côté négatif : ${li(T2[0].neg)}.</li>
+            <li><b>Axe 2 : léger contre sombre.</b> Côté positif : ${li(T2[1].pos)} ; côté négatif : ${li(T2[1].neg)}.</li>
+            <li>Les deux axes ne sont portés que par des <b>genres</b> : les acteurs et réalisateurs, trop nombreux et rares chacun, n'y pèsent presque rien. L'ACP résume donc les films par leur genre, et perd l'information du casting.</li>
+            <li><b>t-SNE</b>, qui préserve les voisinages, garde cette information : ses îlots réunissent des films qui partagent un réalisateur, des acteurs ou une saga. Exemples de groupes du graphe de similarité : ${TR.simgraph.top.slice(0, 3).map(t => t.slice(0, 3).map(esc).join(', ')).join(' · ')}.</li></ul></div>`;
+          return 'À retenir : pour représenter des données binaires et creuses comme celles-ci, une méthode non linéaire et locale (t-SNE) est plus adaptée qu\'une projection linéaire (ACP).';
+        } },
       { t: 'ACP recodée à la main', sub: 'Centrage, matrice de covariance, vecteurs propres (numpy), comparés à sklearn.decomposition.PCA.', html: true,
         render(el) {
           const k = TR.check;
@@ -199,4 +234,31 @@
         } },
     ]
   });
+
+  // ================================================================ INTERPRÉTATIONS ajoutées aux dossiers Profils et Régression
+  const CL = AN.clustering, REG = AN.regression;
+  const prof = D.find(d => d.key === 'profiles');
+  if (prof) prof.charts.splice(1, 0, { t: 'Interprétation des résultats', sub: 'Ce que disent l\'ACP et le clustering, avec les résultats de scikit-learn.', w: 2, html: true,
+    render(el) {
+      const L = CL.pca.loadings, lab = CL.labels, ex = CL.pca.explained;
+      const ax = k => lab.map((n, j) => [n, L[k][j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3).map(([n, v]) => `${n} (${f2(v, 2)})`).join(', ');
+      const km = k => CL.kmeans[k].silhouette, gm = k => CL.gmm[k].silhouette, db = CL.dbscan.runs['0.5'];
+      el.innerHTML = `<div class="prose"><h3>L'ACP : deux grandes oppositions</h3><ul>
+        <li><b>Axe 1 (${pct(ex[0], 0)} de la variance) : l'ampleur du succès.</b> Toutes les variables y sont positives ; les plus liées : ${ax(0)}. À droite, les films très vus et très rentables ; à gauche, les films confidentiels.</li>
+        <li><b>Axe 2 (${pct(ex[1], 0)}) : blockbuster contre film apprécié.</b> Le budget (${f2(L[1][0], 2)}) s'oppose à la note (${f2(L[1][3], 2)}) : à niveau de succès comparable, les films les plus chers sont les moins bien notés.</li>
+        <li>Deux valeurs propres dépassent 1 (critère de Kaiser) : deux axes suffisent, et ils résument ${pct(ex[0] + ex[1], 0)} de l'information.</li></ul>
+        <h3>Le clustering : un continuum plutôt que des familles</h3><ul>
+        <li><b>K-means</b> obtient sa meilleure silhouette pour k = 2 (${f2(km(2), 2)}), puis ${f2(km(4), 2)} pour k = 4. Avec 4 groupes, on lit quatre profils : <b>grosses productions mal notées</b>, <b>gros succès</b> (toutes les variables au-dessus de la moyenne), <b>petits films peu vus</b>, et <b>petits budgets rentables</b> (budget bas mais rentabilité élevée).</li>
+        <li><b>Gaussian Mixture</b> fait moins bien à k égal (silhouette ${f2(gm(4), 2)} pour k = 4) : ses ellipses se chevauchent davantage.</li>
+        <li><b>DBSCAN</b> ne trouve presque aucune zone dense séparée : avec eps = 0,5, ${nf(db.noise)} films sur ${nf(CL.ids.length)} sont classés comme bruit ; au-delà, tout fusionne.</li>
+        <li><b>Conclusion :</b> les films ne forment pas de familles naturelles, mais un nuage continu. Les profils de K-means sont utiles pour décrire, pas pour classer.</li></ul></div>`;
+      return '';
+    } });
+  const reg = D.find(d => d.key === 'regression');
+  if (reg && REG) reg.charts.splice(1, 0, { t: 'Modèle de référence (calculé en Python)', sub: `Régression linéaire (MCO, numpy) du log10 des recettes, ${nf(REG.n)} films. R² = ${f2(REG.r2, 2)}.`, w: 2, html: true,
+    render(el) {
+      el.innerHTML = tbl(['Variable', 'Coefficient', 'Effet sur les recettes', 'p-value', ''], REG.rows.map(r => [r.var, f2(r.coef, 3), (r.var.startsWith('Budget') ? '×10 de budget → ×' : '×') + f2(r.var.startsWith('Budget') ? 10 ** (r.coef) * 1 : r.mult, 2) + (r.var.startsWith('Budget') ? '' : r.var.startsWith('Note') ? ' par point' : r.var.startsWith('Durée') ? ' par minute' : r.var.startsWith('Année') ? ' par an' : ''), pfmt(r.p), r.p < 0.05 ? '<b>significatif</b>' : 'ns']));
+      const g = k => REG.rows.find(r => r.var.startsWith(k));
+      return `<b>Interprétation.</b> À autres variables égales : multiplier le budget par 10 multiplie les recettes par environ <b>${f2(10 ** g('Budget').coef, 1)}</b> (élasticité ${f2(g('Budget').coef, 2)} : +1 % de budget, +${f2(g('Budget').coef, 2)} % de recettes) ; chaque point de note IMDb en plus va avec des recettes <b>×${f2(g('Note').mult, 2)}</b> ; une franchise <b>×${f2(g('Franchise').mult, 2)}</b> ; un drame ×${f2(g('Genre Drame').mult, 2)}. Durée, année, horreur, animation et adaptation de jeu vidéo ne sont pas significatives. Le modèle explique ${pct(REG.r2, 0)} de la variance : le reste dépend de facteurs absents (marketing, concurrence, bouche-à-oreille).`;
+    } });
 })();

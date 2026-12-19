@@ -1,0 +1,775 @@
+% CINÉMA 360 — Rapport du projet d'analyse de données
+% Compilation : cd rapport && python figures.py && latexmk -pdf rapport.tex
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{microtype}
+\usepackage[a4paper,margin=2.3cm,top=2.4cm,bottom=2.6cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[font=small,labelfont={bf,color=bordeaux}]{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{multicol}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\pretocmd{\section}{\Needspace{14\baselineskip}}{}{}
+\pretocmd{\subsection}{\Needspace{8\baselineskip}}{}{}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{bordeaux}{HTML}{8A1A2C}
+\definecolor{or}{HTML}{C8952F}
+\definecolor{encre}{HTML}{2A1218}
+\definecolor{creme}{HTML}{FBF6EC}
+\definecolor{gris}{HTML}{8A7672}
+
+\hypersetup{colorlinks=true,linkcolor=bordeaux,urlcolor=bordeaux,citecolor=bordeaux}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+
+\titleformat{\section}{\sffamily\Large\bfseries\color{bordeaux}}{\thesection}{.7em}{}[\vspace{-2pt}{\color{or}\titlerule[1pt]}]
+\titleformat{\subsection}{\sffamily\large\bfseries\color{encre}}{\thesubsection}{.6em}{}
+\titleformat{\subsubsection}{\sffamily\normalsize\bfseries\color{bordeaux}}{}{0em}{}
+\titlespacing*{\section}{0pt}{16pt}{8pt}
+
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{gris} CINÉMA 360 — Analyse de données}
+\fancyhead[R]{\sffamily\small\color{gris} M2 TIW / Data Science · Lyon 1}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+% encadrés
+\newtcolorbox{verdict}[1][]{enhanced,breakable,colback=creme,colframe=or,boxrule=.8pt,arc=3pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=bordeaux,colbacktitle=creme,attach boxed title to top left={yshift=-2.2mm,xshift=4mm},
+  boxed title style={colframe=or,boxrule=.6pt,arc=2pt},title={Verdict#1}}
+\newtcolorbox{causalite}{enhanced,breakable,colback=white,colframe=bordeaux!70,boxrule=.5pt,arc=3pt,leftrule=3pt,
+  left=8pt,right=8pt,top=4pt,bottom=4pt,fontupper=\small}
+\newtcolorbox{lecture}{enhanced,colback=gray!4,colframe=gray!35,boxrule=.4pt,arc=2pt,left=7pt,right=7pt,top=3pt,bottom=3pt,fontupper=\small}
+\newcommand{\caus}[1]{\begin{causalite}\textbf{\color{bordeaux}Corrélation $\neq$ causalité.} #1\end{causalite}}
+\newcommand{\lire}[1]{\begin{lecture}\textbf{Comment lire~:} #1\end{lecture}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+% capture d'écran dans un cadre de navigateur : \capture{fichier}{adresse affichée}
+\newtcolorbox{navigateur}[1]{enhanced,colback=encre,colframe=encre!80!black,boxrule=.6pt,arc=4pt,left=0pt,right=0pt,top=0pt,bottom=0pt,
+  title={\hspace{2pt}{\color{red!70}\Large$\bullet$}\,{\color{or}\Large$\bullet$}\,{\color{green!60!black}\Large$\bullet$}\hspace{8pt}{\ttfamily\footnotesize\color{white!80} #1}},
+  fonttitle=\small,colbacktitle=encre!90!white,toptitle=1pt,bottomtitle=1pt,drop fuzzy shadow}
+\newcommand{\capture}[2]{\begin{navigateur}{#2}\includegraphics[width=\linewidth]{#1}\end{navigateur}}
+% légende numérotée d'une capture
+\newcommand{\repere}[1]{\tikz[baseline=-.65ex]\node[circle,fill=or!55,draw=encre,line width=.5pt,inner sep=1.3pt,minimum size=4.2mm,font=\scriptsize\bfseries\sffamily]{#1};}
+\newenvironment{reperes}{\vspace{-2pt}\begin{multicols}{2}\small\begin{enumerate}[label=\protect\repere{\arabic*},leftmargin=7mm,itemsep=3pt]}{\end{enumerate}\end{multicols}\vspace{4pt}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ page de titre
+\begin{titlepage}
+\pagecolor{encre}\color{white}
+\vspace*{2.2cm}
+\begin{center}
+{\sffamily\small\color{or} PROJET D'ANALYSE DE DONNÉES · 2000 – 2025}\\[1.2cm]
+{\fontsize{46}{50}\selectfont\color{or!70!white} CINÉMA 360}\\[.6cm]
+{\Large\itshape Le succès des films à l'ère du numérique}\\[2.2cm]
+\includegraphics[width=.82\textwidth]{captures/hall.jpg}\\[2cm]
+{\large Katia \textsc{Bellahsene} \quad·\quad Rayane \textsc{Melzi} \quad·\quad Anis \textsc{Belaggoun}}\\[.4cm]
+{\sffamily UE Analyse de données — M2 TIW / Data Science — Université Lyon 1}\\[.3cm]
+{\sffamily\small Décembre 2026}
+\end{center}
+\end{titlepage}
+\nopagecolor\color{black}
+
+% ------------------------------------------------------------------ résumé
+\section*{Résumé}
+Nous étudions \textbf{5 879 films réels} sortis entre 2000 et 2025 et ayant reçu au moins 20 000 votes sur IMDb, pour comprendre
+ce qui distingue les films à succès. Les données viennent de six sources publiques (IMDb, Wikidata, Wikipédia, TweetAMovie,
+Netflix, BLS) fusionnées par l'identifiant IMDb. Toutes les analyses sont calculées en Python (pandas, SciPy, scikit-learn, networkx)
+et restituées de deux façons : un site interactif, \og CINÉMA 360\fg{}, mis en scène comme une salle de cinéma, et un rapport
+interactif réalisé avec \textbf{Dash}.
+
+Principaux résultats : budget et recettes sont fortement liés ($\rho = 0{,}79$), mais la note IMDb ne dépend pas du budget
+($\rho = -0{,}04$, non significatif). Aucune variable n'est normale, ce qui justifie les méthodes de rang. Le clustering révèle
+un nuage continu plutôt que des groupes nets. Le réseau des co-vedettes est un \og petit monde\fg{} structuré en communautés qui
+correspondent à des types de cinéma. Toutes ces conclusions sont des \emph{associations}, pas des causalités.
+
+\vspace{4pt}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l Y}
+\toprule
+Livrable & Contenu \\
+\midrule
+Site CINÉMA 360 & \code{index.html} : hall, salle, 15 dossiers (question $\to$ verdict $\to$ graphiques), studio, jeux \\
+Rapport Dash & \code{python dashboard/app.py} : une section par TP, graphiques interactifs, captures cliquables du site \\
+Calculs & \code{scripts/compute\_analyses.py} (TPs) et \code{scripts/build\_real\_data.py} (collecte des données) \\
+Ce document & \code{rapport/rapport.tex}, figures générées par \code{rapport/figures.py} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------------ 1
+\section{Objectif et questions de départ}
+\subsection{L'objectif premier}
+Le sujet est né d'une question simple : \textbf{qu'est-ce qui fait le succès d'un film aujourd'hui ?} Entre 2000 et 2025, le cinéma
+a changé de visage. Les franchises et les univers partagés se sont multipliés ; les adaptations de jeux vidéo, longtemps moquées,
+sont devenues des succès ; et le public parle des films sur Wikipédia et les réseaux sociaux, puis les regarde en streaming.
+Notre objectif est de vérifier, chiffres à l'appui, ce que l'on croit savoir sur le succès d'un film, et de voir si l'ère du
+numérique raconte un autre succès que le box-office.
+
+Le succès n'a pas une seule définition. Nous en mesurons trois, séparément :
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries\color{bordeaux}}l Y l}
+\toprule
+Dimension & Ce qu'elle mesure & Variable \\
+\midrule
+Succès commercial & ce que le film a rapporté, et sa rentabilité & recettes mondiales ; recettes / budget \\
+Succès critique & l'avis des spectateurs qui votent & note moyenne IMDb \\
+Attention & la place du film dans la vie numérique & vues Wikipédia, tweets, heures Netflix \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Les questions posées au départ}
+Avant de collecter la moindre donnée, nous avons listé les questions auxquelles nous voulions répondre. Elles ont guidé le choix des
+sources (section~\ref{sec:donnees}) et structurent le site : chaque question est devenue un dossier, avec son verdict.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{c Y l l}
+\toprule
+& Question de départ & Dossier du site & Réponse \\
+\midrule
+1 & Un gros budget garantit-il le succès ? & Box-office & section~\ref{sec:verdicts} \\
+2 & Quels genres réussissent, et auprès de qui ? & Genres & section~\ref{sec:verdicts} \\
+3 & Un film populaire est-il forcément apprécié ? & Popularité & section~\ref{sec:verdicts} \\
+4 & Les franchises dominent-elles le cinéma ? & Franchises & section~\ref{sec:verdicts} \\
+5 & Les stars font-elles le succès ? & Talents, Réseau des acteurs & sections~\ref{sec:reseau} et \ref{sec:verdicts} \\
+6 & Les adaptations de jeux vidéo réussissent-elles au cinéma ? & Jeux vidéo & section~\ref{sec:verdicts} \\
+7 & Le buzz en ligne va-t-il avec le succès ? & Réseaux sociaux & section~\ref{sec:verdicts} \\
+8 & Succès en salle et succès sur Netflix vont-ils de pair ? & Streaming & section~\ref{sec:verdicts} \\
+9 & Peut-on dégager des profils types de films ? & Profils, Carte des films & sections~\ref{sec:clustering} et \ref{sec:transfo} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{La démarche}
+Pour y répondre, nous appliquons les méthodes des TPs du cours, dans cet ordre :
+\begin{enumerate}
+\item \textbf{Exploration et nettoyage} (TP Introduction) : types, valeurs aberrantes, distributions, normalité, corrélations ;
+\item \textbf{Clustering} (TP Clustering) : K-means, Gaussian Mixture, DBSCAN, normalisation, silhouette ;
+\item \textbf{Réseaux} (TP Gephi et TP Networkx) : graphe des co-vedettes, centralités, petit monde, communautés ;
+\item \textbf{Transformations de données} (TP Other data types) : ACP, t-SNE, similarité cosinus et graphe ;
+\item \textbf{Restitution} (TP Dash) : un rapport Dash, en plus du site.
+\end{enumerate}
+
+% ------------------------------------------------------------------ 2
+\section{Les données : comment et pourquoi}\label{sec:donnees}
+\subsection{Le choix des sources}
+Chaque question demandait une information précise : les recettes et le budget pour le succès commercial, la note pour le succès
+critique, des traces numériques pour l'attention. Nous nous sommes imposé trois règles : des \textbf{données réelles},
+\textbf{publiques et gratuites}, et accessibles \textbf{sans clé d'API}, pour que n'importe qui puisse reproduire le projet.
+C'est pourquoi nous n'utilisons pas TMDB, pourtant classique, qui exige une clé. Le tableau ci-dessous relie chaque source à
+la question qu'elle sert.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l Y Y r}
+\toprule
+Source & Ce que nous en tirons & Pourquoi & Couverture \\
+\midrule
+IMDb Non-Commercial Datasets & titre, année, durée, genres, note, nombre de votes & la référence mondiale des notes ; fichiers officiels téléchargeables & 100 \% \\
+Wikidata (SPARQL, CC0) & budget et recettes en dollars, date, réalisateur, acteurs, franchise, adaptation de jeu vidéo & la seule source ouverte de budgets et recettes, reliée à IMDb & 1 505 films \\
+API Wikimedia Pageviews & vues de l'article Wikipédia anglophone & une mesure de l'attention du public, jour par jour & 5 847 films \\
+TweetAMovie (Mendeley Data) & 368 726 tweets et leur sentiment (fin 2019) & le seul jeu de tweets sur les films, déjà rattaché à IMDb & 3 438 films \\
+Netflix \emph{What We Watched} & heures vues par film et par semestre & la seule mesure publique du succès en streaming & 2 489 films \\
+BLS CPI-U (FRED) & indice des prix américain & comparer des recettes de 2000 et de 2025 en dollars constants & — \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Comment nous les avons récupérées}
+Tout est automatisé dans \code{scripts/build\_real\_data.py}. La figure~\ref{fig:pipeline} résume la chaîne, de la collecte
+à la restitution.
+
+\begin{figure}[H]\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\sffamily\scriptsize, node distance=4mm and 7mm,
+  srce/.style={rectangle,rounded corners=2pt,draw=or,fill=creme,minimum width=24mm,minimum height=6.5mm,align=center},
+  etape/.style={rectangle,rounded corners=3pt,draw=bordeaux,fill=bordeaux!8,minimum width=29mm,minimum height=9mm,align=center,font=\sffamily\scriptsize\bfseries},
+  livr/.style={rectangle,rounded corners=3pt,draw=encre,fill=encre,text=or!60!white,minimum width=26mm,minimum height=9mm,align=center,font=\sffamily\scriptsize\bfseries},
+  fleche/.style={-{Stealth[length=2mm]},draw=gris,thick}]
+\node[srce] (imdb) {IMDb\\\tiny fichiers TSV};
+\node[srce,below=of imdb] (wd) {Wikidata\\\tiny SPARQL};
+\node[srce,below=of wd] (wp) {Wikipédia\\\tiny API Pageviews};
+\node[srce,below=of wp] (tw) {TweetAMovie\\\tiny CSV Mendeley};
+\node[srce,below=of tw] (nf) {Netflix\\\tiny rapports Excel};
+\node[srce,below=of nf] (cpi) {BLS / FRED\\\tiny CSV};
+\node[etape,right=12mm of wp] (fus) {Filtrage et fusion\\\tiny\mdseries par identifiant IMDb};
+\node[etape,right=of fus] (net) {Nettoyage\\\tiny\mdseries types, aberrants, log10};
+\node[etape,right=of net] (calc) {Analyses des TPs\\\tiny\mdseries pandas, SciPy, sklearn, networkx};
+\node[livr,above right=2mm and 8mm of calc] (site) {Site CINÉMA 360\\\tiny\mdseries D3, Plotly};
+\node[livr,right=8mm of calc] (dash) {Rapport Dash};
+\node[livr,below right=2mm and 8mm of calc] (pdf) {Rapport PDF};
+\foreach \n in {imdb,wd,wp,tw,nf,cpi} \draw[fleche] (\n.east) -- (fus.west);
+\draw[fleche] (fus) -- (net); \draw[fleche] (net) -- (calc);
+\draw[fleche] (calc.east) -- (site.west); \draw[fleche] (calc) -- (dash); \draw[fleche] (calc.east) -- (pdf.west);
+\node[below=1mm of net,text=gris,align=center,font=\sffamily\tiny] {\code{build\_real\_data.py}\\$\to$ \code{data/movies.csv}};
+\node[below=1mm of calc,text=gris,align=center,font=\sffamily\tiny] {\code{compute\_analyses.py}\\$\to$ \code{data/analyses.js}};
+\end{tikzpicture}}
+\caption{De la collecte à la restitution : une seule chaîne de traitement en Python alimente les trois livrables.}\label{fig:pipeline}
+\end{figure}
+
+\begin{description}[leftmargin=0pt,itemsep=3pt,font=\color{bordeaux}\sffamily\bfseries]
+\item[IMDb, la base centrale.] Nous téléchargeons les fichiers officiels \code{title.basics} et \code{title.ratings}, puis gardons
+les longs métrages (pas les séries ni les contenus pour adultes) sortis entre 2000 et 2025, avec \textbf{au moins 20 000 votes}.
+Ce seuil écarte les films confidentiels, dont la note reposerait sur trop peu de votes : il reste 5 879 films.
+\item[Wikidata, l'économie et le casting.] Nous interrogeons Wikidata en SPARQL, par lots de 150 identifiants IMDb, pour obtenir le
+budget (propriété P2130) et les recettes (P2142) \emph{en dollars uniquement}, la date de sortie (P577, gardée seulement si elle
+est précise au jour), le réalisateur (P57), les acteurs (P161), la franchise (P8345 ou P179) et l'éventuelle adaptation d'un jeu
+vidéo (P144). Wikidata ne classe pas le casting : nous retenons comme têtes d'affiche les trois acteurs les plus présents dans
+Wikipédia. Les fausses \og franchises\fg{} (listes du type \og 100 plus grands films\fg{}, catalogues de studios) sont exclues,
+et la liste des adaptations de jeux vidéo est complétée à la main (51 films).
+\item[Wikipédia, l'attention.] L'API Wikimedia Pageviews donne les vues de chaque article : la moyenne mensuelle sur douze mois, et
+les vues semaine par semaine de 8 semaines avant à 12 semaines après la sortie, pour les films sortis après août 2015 (début des
+données de l'API). Le script respecte la limite de 5 requêtes par seconde.
+\item[TweetAMovie, le buzz.] Ce jeu de données public regroupe des tweets en anglais sur des films, avec leur sentiment ; il est
+déjà indexé par l'identifiant IMDb. Nous agrégeons par film : nombre de tweets, retweets, sentiment moyen.
+\item[Netflix, le streaming.] Les rapports semestriels \emph{What We Watched} (fichiers Excel) donnent les heures vues par titre.
+Nous les rapprochons de notre base par le titre normalisé ; si Netflix indique une date de mise en ligne éloignée de plus d'un an
+de l'année IMDb, il s'agit d'un homonyme et nous l'écartons. Le premier rapport (2023-S1), qui mélange films et séries, est exclu.
+\end{description}
+
+\noindent Deux principes rendent la collecte fiable : tous les téléchargements sont \textbf{mis en cache} (relancer le script
+prend quelques secondes au lieu de 45 minutes), et une requête qui échoue \textbf{arrête le script avec un message}, plutôt que
+de produire des données silencieusement fausses.
+
+\subsection{Nettoyage}
+Comme dans le TP Introduction, nous vérifions les types (\code{df.info}), convertissons avec \code{pd.to\_numeric} (option \code{errors="coerce"})
+et remplaçons les valeurs impossibles par \code{NaN} : durées inférieures à 40 minutes ou supérieures à 300 minutes, montants
+inférieurs à 1 000~\$ (erreurs d'unité dans Wikidata). Les lignes incomplètes sont retirées \emph{analyse par analyse}
+(\code{dropna} sur les seules colonnes utilisées), afin de ne pas perdre inutilement des films.
+
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Variable & Manquants bruts & Après nettoyage & \% manquants \\
+\midrule
+Durée & 0 & 3 & 0,1 \\
+Note, votes & 0 & 0 & 0 \\
+Vues Wikipédia & 379 & 379 & 6,4 \\
+Budget & 3 924 & 3 924 & 66,7 \\
+Recettes & 3 967 & 3 967 & 67,5 \\
+Acteurs & 444 & 444 & 7,6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le budget et les recettes ne sont connus que pour un tiers des films : les analyses financières portent sur 1 505 films, avec un
+\textbf{biais vers les grosses productions} anglophones, mieux documentées dans Wikidata.
+
+% ------------------------------------------------------------------ 3
+\section{Exploration (TP Introduction)}
+\subsection{Distributions et normalité}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/distributions.pdf}
+\caption{À gauche, les recettes brutes : très asymétriques, avec quelques films à plus d'un milliard de dollars. Au centre et à
+droite, les données (en or) comparées à 1 000 tirages d'une loi normale de même moyenne et même écart-type (en bleu).}
+\end{figure}
+\lire{si les données suivaient une loi normale, l'histogramme doré épouserait la courbe bleue. Le pic décalé de la note et la
+queue gauche des recettes montrent que ce n'est pas le cas, même après passage en log.}
+
+La moyenne et l'écart-type décrivent mal ces variables : la moyenne des recettes est tirée vers le haut par quelques
+\emph{blockbusters}. Nous passons donc les montants et les compteurs en $\log_{10}$. Le \textbf{test de Shapiro-Wilk}
+(\code{scipy.stats.shapiro}) rejette la normalité pour les huit variables étudiées, sur l'ensemble des films comme pour chacun
+des six genres principaux ($p < 0{,}001$ partout). Attention : sur plusieurs milliers de valeurs, ce test rejette pour des écarts
+minimes ; ici, l'écart est aussi visible à l'\oe il.
+
+\subsection{Corrélations : Pearson ou Spearman ?}
+\begin{figure}[H]\centering
+\includegraphics[width=.78\textwidth]{figures/correlations.pdf}
+\caption{Matrice des corrélations de Spearman. « ns » signale une corrélation non significative au seuil de 5 \%.}
+\end{figure}
+\lire{chaque case croise deux variables. Rouge = elles augmentent ensemble ; bleu = l'une baisse quand l'autre monte ; blanc = pas
+de lien. Une case \og ns\fg{} n'est pas significative : on ne peut pas exclure une absence de lien.}
+
+Pearson mesure une relation \emph{linéaire} et est sensible aux valeurs extrêmes ; Spearman travaille sur les rangs et mesure une
+relation \emph{monotone}. Puisque nos variables ne sont pas normales et comportent des valeurs extrêmes, nous privilégions
+Spearman. Le plus grand écart entre les deux coefficients concerne vues Wikipédia $\times$ recettes (0,49 contre 0,56) : la relation est
+monotone mais pas linéaire. Pour vérifier notre compréhension, nous avons recodé la variance, la covariance, Pearson et Spearman
+en Python : les résultats sont identiques à ceux de pandas à $10^{-6}$ près.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.7\textwidth]{figures/budget_recettes.pdf}
+\caption{Budget et recettes (échelles log), 1 505 films. Pointillés : recettes = budget.}
+\end{figure}
+
+\subsection{Lire une p-value}
+Un test part d'une hypothèse nulle $H_0$, par exemple \og il n'y a aucune association entre budget et note\fg{}. La
+\textbf{p-value} est la probabilité d'observer un résultat au moins aussi marqué que le nôtre \emph{si $H_0$ était vraie}. Si
+$p < 0{,}05$, on rejette $H_0$ au seuil de 5~\% : le résultat est dit significatif. Deux précautions :
+\begin{itemize}
+\item une p-value ne mesure pas la \emph{force} d'un effet : avec des milliers de films, une corrélation de 0,05 peut être
+significative. On lit toujours le coefficient avec $p$ ;
+\item une p-value élevée ne prouve pas l'absence d'effet : elle dit seulement que les données ne permettent pas de conclure.
+\end{itemize}
+Exemples : budget $\times$ note, $\rho = -0{,}04$ et $p = 0{,}14$ (non significatif) ; budget $\times$ recettes, $\rho = 0{,}79$ et
+$p < 0{,}001$ (forte et significative).
+
+% ------------------------------------------------------------------ 4
+\section{Clustering (TP Clustering)}\label{sec:clustering}
+\subsection{Données et normalisation}
+Nous cherchons des profils types parmi les 1 424 films dont budget, recettes, vues Wikipédia et durée sont connus, décrits par six
+variables : budget, recettes et rentabilité (recettes / budget) en log, note, votes et vues Wikipédia en log. Les variables sont
+\textbf{centrées-réduites} (\code{StandardScaler}) : sans cela, la variable de plus grande amplitude dominerait les distances
+euclidiennes, comme l'a montré le TP sur le jeu de données des fruits.
+
+\subsection{Choix du nombre de clusters}
+\begin{figure}[H]\centering
+\includegraphics[width=.72\textwidth]{figures/coude_silhouette.pdf}
+\caption{Inertie intra-cluster de K-means (barres) et silhouette moyenne de K-means et de GMM (lignes) selon $k$.}
+\end{figure}
+\lire{on cherche le \og coude\fg{}, où l'inertie cesse de chuter fortement, et la silhouette la plus haute. Une silhouette proche
+de 1 indique des clusters bien séparés ; proche de 0, des clusters qui se chevauchent.}
+
+La silhouette de K-means est maximale pour $k = 2$ (0,32), puis décroît lentement (0,24 pour $k = 4$). Aucun coude net
+n'apparaît : c'est le signe de données sans structure de groupes marquée.
+
+\subsection{Comparaison de trois algorithmes}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/clusters_acp.pdf}
+\caption{Projection sur les deux premiers axes de l'ACP (73 \% de la variance), colorée par cluster.}
+\end{figure}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l >{\raggedright\arraybackslash}p{3.6cm} c Y}
+\toprule
+Algorithme & Paramètres & Silhouette & Résultat \\
+\midrule
+K-means & $k = 2$ / $k = 4$ & 0,32 / 0,24 & groupes compacts, frontières nettes mais arbitraires \\
+Gaussian Mixture & $k = 2$ / $k = 4$, covariance complète & 0,27 / 0,15 & ellipses qui se chevauchent davantage \\
+DBSCAN & eps = 0,5, min\_samples = 12 & 0,27 & 4 petits groupes ; 1 351 films classés en bruit \\
+DBSCAN & eps $\geq$ 0,6 & — & un seul groupe (et pour eps $\leq$ 0,4, tout est du bruit) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+K-means suppose des clusters sphériques de tailles comparables ; GMM autorise des formes elliptiques ; DBSCAN cherche des zones
+denses séparées par des zones vides. Ici, les films forment un \textbf{nuage continu} : DBSCAN fusionne tout ou rejette presque
+tout, selon eps. Pour choisir eps, nous avons utilisé l'heuristique du coude sur la distance au 12\textsuperscript{e} voisin
+(figure~\ref{fig:kdist}).
+
+\begin{figure}[H]\centering
+\begin{minipage}{.42\textwidth}\centering\includegraphics[width=\textwidth]{figures/dbscan_kdist.pdf}
+\caption{Distance au 12\textsuperscript{e} voisin, triée.}\label{fig:kdist}\end{minipage}\hfill
+\begin{minipage}{.55\textwidth}\centering\includegraphics[width=\textwidth]{figures/centroides.pdf}
+\caption{Centroïdes K-means ($k = 4$), en écarts-types.}\label{fig:centroides}\end{minipage}
+\end{figure}
+
+\subsection{Interpréter l'ACP}
+\begin{center}\small
+\begin{tabular}{lrrr}
+\toprule
+Variable & Axe 1 (52 \%) & Axe 2 (21 \%) & Axe 3 (16 \%) \\
+\midrule
+Budget (log) & 0,60 & 0,73 & -0,26 \\
+Recettes (log) & 0,86 & 0,38 & 0,30 \\
+Rentabilité (log) & 0,59 & -0,29 & 0,76 \\
+Note & 0,49 & -0,68 & -0,32 \\
+Votes (log) & 0,90 & -0,17 & -0,19 \\
+Vues Wiki (log) & 0,80 & -0,13 & -0,28 \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize Corrélations entre chaque variable et les axes (cercle des corrélations). Valeurs propres : 3,14, 1,26, 0,95.}
+\end{center}
+\begin{itemize}
+\item \textbf{Axe 1 : l'ampleur du succès.} Toutes les variables y sont positives, surtout les votes (0,90), les recettes (0,86) et
+les vues Wikipédia (0,80). À droite du plan, les films très vus et très rentables ; à gauche, les films confidentiels.
+\item \textbf{Axe 2 : blockbuster contre film apprécié.} Le budget (+0,73) s'oppose à la note ($-$0,68) : à niveau de succès
+comparable, les films les plus chers sont les moins bien notés.
+\item \textbf{Axe 3 : la rentabilité} (+0,76), presque indépendante des deux premiers axes.
+\end{itemize}
+Deux valeurs propres dépassent 1 (critère de Kaiser) : deux axes suffisent, et ils résument 73~\% de l'information.
+
+\subsection{Interpréter les clusters}
+Les centroïdes ($k = 4$, figure~\ref{fig:centroides}) permettent de nommer les groupes, comme dans le TP :
+\textbf{C0, grosses productions mal notées} (499 films : budget au-dessus de la moyenne, note à $-0{,}7$ écart-type) ;
+\textbf{C1, gros succès} (477 films : toutes les variables au-dessus de la moyenne) ;
+\textbf{C2, petits films peu vus} (226 films : tout en dessous) ;
+\textbf{C3, petits budgets rentables} (222 films : budget à $-1{,}3$ écart-type mais rentabilité à $+0{,}7$).
+
+\begin{verdict}
+Il n'y a pas de familles de films nettement séparées. La meilleure silhouette (0,32 pour $k = 2$) reste faible. Les profils sont
+utiles pour \emph{décrire} les films, pas pour révéler des catégories naturelles.
+\end{verdict}
+\caus{un algorithme de clustering trouve toujours des groupes, même quand il n'y en a pas : c'est la silhouette qui dit s'ils sont
+réels.}
+
+\noindent L'ACP utilisée pour la projection montre aussi une \textbf{variable redondante} : le dernier axe explique 0~\% de la
+variance, car la rentabilité en log est exactement $\log(\text{recettes}) - \log(\text{budget})$.
+
+% ------------------------------------------------------------------ 5
+\section{Réseau des acteurs (TP Gephi et TP Networkx)}\label{sec:reseau}
+\subsection{Construction du graphe}
+Un \textbf{nœud} est un acteur apparaissant dans au moins 4 films parmi les trois têtes d'affiche Wikidata ; un \textbf{lien}
+relie deux acteurs qui ont partagé l'affiche d'au moins un film (poids = nombre de films communs). Le graphe compte
+\textbf{1 014 acteurs et 8 017 liens}. Il est exporté en GraphML (\code{data/costars.graphml}) pour être ouvert dans Gephi.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.9\textwidth]{figures/reseau.pdf}
+\caption{Le réseau des co-vedettes. Chaque communauté Louvain est regroupée dans sa zone ; les traits gris relient des acteurs de
+communautés différentes. Étiquette : les deux acteurs les plus connectés de la communauté.}
+\end{figure}
+
+\subsection{Propriétés globales : un petit monde}
+\begin{center}\small
+\begin{tabular}{lrr}
+\toprule
+Mesure (networkx) & Réseau réel & Graphe aléatoire$^{*}$ \\
+\midrule
+Nœuds / liens & 1 014 / 8 017 & 1 014 / 8 017 \\
+Densité & 0,0156 & 0,0156 \\
+Transitivité (coefficient de clustering) & \textbf{0,0888} & 0,0145 \\
+Distance moyenne (plus grande composante) & \textbf{3,04} & 2,79 \\
+Diamètre (plus grande composante) & 9 & — \\
+Composantes connexes & 2 (dont une de 1 011) & — \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $^{*}$ \code{nx.gnm\_random\_graph} : même nombre de nœuds et de liens, placés au hasard.}
+\end{center}
+La distance moyenne et le diamètre ne sont définis que sur un graphe connexe : nous les calculons sur la plus grande composante
+(1 011 acteurs ; l'autre réunit trois acteurs turcs). Comparée à un graphe aléatoire de même taille, la transitivité est
+\textbf{6,1 fois plus élevée} pour une distance moyenne comparable : c'est la signature d'un \textbf{petit monde}. Deux acteurs
+sont reliés en trois liens en moyenne, alors que leurs partenaires ont souvent joué ensemble.
+
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{figures/degres_petit_monde.pdf}
+\caption{À gauche, la distribution des degrés (log-log) ; à droite, les mesures du réseau rapportées à celles du graphe aléatoire.}
+\end{figure}
+\lire{sur l'échelle log-log, la pente descendante indique que beaucoup d'acteurs ont peu de partenaires, et que quelques
+\og hubs\fg{} (Samuel L.\ Jackson, Matt Damon : 70 partenaires) en ont énormément.}
+
+\subsection{Centralités : chaque métrique raconte autre chose}
+\begin{center}\small
+\begin{tabular}{lrrrrr}
+\toprule
+Acteur & Degré & Intermédiarité & Proximité & PageRank & Clustering local \\
+\midrule
+Samuel L.\ Jackson & 70 & 0,0149 & 0,426 & 0,0039 & 0,07 \\
+Matt Damon & 70 & 0,0119 & 0,422 & 0,0038 & 0,08 \\
+Morgan Freeman & 66 & 0,0143 & 0,425 & 0,0037 & 0,07 \\
+Ben Kingsley & 62 & 0,0230 & \textbf{0,430} & 0,0030 & 0,08 \\
+Priyanka Chopra & 23 & \textbf{0,0344} & — & — & — \\
+\bottomrule
+\end{tabular}
+\end{center}
+Le \textbf{degré} compte les partenaires ; l'\textbf{intermédiarité} (\emph{betweenness}, approchée sur 300 nœuds) mesure la part
+des plus courts chemins qui passent par un acteur ; la \textbf{proximité} (\emph{closeness}) mesure la distance moyenne aux
+autres ; le \textbf{PageRank} pondère l'importance des partenaires ; le \textbf{clustering local} indique si les partenaires
+d'un acteur ont aussi joué ensemble.
+
+Le TP Gephi demandait pourquoi des nœuds de petit degré peuvent avoir une forte centralité. Notre réseau en donne un exemple
+parfait : \textbf{Priyanka Chopra} n'a que 23 partenaires, mais c'est elle qui a la plus forte intermédiarité. Elle fait le
+\emph{pont} entre la communauté du cinéma indien et Hollywood : beaucoup de plus courts chemins passent par elle. C'est normal et
+même souhaité : l'intermédiarité est faite pour repérer ces passerelles, que le degré ne voit pas.
+
+\subsection{Ces structures sont-elles dues au hasard ?}
+Une transitivité élevée pourrait venir simplement de quelques stars très connectées. Nous comparons donc le réseau réel à deux
+\textbf{modèles nuls} : 20 graphes aléatoires de même taille (\code{gnm\_random\_graph}), et 10 graphes
+obtenus en \og rebranchant\fg{} les liens au hasard tout en gardant \emph{exactement} le nombre de partenaires de chaque acteur
+(\code{double\_edge\_swap}).
+\begin{center}\small
+\begin{tabular}{lcccc}
+\toprule
+& Transitivité & écart (z) & Modularité (Louvain) & écart (z) \\
+\midrule
+Réseau réel & \textbf{0,0888} & — & \textbf{0,292} & — \\
+Graphes aléatoires & 0,0156 $\pm$ 0,0006 & 127 & 0,223 $\pm$ 0,006 & 12 \\
+Degrés conservés & 0,0400 $\pm$ 0,0005 & 95 & 0,211 $\pm$ 0,003 & 25 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\lire{z est l'écart entre le réseau réel et la moyenne des modèles, en nombre d'écarts-types. Au-delà de 3, il est très
+improbable que la différence soit due au hasard.}
+Les deux écarts sont énormes. Même en gardant le nombre de partenaires de chaque acteur, la transitivité du modèle reste
+2,2 fois plus faible que celle du vrai réseau : les acteurs tournent réellement \textbf{en cercles}, ce n'est pas
+un simple effet des stars. Les communautés sont elles aussi significatives, mais la modularité reste modeste (0,29) :
+elles se recouvrent beaucoup.
+
+\subsection{Ce que le réseau dit du succès}
+Pour relier le réseau à notre question de départ, nous calculons pour chaque acteur la médiane des recettes et des notes des films
+où il tient l'affiche, et la comparons à son degré.
+\begin{figure}[H]\centering
+\includegraphics[width=.92\textwidth]{figures/centralite_succes.pdf}
+\caption{Degré d'un acteur et succès de ses films (un point par acteur).}
+\end{figure}
+Les acteurs les plus connectés jouent dans des films qui \textbf{rapportent davantage} ($\rho = 0,32$, $p < 0{,}001$,
+856 acteurs), mais \textbf{pas mieux notés} ($\rho = 0,03$, $p = 0,27$). C'est la même
+conclusion que pour le budget : l'argent va avec l'argent, pas avec la qualité. Le budget est d'ailleurs un facteur de confusion
+probable, car les grosses productions réunissent davantage de têtes d'affiche connues.
+
+\subsection{Communautés (Louvain)}
+La méthode de Louvain (fonction \code{louvain\_communities} de networkx, même algorithme que \code{cdlib.algorithms.louvain}) trouve
+\textbf{13 communautés} (modularité 0,29) à la résolution 1. Une résolution de 0,5 donne 8 grandes communautés, et une
+résolution de 2 en donne 46 petites. Pour savoir ce que ces communautés représentent, nous avons regardé la langue et le genre
+principal des films de leurs membres :
+\begin{center}\small
+\begin{tabularx}{\textwidth}{Y r l l r}
+\toprule
+Acteurs les plus connectés & Acteurs & Langue principale & Genre principal & Note méd. \\
+\midrule
+Nicole Kidman, Colin Farrell, Meryl Streep & 133 & anglais (96 \%) & Action (27 \%) & 6,7 \\
+Morgan Freeman, Ryan Reynolds, Bruce Willis & 129 & anglais (94 \%) & Action (41 \%) & 6,4 \\
+Keanu Reeves, Chris Pratt, Jack Black & 113 & anglais (97 \%) & Comédie (33 \%) & 6,3 \\
+Matt Damon, Scarlett Johansson, Cate Blanchett & 96 & anglais (94 \%) & Action (27 \%) & 6,6 \\
+Robert De Niro, James Franco, Bradley Cooper & 95 & anglais (97 \%) & Comédie (30 \%) & 6,5 \\
+Mark Wahlberg, Julianne Moore, Nicolas Cage & 86 & anglais (98 \%) & Action (32 \%) & 6,6 \\
+Akshay Kumar, Priyanka Chopra, Amitabh Bachchan & 81 & hindi (73 \%) & Action (47 \%) & 7,2 \\
+Ben Affleck, Kristen Stewart, Jason Bateman & 80 & anglais (95 \%) & Comédie (30 \%) & 6,4 \\
+Samuel L. Jackson, Ben Kingsley, Russell Crowe & 69 & anglais (98 \%) & Action (33 \%) & 6,5 \\
+Liam Neeson, Kate Winslet, Idris Elba & 63 & anglais (94 \%) & Action (36 \%) & 6,5 \\
+Marion Cotillard, Jeremy Irons, Jean Reno & 48 & anglais (81 \%) & Action (28 \%) & 6,5 \\
+John Goodman, Will Ferrell, John Cena & 18 & anglais (96 \%) & Comédie (34 \%) & 6,5 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Une seule communauté se distingue par la culture : le cinéma indien} (73~\% de films en hindi, note médiane 7,2).
+Toutes les autres sont anglophones à plus de 80~\% et mélangent action et comédie dans des proportions voisines : ce ne sont pas
+des genres, mais des \textbf{cercles d'acteurs qui tournent souvent ensemble} (même génération, mêmes studios, mêmes franchises).
+La note médiane diffère entre communautés (test de Kruskal-Wallis, $p < 0{,}001$), surtout à cause de la communauté indienne.
+
+\begin{verdict}
+Le réseau des têtes d'affiche est un petit monde, et ce n'est pas un hasard : trois liens séparent en moyenne deux acteurs, et
+leur transitivité dépasse de très loin celle de réseaux aléatoires, même à degrés égaux. Il est fait de cercles d'acteurs, dont un
+seul, le cinéma indien, se distingue par la culture. Être très connecté va avec des films qui rapportent plus, pas avec des films
+mieux notés.
+\end{verdict}
+\caus{un lien signifie seulement que deux acteurs ont partagé l'affiche. Être central dans le réseau n'est pas \og causer\fg{} le
+succès : les acteurs centraux sont d'abord ceux qui tournent beaucoup.}
+
+% ------------------------------------------------------------------ 6
+\section{Transformations de données (TP Other data types)}\label{sec:transfo}
+\subsection{Des films aux vecteurs}
+Le TP construisait une matrice films $\times$ utilisateurs à partir de notes. Nous construisons l'équivalent avec nos données : chacun
+des \textbf{1 500 films les plus votés} est décrit par un vecteur binaire de \textbf{420 attributs} (ses genres, et la présence
+des 300 acteurs et 100 réalisateurs les plus fréquents). Deux films sont proches s'ils partagent des attributs.
+
+\subsection{ACP et t-SNE}
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/acp_tsne.pdf}
+\caption{La même matrice projetée en 2D par l'ACP (à gauche) et par t-SNE (à droite), colorée par famille de genre.}
+\end{figure}
+\lire{deux films proches partagent des genres, des acteurs ou un réalisateur. Avec t-SNE, seul le voisinage compte : la position
+absolue et les distances entre îlots ne sont pas interprétables.}
+
+\textbf{Ce que portent les axes de l'ACP.} L'axe 1 oppose le \emph{spectacle} au \emph{drame} : côté positif Action (0,60), Aventure (0,48), Science-Fiction (0,20), Fantastique (0,10) ;
+côté négatif Drame (-0,54), Romance (-0,16), Mystère (-0,10), Biographie (-0,10). L'axe 2 oppose le \emph{léger} au \emph{sombre} : côté positif Comédie (0,59), Aventure (0,25), Romance (0,22), Fantastique (0,09) ; côté négatif
+Thriller (-0,58), Mystère (-0,26), Horreur (-0,24), Crime (-0,21). Les deux axes ne sont portés que par des genres : les acteurs et réalisateurs, trop nombreux et rares
+chacun, n'y pèsent presque rien. L'ACP résume donc les films par leur genre, et perd l'information du casting.
+
+L'ACP est linéaire et conserve la variance globale ; sur des attributs binaires peu corrélés, ses deux premiers axes ne gardent
+que \textbf{17,7~\%} de l'information, et les films se superposent par paquets. t-SNE préserve les voisinages locaux et forme des
+îlots lisibles. Nous avons comparé les perplexités 10, 30 et 50 (le nombre de voisins pris en compte) et la chaîne
+\og ACP à 50 dimensions puis t-SNE\fg{} du TP, toutes visibles dans le site. Enfin, nous avons recodé l'ACP avec numpy (centrage,
+matrice de covariance, vecteurs propres) : elle donne les mêmes projections que la classe \code{PCA} de scikit-learn, à
+$7 \times 10^{-9}$ près, au signe des axes près.
+
+\subsection{De la similarité au graphe}
+Comme dans le TP, nous calculons la \textbf{similarité cosinus} entre films, gardons les paires au-dessus d'un seuil, construisons
+un graphe networkx (sans boucles ni nœuds isolés) et y cherchons des communautés.
+\begin{center}\small
+\begin{tabular}{crrrrr}
+\toprule
+Seuil & Films & Liens & Composantes & Communautés & Modularité \\
+\midrule
+0,5 & 1 485 & 37 600 & 1 & 9 & 0,63 \\
+0,6 & 1 379 & 11 528 & 14 & 29 & 0,78 \\
+0,7 & 1 064 & 4 483 & 52 & 66 & 0,81 \\
+0,8 & 514 & 1 579 & 74 & 82 & 0,78 \\
+\bottomrule
+\end{tabular}
+\end{center}
+Plus le seuil monte, plus le graphe se fragmente en petites composantes très homogènes : sagas, filmographies d'un même
+réalisateur, films d'animation.
+
+\begin{verdict}
+Oui : t-SNE permet de dessiner une carte lisible des films selon leurs genres et leur casting, alors que l'ACP échoue sur ces
+données binaires. Le graphe de similarité fait ressortir des groupes très cohérents.
+\end{verdict}
+
+% ------------------------------------------------------------------ 7
+\section{Ce qui est associé au succès : les verdicts thématiques}\label{sec:verdicts}
+Le site consacre un dossier à chaque question. Chacun pose la question, donne un verdict chiffré, signale la précaution
+\og corrélation $\neq$ causalité\fg{} propre au sujet, puis détaille les graphiques. Les chiffres ci-dessous portent sur toute la
+base ; les tests de groupes sont des tests de Mann-Whitney, non paramétriques, puisque les variables ne sont pas normales.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{figures/themes.pdf}
+\caption{Trois résultats thématiques : franchises, genres extrêmes par la note, adaptations de jeux vidéo.}
+\end{figure}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\bfseries}l Y}
+\toprule
+Question & Verdict \\
+\midrule
+Un gros budget garantit-il le succès ? & Budget et recettes : $\rho = 0{,}79$. Mais la rentabilité médiane est presque la même quel
+que soit le budget ($\times$2,5 à $\times$2,9), et la note n'en dépend pas ($\rho = -0{,}04$, $p = 0{,}14$). \\
+Quels genres réussissent ? & Les mieux notés (Documentaire 7,75 ; Histoire 7,2) ne sont pas les plus rentables (Aventure,
+Animation, Science-Fiction : 240 à 300 M\$ de recettes médianes, contre environ 65 M\$ pour le Drame). \\
+Populaire = apprécié ? & Faiblement : votes $\times$ note $\rho = 0{,}27$ ; vues Wikipédia $\times$ note $\rho = 0{,}21$ ($p < 0{,}001$). \\
+Les franchises dominent-elles ? & Recettes médianes de 354 M\$ contre 72 M\$ ($p < 0{,}001$), pour une note presque égale (6,5
+contre 6,6). Leur part reste stable, entre 14 et 15~\% des films par décennie. \\
+Les stars font-elles le succès ? & Avec deux stars ou plus, 194 M\$ de recettes médianes contre 85 M\$ ; mais un budget deux fois
+plus élevé, et une note qui n'est pas meilleure. Dans le réseau, les acteurs connectés vont avec des films qui rapportent plus
+($\rho = 0{,}32$), pas mieux notés. \\
+Jeux vidéo au cinéma ? & Moins bien notés (6,0 contre 6,6, $p < 0{,}001$) mais en progrès (5,5 avant 2016, 6,3 depuis). \\
+Le buzz fait-il le succès ? & Vues Wikipédia $\times$ recettes $\rho = 0{,}53$, mais tweets $\times$ recettes $\rho = 0{,}16$ seulement ; le
+sentiment des tweets suit la note ($\rho = 0{,}31$). \\
+Netflix et salle ? & Heures vues $\times$ recettes $\rho = 0{,}46$ ($n = 812$) ; heures $\times$ note $\rho = -0{,}02$ (non significatif). \\
+Peut-on modéliser les recettes ? & Oui en partie : le modèle de référence explique 63~\% de la variance. Budget $\times$10 $\to$
+recettes $\times$7,5 ; +1 point de note $\to$ $\times$1,45 ; franchise $\to$ $\times$2. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Modéliser les recettes}
+Le dossier \og Laboratoire de régression\fg{} du site permet de construire son propre modèle. Voici le modèle de référence, estimé
+en Python par moindres carrés ordinaires sur les 1505 films aux budget et recettes connus : le logarithme des recettes est
+expliqué par le budget (en log), la durée, l'année, la note, le fait d'être une franchise ou une adaptation de jeu vidéo, et trois
+genres.
+\begin{center}\small
+\begin{tabular}{lrrrc}
+\toprule
+Variable & Coefficient & Effet sur les recettes & p-value & Significatif \\
+\midrule
+Budget (log10) & 0,877 & $\times$7,53 & $p < 0{,}001$ & oui \\
+Durée (min) & -0,001 & $\times$1,00 & $p = 0,182$ & non \\
+Année & -0,003 & $\times$0,99 & $p = 0,089$ & non \\
+Note IMDb & 0,162 & $\times$1,45 & $p < 0{,}001$ & oui \\
+Franchise & 0,308 & $\times$2,03 & $p < 0{,}001$ & oui \\
+Adaptation de jeu vidéo & -0,039 & $\times$0,92 & $p = 0,674$ & non \\
+Genre Horreur & 0,062 & $\times$1,16 & $p = 0,131$ & non \\
+Genre Animation & -0,002 & $\times$1,00 & $p = 0,965$ & non \\
+Genre Drame & -0,108 & $\times$0,78 & $p < 0{,}001$ & oui \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize $R^2 = 0,63$. En log10, un coefficient $b$ multiplie les recettes par $10^b$ pour une unité de la variable ; pour le budget, il s'agit d'une élasticité.}
+\end{center}
+\textbf{Interprétation.} À autres variables égales, multiplier le budget par 10 multiplie les recettes par environ 7,5 (élasticité
+0,88 : +1~\% de budget va avec +0,88~\% de recettes). Chaque point de note IMDb en plus va avec des recettes multipliées par 1,45, et
+le fait d'être une franchise les double. Un drame rapporte environ 22~\% de moins. La durée, l'année, l'horreur, l'animation et
+l'adaptation de jeu vidéo ne sont pas significatives une fois le budget pris en compte. Le modèle explique 63~\% de la variance : le
+reste dépend de facteurs absents des données (marketing, concurrence, bouche-à-oreille).
+
+\section{Corrélation n'est pas causalité}
+Toutes nos conclusions sont des \textbf{associations}. Trois pièges les empêchent d'être lues comme des causes :
+\begin{itemize}
+\item \textbf{Facteur de confusion} : un gros budget s'accompagne d'un gros budget marketing et d'une sortie mondiale, absents des
+données. Ce sont peut-être eux qui font les recettes. De même, les stars et les franchises vont avec de gros budgets.
+\item \textbf{Causalité inverse} : un film qui marche attire des vues Wikipédia, des votes et des tweets, autant que l'attention
+l'aide à marcher.
+\item \textbf{Biais de sélection} : nous n'avons que les films ayant au moins 20 000 votes IMDb, des budgets connus surtout pour
+les grosses productions, et seuls les films vus au moins un million d'heures sur Netflix.
+\end{itemize}
+Établir une causalité demanderait une expérience contrôlée, ou une méthode causale dédiée (variables instrumentales, doubles
+différences…), hors du cadre de ce projet.
+
+% ------------------------------------------------------------------ 9
+\section{Visite guidée de la restitution}
+Les résultats sont restitués de deux façons complémentaires : le \textbf{site CINÉMA 360}, pour explorer, et le
+\textbf{rapport Dash}, pour suivre la méthode TP par TP. Les numéros sur les captures renvoient aux légendes.
+
+\subsection{Le hall : l'accueil du site}
+\capture{captures/annot_hall.png}{index.html\#/hall}
+\begin{reperes}
+\item L'enseigne : le titre et la période étudiée.
+\item Les chiffres clés de la sélection : films, recettes cumulées, franchises, adaptations de jeux vidéo, sources.
+\item Le lien vers le rapport Dash, mis en avant dès l'accueil.
+\item Le programme \og À l'affiche ce soir\fg{} : les quatre actes et leurs questions.
+\item Les attractions : la salle, le studio, les jeux, la projection.
+\item Le bouton \og Le rapport\fg{}, présent sur toutes les pages.
+\end{reperes}
+
+\subsection{La salle : un fauteuil par film}
+\capture{captures/annot_salle.png}{index.html\#/salle}
+\begin{reperes}
+\item Le placement en cours et son explication.
+\item L'écran : les \og meilleures places\fg{} (au centre de chaque rangée) vont aux films les plus votés.
+\item Les rangées : ici une par année, 2025 au premier rang.
+\item La couleur des fauteuils : genre, type (original, franchise, jeu vidéo) ou profil K-means.
+\item Les cinq placements : année, genre, box-office, note IMDb, profil.
+\item Zoom et recentrage. Un clic sur un fauteuil ouvre la fiche du film.
+\end{reperes}
+
+\subsection{Un dossier : question, verdict, graphiques}
+\capture{captures/annot_reseau.png}{index.html\#/d/reseau}
+\begin{reperes}
+\item Les dossiers de l'acte, pour passer de l'un à l'autre.
+\item Le titre du dossier.
+\item La question de départ à laquelle il répond.
+\item Les indicateurs clés, calculés en Python.
+\item Le verdict : la réponse à la question, chiffrée.
+\item La précaution \og corrélation $\neq$ causalité\fg{} propre au sujet.
+\item Chaque graphique : titre, sous-titre et ligne \og Comment lire\fg{}.
+\item Le lien vers le rapport Dash.
+\end{reperes}
+
+\subsection{Le rapport Dash}
+\capture{captures/annot_dash_accueil.png}{http://127.0.0.1:8050/}
+\begin{reperes}
+\item Le retour au site.
+\item Le résumé de l'étude.
+\item Le sommaire : l'objectif, la galerie du site, une section par TP, la régression et les réponses aux questions de départ.
+\item La première section : objectif, questions de départ et collecte des données. Elle est suivie d'une galerie de captures du site, où chaque capture ouvre la page d'origine.
+\end{reperes}
+
+\capture{captures/annot_dash_clustering.png}{http://127.0.0.1:8050/\#cluster}
+\begin{reperes}
+\item Les réglages : variables, algorithme (K-means, GMM, DBSCAN), normalisation, $k$, covariance, eps, min\_samples.
+\item Le résultat du réglage : nombre de films, de clusters, de points de bruit, et silhouette.
+\item La projection ACP, recalculée à chaque changement.
+\item La méthode du coude et la silhouette, pour choisir $k$.
+\end{reperes}
+
+% ------------------------------------------------------------------ 10
+\section{Limites et pistes}
+\begin{itemize}
+\item \textbf{Couverture financière} : un tiers des films seulement, avec un biais vers les grosses productions.
+\item \textbf{Qualité de Wikidata} : base collaborative, avec des montants parfois arrondis ou limités à un seul marché.
+\item \textbf{Recettes $\neq$ bénéfices} : le budget de production exclut le marketing et la distribution.
+\item \textbf{Mesures d'attention hétérogènes} : les tweets datent de fin 2019, pas de la sortie de chaque film ; Netflix ne
+publie que les films vus au moins un million d'heures.
+\item \textbf{Pistes} : intégrer le budget marketing ou le nombre de salles ; modéliser la rentabilité plutôt que les recettes ;
+étudier l'évolution du réseau des acteurs par décennie.
+\end{itemize}
+
+\section{Conclusion}
+Le succès d'un film n'a pas une seule recette. L'argent va avec l'argent : budget, franchises et stars sont associés à de fortes
+recettes, sans meilleure note ni meilleure rentabilité. Le succès critique suit une autre logique, celle des genres
+(documentaires, films historiques), et ne dépend pas du budget. L'attention en ligne accompagne le succès commercial, mais dans
+des proportions très variables selon la mesure. Les méthodes du cours confirment cette absence de catégories tranchées :
+le clustering montre un continuum de films, et le réseau des acteurs un petit monde fait de cercles, dont la position ne dit rien de la qualité des films. Toutes ces
+relations restent des associations, qui appellent des données plus riches (marketing, distribution) pour aller vers la causalité.
+
+% ------------------------------------------------------------------ annexe
+\appendix
+\section{Reproduire les résultats}
+\begin{lecture}
+\ttfamily\small
+python3 -m venv .venv \&\& source .venv/bin/activate\\
+pip install -r requirements.txt\\
+python scripts/compute\_analyses.py \quad \# analyses des TPs -> data/analyses.js\\
+python dashboard/app.py \quad\quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
+open index.html \quad\quad\quad\quad\quad\quad\quad \# site CINÉMA 360\\
+cd rapport \&\& python figures.py \&\& latexmk -pdf rapport.tex \quad \# ce document
+\end{lecture}
+La collecte des données brutes (\code{python scripts/build\_real\_data.py}, environ 45 minutes) n'est nécessaire que pour les
+mettre à jour : les fichiers produits sont fournis dans le dépôt.
+
+\end{document}

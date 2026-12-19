@@ -151,6 +151,55 @@ def network():
         part, Q, comms = A.louvain(G, res)
         out["louvain"][str(res)] = {"part": [part[n] for n in nodes], "modularity": R(Q), "n": len(comms),
                                     "sizes": [len(c) for c in comms]}
+    # le petit monde et les communautés sont-ils dus au hasard ? comparaison à deux modèles nuls
+    T = nx.transitivity(G)
+    _, Q, _ = A.louvain(G, 1.0)
+    er_t, er_q, dg_t, dg_q = [], [], [], []
+    for s in range(20):
+        Rg = nx.gnm_random_graph(G.number_of_nodes(), G.number_of_edges(), seed=s)
+        er_t.append(nx.transitivity(Rg)); er_q.append(nx.community.modularity(Rg, nx.community.louvain_communities(Rg, seed=0)))
+    for s in range(10):
+        Dg = nx.double_edge_swap(G.copy(), nswap=4 * G.number_of_edges(), max_tries=40 * G.number_of_edges(), seed=s)
+        dg_t.append(nx.transitivity(Dg)); dg_q.append(nx.community.modularity(Dg, nx.community.louvain_communities(Dg, seed=0)))
+    z = lambda x, a: R((x - np.mean(a)) / np.std(a), 1)  # noqa: E731
+    out["nulls"] = {"T": R(T), "Q": R(Q),
+                    "er": {"n": 20, "T": R(np.mean(er_t)), "T_sd": R(np.std(er_t), 5), "Q": R(np.mean(er_q)), "Q_sd": R(np.std(er_q), 4),
+                           "zT": z(T, er_t), "zQ": z(Q, er_q)},
+                    "deg": {"n": 10, "T": R(np.mean(dg_t)), "T_sd": R(np.std(dg_t), 5), "Q": R(np.mean(dg_q)), "Q_sd": R(np.std(dg_q), 4),
+                            "zT": z(T, dg_t), "zQ": z(Q, dg_q)}}
+    # centralité et succès : recettes et note médianes des films de chaque acteur
+    df = A.load_clean().dropna(subset=["cast"])
+    films_of = {}
+    for cast, rev, note in zip(df["cast"].str.split("|"), df["revenue"], df["vote_average"]):
+        for a in cast:
+            if a in G:
+                films_of.setdefault(a, []).append((rev, note))
+    med_rev = [float(np.nanmedian([r for r, _ in films_of.get(n, [])] or [np.nan])) for n in nodes]
+    med_note = [float(np.nanmedian([t for _, t in films_of.get(n, [])] or [np.nan])) for n in nodes]
+    deg = [G.degree(n) for n in nodes]
+    ok = [i for i, v in enumerate(med_rev) if np.isfinite(v)]
+    rr = stats.spearmanr([deg[i] for i in ok], [med_rev[i] for i in ok])
+    rn = stats.spearmanr(deg, med_note)
+    out["success"] = {"rev": [R(v / 1e6, 1) if np.isfinite(v) else None for v in med_rev], "note": [R(v, 2) for v in med_note],
+                      "rho_rev": R(rr[0], 3), "p_rev": float(f"{rr[1]:.2e}"), "n_rev": len(ok),
+                      "rho_note": R(rn[0], 3), "p_note": float(f"{rn[1]:.2e}"), "n_note": len(nodes)}
+    # qui sont les communautés ? langue et genre dominants de leurs films, note et recettes médianes
+    part = out["louvain"]["1.0"]["part"]
+    prof = []
+    for c in sorted(set(part), key=lambda c: -part.count(c)):
+        members = {nodes[i] for i, p_ in enumerate(part) if p_ == c}
+        f = df[df["cast"].str.split("|").apply(lambda l: any(a in members for a in l))]
+        lang = f["original_language"].value_counts(normalize=True)
+        gen = f["genre_main"].value_counts(normalize=True)
+        prof.append({"c": c, "acteurs": len(members), "films": len(f),
+                     "top": sorted(members, key=lambda a: -G.degree(a))[:4],
+                     "langue": lang.index[0] if len(lang) else None, "part_langue": R(lang.iloc[0], 2) if len(lang) else None,
+                     "genre": gen.index[0] if len(gen) else None, "part_genre": R(gen.iloc[0], 2) if len(gen) else None,
+                     "note": R(f["vote_average"].median(), 2), "recettes": R(f["revenue"].median() / 1e6, 0) if f["revenue"].notna().any() else None})
+    out["communities"] = prof
+    groups = [[med_note[i] for i, p_ in enumerate(part) if p_ == c and np.isfinite(med_note[i])] for c in set(part)]
+    kw = stats.kruskal(*[g for g in groups if len(g) >= 10])
+    out["kruskal_note"] = {"H": R(kw[0], 1), "p": float(f"{kw[1]:.2e}")}
     nx.write_graphml(G, ROOT / "data" / "costars.graphml")
     return out
 
@@ -160,6 +209,11 @@ def transformations():
     df, M = A.feature_matrix()
     out = {"shape": list(M.shape), "check": A.pca_check(), "films": df["id"].astype(int).tolist(), "maps": {}}
     out["check"]["écart max"] = float(f"{out['check']['écart max']:.2e}")
+    pc = PCA(n_components=2).fit(M.to_numpy(float))
+    out["pca_top"] = []
+    for k in range(2):
+        c = pd.Series(pc.components_[k], index=M.columns).sort_values()
+        out["pca_top"].append({"neg": [[i[2:], R(v, 3)] for i, v in c.head(4).items()], "pos": [[i[2:], R(v, 3)] for i, v in c.tail(4)[::-1].items()]})
     for key, (method, perp) in {"pca": ("pca", 30), "tsne10": ("tsne", 10), "tsne30": ("tsne", 30),
                                 "tsne50": ("tsne", 50), "pca50_tsne30": ("pca_tsne", 30)}.items():
         e = A.embedding(method, perp)
@@ -183,6 +237,26 @@ def transformations():
     return out
 
 
+def regression():
+    """Modèle de référence : log10(recettes) expliqué par des variables connues avant la sortie (et la note). MCO, numpy."""
+    raw = A.load_raw()
+    m = raw[(raw["budget"] >= 1e4) & (raw["revenue"] >= 1e3)].copy()
+    m["lr"] = np.log10(m["revenue"]); m["lb"] = np.log10(m["budget"])
+    m["fr"] = m["collection"].notna().astype(int); m["vg"] = (m["is_vg"] == True).astype(int)  # noqa: E712
+    for g in ("Horreur", "Animation", "Drame"):
+        m["g_" + g] = m["genres"].str.contains(g).astype(int)
+    names = {"lb": "Budget (log10)", "runtime": "Durée (min)", "year": "Année", "vote_average": "Note IMDb", "fr": "Franchise",
+             "vg": "Adaptation de jeu vidéo", "g_Horreur": "Genre Horreur", "g_Animation": "Genre Animation", "g_Drame": "Genre Drame"}
+    cols = list(names)
+    m = m.dropna(subset=cols + ["lr"])
+    X = np.c_[np.ones(len(m)), m[cols].to_numpy(float)]; y = m["lr"].to_numpy()
+    b = np.linalg.lstsq(X, y, rcond=None)[0]; r = y - X @ b
+    dof = len(y) - X.shape[1]; s2 = r @ r / dof
+    se = np.sqrt(np.diag(s2 * np.linalg.inv(X.T @ X))); t = b / se; p = 2 * stats.t.sf(np.abs(t), dof)
+    rows = [{"var": names[c], "coef": R(b[i + 1], 4), "mult": R(10 ** b[i + 1], 3), "p": float(f"{p[i + 1]:.2e}")} for i, c in enumerate(cols)]
+    return {"n": len(y), "r2": R(1 - r.var() / y.var(), 3), "rows": rows}
+
+
 def similar_films(k=5):
     """Films similaires (fiche film du site) : k plus proches voisins (sklearn NearestNeighbors) sur note, votes,
     vues Wikipédia, année, durée (centrées-réduites) + genres (one-hot)."""
@@ -201,7 +275,7 @@ def similar_films(k=5):
 def main():
     res = {}
     for name, fn in (("exploration", exploration), ("clustering", clustering), ("network", network),
-                     ("transfo", transformations), ("similar", similar_films)):
+                     ("transfo", transformations), ("regression", regression), ("similar", similar_films)):
         print(f"  {name}…", flush=True)
         res[name] = fn()
     res["meta"] = {"generated_by": "scripts/compute_analyses.py",

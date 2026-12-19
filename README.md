@@ -1,44 +1,105 @@
 # CINÉMA 360 — le succès des films à l'ère du numérique
 
-**Groupe :** Katia Bellahsene, Rayane Melzi, Anis Belaggoun — UE Analyse de données (M2 TIW / Data Science, Lyon 1)
+**Groupe :** Katia Bellahsene, Rayane Melzi, Anis Belaggoun — UE Analyse de données (M2 TIW / Data Science, Université Lyon 1)
 
-Analyse de **5 879 films réels** sortis entre 2000 et 2025 (IMDb, Wikidata, Wikipédia), restituée sous forme d'un **dashboard Dash**.
+Nous analysons **5 879 films réels** sortis entre 2000 et 2025 (IMDb, Wikidata, Wikipédia, TweetAMovie, Netflix) pour comprendre ce qui est associé au succès d'un film. Toutes les analyses sont calculées en **Python** (pandas, SciPy, scikit-learn, networkx), puis restituées dans un **rapport interactif Dash** et sur un **site web** mis en scène comme une salle de cinéma.
 
-## Lancer le rapport Dash (livrable principal)
+## Objectif et questions de départ
+
+**Qu'est-ce qui est associé au succès d'un film entre 2000 et 2025 ?** Et l'ère du numérique (Wikipédia, réseaux sociaux, streaming) raconte-t-elle un autre succès que le box-office ? Nous mesurons le succès de trois façons : **commercial** (recettes, rentabilité), **critique** (note IMDb) et **attention** (vues Wikipédia, tweets, heures Netflix).
+
+Avant de collecter les données, nous nous sommes posé 9 questions. Chacune est devenue un dossier du site, avec son verdict :
+1. Un gros budget garantit-il le succès ?
+2. Quels genres réussissent, et auprès de qui ?
+3. Un film populaire est-il forcément apprécié ?
+4. Les franchises dominent-elles le cinéma ?
+5. Les stars font-elles le succès ?
+6. Les adaptations de jeux vidéo réussissent-elles ?
+7. Le buzz en ligne va-t-il avec le succès ?
+8. Succès en salle et sur Netflix vont-ils de pair ?
+9. Peut-on dégager des profils types de films ?
+
+Les réponses sont dans la section « Principaux résultats et leur interprétation » plus bas.
+
+## Les livrables
+
+| Livrable | Où | Pour quoi faire |
+|---|---|---|
+| **Rapport Dash** | `dashboard/app.py` → http://127.0.0.1:8050 | La méthode et les résultats, TP par TP, avec des graphiques interactifs et des captures cliquables du site |
+| **Site CINÉMA 360** | `index.html` (en ligne : https://projetad.rayanemelzi.dev/) | La restitution complète : hall, salle, 15 dossiers (question → verdict → graphiques), studio, jeux |
+| **Rapport PDF** | `rapport/rapport.pdf` (source `rapport/rapport.tex`) | Le rapport écrit : méthodologie, figures commentées, verdicts, limites |
+| **Calculs** | `scripts/compute_analyses.py`, `dashboard/analysis.py` | Toutes les analyses des TPs, partagées par le site et le rapport Dash |
+| **Collecte** | `scripts/build_real_data.py` | Téléchargement et fusion des sources publiques |
+
+## Démarrage rapide
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
-python dashboard/app.py
-# puis ouvrir http://127.0.0.1:8050
+
+python dashboard/app.py            # rapport Dash  -> http://127.0.0.1:8050
+open index.html                    # site (macOS ; sous Windows ou Linux, double-cliquez sur index.html)
 ```
 
-Nous conseillons un environnement virtuel : dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue alors (« numpy.core.multiarray failed to import »).
+Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni connexion n'est requise. Le premier affichage du rapport Dash prend environ 30 secondes (calcul des distances du réseau et de t-SNE), ensuite les résultats sont en cache.
 
-L'application Dash prend la forme d'un **rapport interactif** sur une seule page : résumé, sommaire, une section par TP (texte d'analyse, graphiques interactifs, encadré « À retenir »), puis méthodologie et limites. Aucune clé ni connexion n'est nécessaire : elle lit `data/movies.csv`, déjà présent dans le dépôt. Le premier affichage prend environ 30 secondes (calcul des distances du réseau et de t-SNE), ensuite les résultats sont en cache.
+> **Pourquoi un environnement virtuel ?** Dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue (« numpy.core.multiarray failed to import »). Le `.venv` évite ce conflit.
 
-## Site web interactif : l'affichage D3, les calculs en Python
+### Le site et le rapport Dash sont reliés
 
-Le site (`index.html`, en ligne sur https://projetadrefonte.rayanemelzi.dev/) ne recode plus les méthodes du cours en JavaScript. Toutes les analyses des TPs sont calculées en Python par :
+- Sur le site, le bouton **« Le rapport ↗ »** (barre du haut) et l'encadré **« Lire le rapport interactif »** (page d'accueil) ouvrent le rapport Dash. En local, ils pointent vers `http://127.0.0.1:8050/` ; en ligne, vers `/rapport/` sur le même domaine.
+- Le rapport Dash s'ouvre sur une **galerie de captures de toutes les pages du site** (`dashboard/assets/captures/`). Chaque section des TPs se termine par la capture de la page correspondante. Un clic sur une capture ouvre la page d'origine, à l'adresse définie par la variable `SITE_URL` (par défaut https://projetad.rayanemelzi.dev/).
+
+## Le rapport Dash
+
+Une seule page, en forme de rapport : résumé, sommaire, puis une section par TP, chacune avec son texte d'analyse, ses graphiques interactifs, un encadré « À retenir » et la capture du site.
+
+1. **Objectif, questions et données** : l'objectif premier, les 9 questions posées au départ, et comment et pourquoi chaque source a été récupérée ;
+2. **Le site en images** : galerie cliquable des 19 pages du site ;
+3. **Données et nettoyage** ;
+4. **Exploration** (TP Introduction) ;
+5. **Clustering** (TP Clustering) ;
+6. **Réseau des acteurs** (TP Gephi et Networkx) ;
+7. **Transformations de données** (TP Other data types) ;
+8. **Modéliser les recettes** : régression de référence et interprétation des coefficients ;
+9. **Réponses aux questions de départ** : les 9 verdicts chiffrés ;
+10. **Méthodologie et limites**, avec la lecture des p-values et « corrélation ≠ causalité ».
+
+Chaque section des méthodes contient une carte **« Interprétation »** : axes de l'ACP, profils K-means, tests du réseau contre le hasard, lien entre centralité et succès, profil des communautés, axes de la carte des films.
+
+## Le site : l'affichage en D3, les calculs en Python
+
+Le site ne recode aucune méthode du cours en JavaScript. Toutes les analyses des TPs sont calculées en Python par :
 
 ```bash
-python scripts/compute_analyses.py     # ≈ 40 s, écrit data/analyses.js (déjà fourni dans le dépôt)
+python scripts/compute_analyses.py     # ≈ 40 s, écrit data/analyses.js et data/costars.graphml (déjà fournis)
 ```
 
-Le site se contente d'afficher `data/analyses.js` avec D3 et Plotly.js : dossiers « Exploration & nettoyage », « Profils de films » (K-means, GMM, DBSCAN), « Réseau des acteurs » (networkx) et « Carte des films » (ACP, t-SNE, graphe de similarité), ainsi que les films similaires de la fiche film (k plus proches voisins de scikit-learn). Dans le navigateur ne restent que les statistiques légères qui doivent suivre les filtres en direct : corrélations affichées dans les légendes, test de Mann-Whitney et régression du « Laboratoire ». Ils ne font pas partie des TPs.
+Le site affiche `data/analyses.js` avec D3 et Plotly.js : dossiers « Exploration & nettoyage », « Profils de films » (K-means, GMM, DBSCAN), « Réseau des acteurs » (networkx) et « Carte des films » (ACP, t-SNE, graphe de similarité), ainsi que les films similaires de la fiche film (k plus proches voisins de scikit-learn). Dans le navigateur ne restent que les statistiques légères qui doivent suivre les filtres en direct : corrélations des légendes, test de Mann-Whitney et régression du « Laboratoire ». Elles ne font pas partie des TPs.
 
-Le rapport Dash et le site partagent le même code d'analyse : `dashboard/analysis.py`.
+## Le rapport PDF (LaTeX)
+
+`rapport/rapport.pdf` (26 pages) est fourni. Pour le régénérer :
+
+```bash
+cd rapport
+python figures.py                  # figures matplotlib -> rapport/figures/*.pdf
+python annoter.py                  # repères numérotés sur les captures -> rapport/captures/annot_*.png
+latexmk -pdf rapport.tex           # nécessite une distribution LaTeX avec babel-french
+```
+
+Il contient : l'objectif et les questions de départ, la collecte des données (comment et pourquoi, avec le schéma de la chaîne de traitement), le nettoyage, exploration et tests, clustering, réseau, transformations, verdicts thématiques, corrélation et causalité, visite guidée annotée du site et du rapport Dash, limites, conclusion et reproduction.
 
 ### Méthodologie : quels TPs sont appliqués, et où
 
 | Section | TP du cours | Techniques (code dans `dashboard/analysis.py`) |
 |---|---|---|
-| Données | Introduction | `head`, bilan des valeurs manquantes, nettoyage : conversion des types, valeurs aberrantes (durées < 40 ou > 300 min, montants < 1 000 $) remplacées par `NaN`, `dropna` sur les colonnes utilisées, passage en log10 des variables très asymétriques |
-| 1 · Exploration | Introduction | `describe`, histogramme à nombre de classes variable, comparaison avec une loi normale simulée (`np.random.normal`), test de Shapiro-Wilk (par genre), matrices de Pearson et de Spearman, nuage de points Plotly interactif ; variance, covariance, Pearson et Spearman recodés à la main (`my_*`) |
-| 2 · Clustering | Clustering beyond K-means | K-means, Gaussian Mixture (4 types de covariance), DBSCAN (eps, min_samples), avec ou sans `StandardScaler` ; projection ACP colorée par cluster ; centroïdes et tailles par `groupby`, genre dominant et exemples pour nommer les clusters ; méthode du coude et silhouette |
-| 3 · Réseau | Networks (Gephi + Networkx) | graphe des co-vedettes ; nœuds, liens, densité, transitivité, composantes connexes, distance moyenne et diamètre sur la plus grande composante ; comparaison avec `gnm_random_graph` (petit monde) ; distribution des degrés, 20 nœuds les plus et les moins connectés, intermédiarité, PageRank ; communautés de Louvain avec résolution réglable et modularité ; export `data/costars.graphml` pour Gephi |
-| 4 · Transformations | Other data types / transformations | matrice films × attributs (genres, acteurs, réalisateurs) ; ACP sklearn et ACP recodée avec numpy (vérification de l'égalité) ; t-SNE à perplexité réglable ; ACP 50D puis t-SNE 2D ; similarité cosinus → seuil → graphe networkx → communautés |
+| Données et nettoyage | Introduction | `head`, bilan des valeurs manquantes, nettoyage : conversion des types, valeurs aberrantes (durées < 40 ou > 300 min, montants < 1 000 $) remplacées par `NaN`, `dropna` sur les colonnes utilisées, passage en log10 des variables très asymétriques |
+| Exploration | Introduction | `describe`, histogramme à nombre de classes variable, comparaison avec une loi normale simulée (`np.random.normal`), test de Shapiro-Wilk (par genre), matrices de Pearson et de Spearman, nuage de points Plotly interactif ; variance, covariance, Pearson et Spearman recodés à la main (`my_*`) |
+| Clustering | Clustering beyond K-means | K-means, Gaussian Mixture (4 types de covariance), DBSCAN (eps, min_samples), avec ou sans `StandardScaler` ; projection ACP colorée par cluster ; centroïdes et tailles par `groupby`, genre dominant et exemples pour nommer les clusters ; méthode du coude et silhouette |
+| Réseau | Networks (Gephi + Networkx) | graphe des co-vedettes ; nœuds, liens, densité, transitivité, composantes connexes, distance moyenne et diamètre sur la plus grande composante ; comparaison avec `gnm_random_graph` (petit monde) ; distribution des degrés, 20 nœuds les plus et les moins connectés, intermédiarité, proximité, PageRank, clustering local ; communautés de Louvain avec résolution réglable et modularité ; export `data/costars.graphml` pour Gephi |
+| Transformations | Other data types / transformations | matrice films × attributs (genres, acteurs, réalisateurs) ; ACP sklearn et ACP recodée avec numpy (vérification de l'égalité) ; t-SNE à perplexité réglable ; ACP 50D puis t-SNE 2D ; similarité cosinus → seuil → graphe networkx → communautés |
 | Méthodologie | — | synthèse des TPs appliqués et des limites |
 
 ### Lecture des résultats : questions, verdicts, p-values, causalité
@@ -50,13 +111,36 @@ Le rapport Dash et le site partagent le même code d'analyse : `dashboard/analys
 - Le dossier Exploration explique comment lire une p-value (significatif ne veut pas dire fort).
 - Le réseau propose les centralités du TP Gephi : degré, intermédiarité, proximité, PageRank et coefficient de clustering local.
 
-### Principaux résultats
+### Principaux résultats et leur interprétation
 
-- Budget et recettes sont fortement associés (ρ de Spearman = 0,79), alors que la note IMDb est indépendante du budget (ρ = −0,04) : dépenser plus n'améliore pas la note. En revanche, la note est liée à la rentabilité (recettes / budget, ρ = 0,30).
-- Aucune variable ne suit une loi normale (Shapiro-Wilk, p < 0,001), même après passage en log : on privilégie donc Spearman.
-- Avec les variables normalisées, K-means obtient sa meilleure silhouette pour k = 2 (0,34), et elle baisse quand k augmente. GMM et DBSCAN font moins bien : les films forment un nuage continu plutôt que des groupes bien séparés.
-- Le réseau des co-vedettes est un petit monde : sa transitivité est environ 6 fois celle d'un graphe aléatoire de même taille (0,089 contre 0,014), pour une distance moyenne comparable (3,0 contre 2,8). Louvain y fait ressortir des communautés proches de « familles » de cinéma : drames de prestige (Kidman, Blanchett, Streep), comédie américaine (Reynolds, Sandler, Bateman), action (Jackson, Statham, Johnson).
-- Sur la matrice films × attributs, l'ACP n'explique qu'environ 18 % de la variance avec 2 axes. t-SNE forme des groupes locaux plus nets, mais les distances entre ces groupes ne sont pas interprétables.
+**Les 9 questions de départ**
+
+| Question | Verdict (sur toute la base, calculs Python) |
+|---|---|
+| Un gros budget garantit-il le succès ? | Budget et recettes vont ensemble (ρ = 0,79), mais la rentabilité médiane est presque la même quel que soit le budget (×2,5 à ×2,9) et la note n'en dépend pas (ρ = −0,04, p = 0,14, non significatif). |
+| Quels genres réussissent ? | Les mieux notés (Documentaire 7,75 ; Histoire 7,2) ne sont pas les plus rentables (Aventure, Animation, SF : 240 à 300 M$ de recettes médianes, contre environ 65 M$ pour le Drame). |
+| Populaire = apprécié ? | Faiblement : votes × note ρ = 0,27 ; vues Wikipédia × note ρ = 0,21 (p < 0,001). |
+| Les franchises dominent-elles ? | Recettes médianes de 354 M$ contre 72 M$ (Mann-Whitney, p < 0,001), pour une note presque égale (6,5 contre 6,6). Part stable : environ 14 à 15 % des films. |
+| Les stars font-elles le succès ? | Avec deux stars ou plus, 194 M$ de recettes médianes contre 85 M$, mais avec un budget deux fois plus élevé et une note qui n'est pas meilleure. |
+| Les jeux vidéo au cinéma ? | Moins bien notés (6,0 contre 6,6, p < 0,001) mais en progrès (5,5 avant 2016, 6,3 depuis). |
+| Le buzz fait-il le succès ? | Vues Wikipédia × recettes ρ = 0,53, mais tweets × recettes ρ = 0,16 seulement ; le sentiment des tweets suit la note (ρ = 0,31). |
+| Netflix et salle ? | Heures vues × recettes ρ = 0,46 (812 films) ; heures × note ρ = −0,02 (non significatif). |
+| Des profils types ? | Non : un nuage continu (voir le clustering). |
+
+**Ce que disent les méthodes du cours**
+
+- **Exploration.** Aucune variable n'est normale (Shapiro-Wilk, p < 0,001 partout, même en log10) : on utilise Spearman et des tests non paramétriques. Le plus grand écart entre Pearson et Spearman (vues Wikipédia × recettes, 0,49 contre 0,56) signale une relation monotone mais non linéaire.
+- **ACP des profils (6 variables).** L'axe 1 (52 %) mesure l'**ampleur du succès** : toutes les variables y sont positives, surtout les votes, les recettes et les vues. L'axe 2 (21 %) oppose **blockbuster et film apprécié** : le budget (+0,73) contre la note (−0,68). À niveau de succès comparable, les films les plus chers sont les moins bien notés. Deux valeurs propres dépassent 1 (critère de Kaiser). La rentabilité, exactement recettes − budget en log, est redondante : le dernier axe vaut 0 %.
+- **Clustering.** La meilleure silhouette de K-means est obtenue pour k = 2 (0,32), une valeur faible. Avec k = 4, on lit quatre profils : grosses productions mal notées, gros succès, petits films peu vus, petits budgets rentables. GMM fait moins bien (0,15 pour k = 4) ; DBSCAN classe presque tout en bruit, ou fusionne tout. **Interprétation :** les films forment un continuum, pas des familles naturelles.
+- **Réseau des acteurs.** C'est un petit monde : une distance moyenne de 3,0 et une transitivité de 0,0888.
+  - Face au hasard, l'écart est énorme : z ≈ 127 contre 20 graphes aléatoires, et z ≈ 95 contre 10 graphes qui gardent le degré de chaque acteur. Les acteurs tournent réellement en **cercles**.
+  - Les 13 communautés de Louvain sont significatives (modularité 0,29 contre 0,21 dans les modèles nuls), mais se recouvrent.
+  - Une seule se distingue par la culture, le **cinéma indien** (73 % de films en hindi, note médiane 7,2). Les autres mélangent action et comédie : ce sont des cercles d'acteurs, pas des genres.
+  - Les acteurs les plus connectés jouent dans des films qui **rapportent plus** (ρ = 0,32, p < 0,001) mais **pas mieux notés** (ρ = 0,03, non significatif).
+  - Priyanka Chopra, avec seulement 23 partenaires mais la plus forte intermédiarité, fait le pont entre Bollywood et Hollywood.
+- **Transformations.** Sur la matrice films × attributs, l'axe 1 de l'ACP oppose spectacle (Action, Aventure, SF) et drame (Drame, Romance). L'axe 2 oppose léger (Comédie) et sombre (Thriller, Horreur, Crime). Ces deux axes ne gardent que 17,7 % de l'information et ignorent le casting. t-SNE, qui préserve les voisinages, forme des îlots de films qui partagent réalisateur, acteurs ou saga.
+- **Régression** (MCO, 1 505 films, R² = 0,63). À autres variables égales, ×10 de budget va avec ×7,5 de recettes (élasticité 0,88), +1 point de note avec ×1,45, une franchise avec ×2,0, un drame avec ×0,78. Durée, année, horreur, animation et jeux vidéo ne sont pas significatifs.
+- **Corrélation ≠ causalité.** Toutes ces relations sont des associations. Les pièges sont un facteur de confusion (marketing, budget), la causalité inverse (le succès attire l'attention) et le biais de sélection (au moins 20 000 votes ; budgets surtout connus pour les grosses productions).
 
 ## Ce que contient le site
 
@@ -80,7 +164,7 @@ Le site est mis en scène comme une salle de cinéma.
 - **Le studio** : « Produisez votre film ». On choisit le genre, le budget, la durée, la date de sortie, franchise ou jeu vidéo. Une régression (MCO sur log des recettes, uniquement des variables connues avant la sortie) prédit les recettes, avec une fourchette, un verdict et des films réels comparables.
 - **Les jeux** : « Devine le box-office » (quiz en 6 questions) et « Le duel » (deux films comparés indicateur par indicateur).
 - **La billetterie** (filtres globaux : période, type, genres, votes, langue, dollars constants) et l'export CSV.
-- **La projection** : le diaporama de soutenance, découpé en actes, avec des rideaux entre les actes.
+- **La projection** : le diaporama de soutenance. Il s'ouvre sur trois diapositives d'avant-propos (objectif et questions de départ, provenance des données, méthode), puis suit les actes, avec des rideaux entre eux et des diapositives pour les dossiers des TPs.
 
 ## Données — sources réelles et publiques
 
@@ -139,6 +223,8 @@ site/js/salle.js              la salle : plan de fauteuils D3 / canvas, placemen
 site/js/dossiers.js           les dossiers thématiques et leurs graphiques
 site/js/methodes.js           dossiers Exploration, Réseau, Carte des films (affichage de data/analyses.js)
 site/js/verdicts.js           question → verdict de chaque dossier, aide « Comment lire »
+dashboard/assets/             thème du rapport Dash et captures du site (captures/*.jpg)
+rapport/                      rapport LaTeX : rapport.tex, figures.py, figures/, captures/, rapport.pdf
 site/js/attractions.js        le studio (simulateur), le quiz et le duel
 site/js/ui.js                 navigation (hall, actes), filtres, billet, recherche, projection
 site/vendor/                  D3 7.9.0 et Plotly 2.35.2 (licences BSD / MIT)
@@ -148,4 +234,45 @@ dashboard/app.py              rapport interactif Dash
 dashboard/analysis.py         fonctions d'analyse partagées par le rapport Dash et le site
 requirements.txt              dépendances Python
 data/                         données générées (movies.csv, analyses.js, costars.graphml…)
+```
+
+## Déploiement sur le serveur (pour Rayane)
+
+Le site est statique : il suffit de servir le dossier du dépôt (`index.html`, `site/`, `data/`). Le rapport Dash est un programme Python qui doit tourner en continu. Nous proposons de le servir sous `/rapport/`, sur le même domaine que le site : le bouton « Le rapport » du site pointe déjà vers cette adresse.
+
+```bash
+pip install -r requirements.txt gunicorn
+cd dashboard
+DASH_BASE_PATH=/rapport/ SITE_URL=https://projetad.rayanemelzi.dev/ \
+  gunicorn -w 2 -b 127.0.0.1:8050 --timeout 120 app:server
+```
+
+Puis, côté nginx, sans retirer le préfixe :
+
+```nginx
+location /rapport/ {
+    proxy_pass http://127.0.0.1:8050;
+    proxy_set_header Host $host;
+}
+```
+
+| Variable | Rôle | Valeur par défaut |
+|---|---|---|
+| `DASH_BASE_PATH` | préfixe d'URL du rapport Dash | `/` |
+| `SITE_URL` | adresse du site, utilisée par les captures cliquables | `https://projetad.rayanemelzi.dev/` |
+
+Si le rapport est servi ailleurs (sous-domaine, autre port), il suffit de définir `window.DASH_URL` avant le petit script en bas de `index.html`.
+
+## Branches et fusion
+
+- `main` : première version du site (avant la refonte).
+- `refonte-salle` : refonte « salle de cinéma » de l'interface.
+- `analyses-python` : à partir de `refonte-salle`, ajoute les calculs Python, le rapport Dash, les verdicts, le rapport LaTeX et ce README. **C'est la version à rendre.**
+
+Pour que le dépôt montre directement la bonne version :
+
+```bash
+git checkout main
+git merge analyses-python          # main ne contient rien d'autre : la fusion se fait sans conflit
+git push
 ```

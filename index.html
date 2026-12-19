@@ -7,7 +7,7 @@
 <meta name="description" content="CINÉMA 360 — le succès des films à l'ère du numérique : box-office, genres, franchises, jeux vidéo, réseaux sociaux et streaming.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="site/css/style.css?v=4">
+<link rel="stylesheet" href="site/css/style.css?v=6">
 </head>
 <body>
 
@@ -23,6 +23,7 @@
     </div>
     <a data-nav="studio" href="#/studio">Le studio</a>
     <a data-nav="jeux" href="#/jeux">Les jeux</a>
+    <a class="nav-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener" title="Le rapport d'analyse interactif (application Dash)">Le rapport ↗</a>
   </nav>
   <div class="search">
     <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
@@ -46,6 +47,12 @@
       </div>
     </div>
     <div class="hall-kpis" id="hall-kpis"></div>
+
+    <a class="hall-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener">
+      <span class="hr-k">Le rapport d'analyse · application Dash</span>
+      <b>Lire le rapport interactif →</b>
+      <span class="hr-s">La méthode et les résultats, TP par TP : exploration et tests, clustering, réseau des acteurs, transformations de données. Chaque section renvoie à la page correspondante du site.</span>
+    </a>
 
     <div class="hall-grid">
       <div class="letterboard">
@@ -166,15 +173,22 @@ window.addEventListener("error", function (e) {
 <script src="data/social.js?v=2"></script>
 <script src="data/netflix.js?v=2"></script>
 <script src="data/cpi.js?v=2"></script>
-<script src="data/analyses.js?v=2"></script>  <!-- analyses calculées en Python : scripts/compute_analyses.py -->
+<script src="data/analyses.js?v=3"></script>  <!-- analyses calculées en Python : scripts/compute_analyses.py -->
 <!-- application -->
 <script src="site/js/stats.js?v=4"></script>
 <script src="site/js/core.js?v=3"></script>
-<script src="site/js/salle.js?v=4"></script>
-<script src="site/js/dossiers.js?v=5"></script>
-<script src="site/js/methodes.js?v=2"></script>
-<script src="site/js/verdicts.js?v=1"></script>
-<script src="site/js/attractions.js?v=3"></script>
-<script src="site/js/ui.js?v=4"></script>
+<script src="site/js/salle.js?v=5"></script>
+<script src="site/js/dossiers.js?v=6"></script>
+<script src="site/js/methodes.js?v=3"></script>
+<script src="site/js/verdicts.js?v=2"></script>
+<script src="site/js/attractions.js?v=4"></script>
+<script src="site/js/ui.js?v=5"></script>
+<script>
+  // Adresse du rapport Dash. En local (fichier ouvert directement, ou serveur sur localhost) : le serveur Dash local.
+  // En ligne : /rapport/ sur le même domaine (voir la section « Déploiement » du README).
+  window.DASH_URL = window.DASH_URL || ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    ? "http://127.0.0.1:8050/" : "/rapport/");
+  document.querySelectorAll("[data-dash]").forEach(function (a) { a.href = window.DASH_URL; });
+</script>
 </body>
 </html>

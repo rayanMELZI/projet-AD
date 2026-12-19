@@ -673,7 +673,7 @@
   // Tous les calculs (normalisation, K-means, Gaussian Mixture, DBSCAN, silhouette, ACP) sont faits en Python
   // par scripts/compute_analyses.py ; ce dossier ne fait qu'afficher data/analyses.js.
   const ALGOS = { kmeans: 'K-means', gmm: 'Gaussian Mixture', dbscan: 'DBSCAN' };
-  const prof = { algo: 'kmeans', k: 5, eps: '0.5', key: '', res: null };
+  const prof = { algo: 'kmeans', k: 4, eps: '0.5', key: '', res: null };
   function profile() {
     const AN = window.ANALYSES.clustering, key = prof.algo + '|' + prof.k + '|' + prof.eps;
     if (prof.key === key && prof.res) return prof.res;
