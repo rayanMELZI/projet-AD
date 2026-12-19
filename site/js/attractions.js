@@ -132,7 +132,7 @@
   // =====================================================================
   //  LES JEUX
   // =====================================================================
-  const quiz = { round: 0, score: 0, film: null, opts: null, answered: false, used: new Set(), N: 6 };
+  const quiz = { round: 0, score: 0, film: null, opts: null, answered: false, pick: null, used: new Set(), N: 6 };
   const duel = { a: null, b: null };
 
   function jeux(el, tab) {
@@ -166,7 +166,7 @@
     if (quiz.round >= quiz.N) {
       const s = quiz.score, msg = s === quiz.N ? 'Sans faute : vous pouvez diriger un studio.' : s >= quiz.N * .6 ? 'Bel instinct de producteur.' : s >= quiz.N * .3 ? 'Le box-office est imprévisible : c\'est justement le propos de l\'étude.' : 'Rassurez-vous : les studios se trompent aussi.';
       body.innerHTML = `<div class="quiz-end"><div class="sec-k">Fin de la séance</div><div class="score-big">${s}<small>/${quiz.N}</small></div><p>${msg}</p><button class="btn-gold" id="q-again">Rejouer</button></div>`;
-      body.querySelector('#q-again').onclick = () => { Object.assign(quiz, { round: 0, score: 0, film: null, answered: false }); quizRender(body); };
+      body.querySelector('#q-again').onclick = () => { Object.assign(quiz, { round: 0, score: 0, film: null, answered: false, pick: null }); quizRender(body); };
       return;
     }
     const m = quiz.film, rev = revenue(m);
@@ -184,17 +184,23 @@
           <div class="q-opts">${quiz.opts.map((v, i) => `<button data-i="${i}">${money(v)}</button>`).join('')}</div>
           <div class="q-reveal" id="q-reveal" hidden></div></div>
       </div></div>`;
-    body.querySelectorAll('.q-opts button').forEach(b => b.onclick = () => {
-      if (quiz.answered) return; quiz.answered = true;
-      const v = quiz.opts[+b.dataset.i], ok = v === rev;
-      if (ok) quiz.score++;
-      body.querySelectorAll('.q-opts button').forEach(x => { const xv = quiz.opts[+x.dataset.i]; x.classList.add(xv === rev ? 'good' : x === b ? 'bad' : 'off'); });
+    // affiche la réponse ; « count » = false quand on revient sur une question déjà répondue (ex. après un passage par le duel)
+    const reveal = (i, count) => {
+      const v = quiz.opts[i], ok = v === rev;
+      if (count && ok) quiz.score++;
+      body.querySelectorAll('.q-opts button').forEach(x => { const xv = quiz.opts[+x.dataset.i]; x.classList.add(xv === rev ? 'good' : +x.dataset.i === i ? 'bad' : 'off'); });
       const rv = body.querySelector('#q-reveal'); rv.hidden = false;
       rv.innerHTML = `<b class="${ok ? 'ok' : 'ko'}">${ok ? 'Bonne réponse !' : 'Raté.'}</b> ${esc(m.title)} a rapporté <b>${money(rev)}</b> pour un budget de ${money(budget(m))}, soit <b>×${f2(m.roi, 1)}</b>. ${verdict(m.roi, rev)[0] === 'FLOP' ? 'Un flop.' : m.roi >= 2.5 ? 'Un succès rentable.' : 'Rentabilité incertaine.'}
         <div class="q-actions"><button class="btn-ghost" data-film="${m.id}">Voir son fauteuil</button><button class="btn-gold" id="q-next">${quiz.round + 1 < quiz.N ? 'Question suivante →' : 'Voir mon score'}</button></div>`;
       rv.querySelector('[data-film]').onclick = () => C.emit('goFilm', m.id);
-      rv.querySelector('#q-next').onclick = () => { quiz.round++; quiz.film = null; quizRender(body); };
+      rv.querySelector('#q-next').onclick = () => { quiz.round++; quiz.film = null; quiz.answered = false; quiz.pick = null; quizRender(body); };
+    };
+    body.querySelectorAll('.q-opts button').forEach(b => b.onclick = () => {
+      if (quiz.answered) return;
+      quiz.answered = true; quiz.pick = +b.dataset.i;
+      reveal(quiz.pick, true);
     });
+    if (quiz.answered && quiz.pick != null) reveal(quiz.pick, false);
   }
 
   // ---------------- duel ----------------

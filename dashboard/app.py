@@ -3,6 +3,8 @@ CINÉMA 360 — Rapport interactif Dash (Master TIW / Data Science — Analyse d
 
 Lancer :  pip install -r requirements.txt   puis   python dashboard/app.py   ->  http://127.0.0.1:8050
 """
+import os
+
 import networkx as nx
 import numpy as np
 import pandas as pd
@@ -12,7 +14,18 @@ from dash import Dash, Input, Output, dash_table, dcc, html
 
 import analysis as A
 
+import json
 NUM = A.NUM_VARS
+_AN_FILE = A.DATA.parent / "analyses.js"
+AN = json.loads(_AN_FILE.read_text(encoding="utf-8").split("=", 1)[1].rstrip().rstrip(";")) if _AN_FILE.exists() else None
+
+
+def fr(v, d=2):
+    return f"{v:.{d}f}".replace(".", ",")
+
+
+def fp(p):
+    return "p < 0,001" if p < 1e-3 else f"p = {fr(p, 3)}"
 # thème « salle de cinéma » (mêmes couleurs que le site)
 import plotly.io as pio
 CINE = ["#e8b64c", "#4fc3d9", "#ff8a3d", "#b58cff", "#9ad36a", "#4f9dff", "#ff5468", "#d8b98a", "#f5d78e", "#c76b7e"]
@@ -26,8 +39,49 @@ pio.templates["cinema"] = go.layout.Template(layout=go.Layout(
 TEMPLATE = "cinema"
 GENRES = ["Tous"] + A.load_clean()["genre_main"].value_counts().head(10).index.tolist()
 
-app = Dash(__name__, title="CINÉMA 360 — Rapport", suppress_callback_exceptions=False)
+# DASH_BASE_PATH : préfixe d'URL quand le rapport est servi sous un sous-chemin (ex. « /rapport/ » sur le serveur)
+_BASE = os.environ.get("DASH_BASE_PATH", "/")
+app = Dash(__name__, title="CINÉMA 360 — Rapport", suppress_callback_exceptions=False, url_base_pathname=_BASE)
 server = app.server
+
+
+# ---------------------------------------------------------------- le site CINÉMA 360 (captures cliquables)
+SITE_URL = os.environ.get("SITE_URL", "https://projetad.rayanemelzi.dev/").rstrip("/") + "/"
+SITE_PAGES = [  # (capture, chemin dans le site, nom, question)
+    ("hall", "#/hall", "Le hall", "L'accueil : chiffres clés, programme en 4 actes et lien vers ce rapport."),
+    ("salle", "#/salle", "La salle", "Chaque fauteuil est un film ; la salle se réorganise par année, genre, recettes, note ou profil."),
+    ("genres", "#/d/genres", "Acte I · Genres", "Quels genres obtiennent les meilleures notes, les meilleures recettes ?"),
+    ("franchises", "#/d/franchises", "Acte I · Franchises", "Les franchises dominent-elles toujours le cinéma ?"),
+    ("talents", "#/d/talents", "Acte I · Talents", "Les acteurs et réalisateurs sont-ils associés au succès d'un film ?"),
+    ("gaming", "#/d/gaming", "Acte I · Jeux vidéo", "Les adaptations de jeux vidéo réussissent-elles au cinéma ?"),
+    ("boxoffice", "#/d/boxoffice", "Acte II · Box-office", "Un gros budget garantit-il le succès ?"),
+    ("popularity", "#/d/popularity", "Acte II · Popularité", "Un film très populaire est-il nécessairement bien noté ?"),
+    ("social", "#/d/social", "Acte III · Réseaux sociaux", "L'attention en ligne est-elle associée au succès ?"),
+    ("streaming", "#/d/streaming", "Acte III · Streaming", "Succès en salle et succès sur Netflix vont-ils de pair ?"),
+    ("profiles", "#/d/profiles", "Acte IV · Profils de films", "Peut-on dégager des profils types ? (K-means, GMM, DBSCAN)"),
+    ("reseau", "#/d/reseau", "Acte IV · Réseau des acteurs", "Le réseau des co-vedettes forme-t-il des communautés ?"),
+    ("transfo", "#/d/transfo", "Acte IV · Carte des films", "Peut-on représenter les films en 2D ? (ACP, t-SNE)"),
+    ("regression", "#/d/regression", "Acte IV · Régression", "Quels facteurs sont associés aux recettes, toutes choses égales par ailleurs ?"),
+    ("exploration", "#/d/exploration", "Coulisses · Exploration", "Les variables sont-elles normales ? Comment sont-elles liées ?"),
+    ("explorer", "#/d/explorer", "Coulisses · Explorateur", "Toute la base, film par film."),
+    ("quality", "#/d/quality", "Coulisses · Sources & qualité", "D'où viennent les données, avec quelles précautions ?"),
+    ("studio", "#/studio", "Le studio", "« Produisez votre film » : la régression prédit son box-office."),
+    ("jeux", "#/jeux", "Les jeux", "Quiz du box-office et duel entre deux films."),
+]
+PAGE = {p[0]: p for p in SITE_PAGES}
+
+
+def shot(key, big=False):
+    """Capture d'une page du site ; un clic ouvre la page d'origine dans un nouvel onglet."""
+    k, path, name, q = PAGE[key]
+    return html.A([html.Div(html.Img(src=app.get_asset_url(f"captures/{k}.jpg"), alt=f"Capture : {name}"), className="shot-img"),
+                   html.Div([html.Span(name, className="shot-k"), html.P(q), html.Span("Ouvrir dans le site →", className="shot-go")],
+                            className="shot-txt")],
+                  href=SITE_URL + path, target="_blank", rel="noopener", className="shot big" if big else "shot")
+
+
+def site_link(key):
+    return html.Div([html.H4("Dans le site"), shot(key, big=True)], className="site-link")
 
 
 # ---------------------------------------------------------------- petits utilitaires d'affichage
@@ -69,6 +123,42 @@ def graph_fig(G, pos, color, title="", hover=None, size=None):
 
 
 # ================================================================ onglets
+def tab_objectif():
+    questions = [
+        ("Un gros budget garantit-il le succès ?", "box-office"), ("Quels genres réussissent, et auprès de qui ?", "genres"),
+        ("Un film populaire est-il forcément apprécié ?", "popularité"), ("Les franchises dominent-elles le cinéma ?", "franchises"),
+        ("Les stars font-elles le succès ?", "talents, réseau"), ("Les adaptations de jeux vidéo réussissent-elles ?", "jeux vidéo"),
+        ("Le buzz en ligne va-t-il avec le succès ?", "réseaux sociaux"), ("Succès en salle et sur Netflix vont-ils de pair ?", "streaming"),
+        ("Peut-on dégager des profils types de films ?", "profils, carte des films")]
+    sources = [
+        ("IMDb", "fichiers officiels title.basics et title.ratings", "Base centrale : longs métrages de 2000 à 2025 avec au moins 20 000 votes, pour des notes fiables (5 879 films)."),
+        ("Wikidata", "requêtes SPARQL par lots de 150 films", "Budget et recettes en dollars, date de sortie précise au jour, réalisateur, trois têtes d'affiche, franchise, adaptation de jeu vidéo."),
+        ("Wikipédia", "API Wikimedia Pageviews (5 requêtes/s max.)", "Vues de l'article : moyenne mensuelle et courbe autour de la sortie. Mesure l'attention du public."),
+        ("TweetAMovie", "jeu de données Mendeley, indexé par IMDb", "368 726 tweets et leur sentiment, pour mesurer le buzz."),
+        ("Netflix", "rapports Excel « What We Watched »", "Heures vues par film et par semestre, rapprochées par titre et année : le succès en streaming."),
+        ("BLS / FRED", "indice des prix CPI-U", "Pour comparer les recettes en dollars constants.")]
+    return html.Div([
+        card("L'objectif premier",
+             html.P("Qu'est-ce qui fait le succès d'un film aujourd'hui ? Entre 2000 et 2025, les franchises se sont multipliées, "
+                    "les adaptations de jeux vidéo sont devenues des succès, et le public parle des films sur Wikipédia et les "
+                    "réseaux sociaux avant de les regarder en streaming. Nous voulons vérifier, chiffres à l'appui, ce que l'on "
+                    "croit savoir sur le succès d'un film, et voir si l'ère du numérique raconte un autre succès que le box-office."),
+             html.Div([html.Div([html.B(t), html.Span(d)], className="dim") for t, d in (
+                 ("Succès commercial", "recettes mondiales et rentabilité"), ("Succès critique", "note moyenne IMDb"),
+                 ("Attention", "vues Wikipédia, tweets, heures Netflix"))], className="dims")),
+        card("Les questions posées au départ",
+             html.P("Listées avant toute collecte, elles ont guidé le choix des sources. Sur le site, chacune est devenue un "
+                    "dossier qui se termine par un verdict chiffré.", className="note"),
+             html.Ol([html.Li([q, html.Span(f" — dossier {d}", className="qdos")]) for q, d in questions], className="qlist")),
+        card("Comment et pourquoi nous avons récupéré les données",
+             html.P("Trois règles : des données réelles, publiques et gratuites, accessibles sans clé d'API (d'où l'abandon de TMDB). "
+                    "Tout est automatisé dans scripts/build_real_data.py ; les sources sont rattachées par l'identifiant IMDb, les "
+                    "téléchargements mis en cache, et une requête en échec arrête le script plutôt que de produire des données fausses."),
+             html.Div([html.Div([html.B(n), html.Span(h, className="how"), html.P(w)], className="src") for n, h, w in sources],
+                      className="srcs")),
+    ])
+
+
 def tab_intro():
     df = A.load_clean()
     return html.Div([
@@ -137,11 +227,125 @@ def tab_cluster():
         html.Div([html.Div(card("Projection ACP colorée par cluster", dcc.Graph(id="cl-pca")), className="col1"),
                   html.Div(card("Choix de k : méthode du coude et silhouette (K-means)", dcc.Graph(id="cl-elbow")),
                            className="col1")], className="row"),
+        interp_clustering(),
         card("Interprétation : centroïdes et taille des clusters (groupby)", html.Div(id="cl-table"),
              note="Les centroïdes sont calculés sur les valeurs d'origine (non normalisées) pour rester lisibles. "
                   "K-means suppose des clusters sphériques de taille comparable ; GMM autorise des formes elliptiques ; "
                   "DBSCAN repère des zones denses et isole le bruit, mais il est sensible à eps."),
     ])
+
+
+def interp_clustering():
+    if not AN:
+        return html.Div()
+    C = AN["clustering"]; L = C["pca"]["loadings"]; ex = C["pca"]["explained"]; lab = C["labels"]
+    top = sorted(zip(lab, L[0]), key=lambda t: -abs(t[1]))[:3]
+    return card("Interprétation des résultats (six variables du site, scikit-learn)", html.Ul([
+        html.Li([html.B(f"Axe 1 de l'ACP ({fr(100 * ex[0], 0)} %) : l'ampleur du succès. "),
+                 "Toutes les variables y sont positives ; les plus liées : " + ", ".join(f"{n} ({fr(v)})" for n, v in top) +
+                 ". À droite les films très vus et très rentables, à gauche les films confidentiels."]),
+        html.Li([html.B(f"Axe 2 ({fr(100 * ex[1], 0)} %) : blockbuster contre film apprécié. "),
+                 f"Le budget ({fr(L[1][0])}) s'oppose à la note ({fr(L[1][3])}) : à niveau de succès comparable, les films les plus chers "
+                 "sont les moins bien notés. Deux valeurs propres dépassent 1 (critère de Kaiser)."]),
+        html.Li([html.B("K-means : "), f"meilleure silhouette pour k = 2 ({fr(C['kmeans']['2']['silhouette'])}), puis "
+                 f"{fr(C['kmeans']['4']['silhouette'])} pour k = 4. Avec 4 groupes, on lit quatre profils : grosses productions mal "
+                 "notées, gros succès, petits films peu vus, petits budgets rentables."]),
+        html.Li([html.B("Gaussian Mixture : "), f"moins bien à k égal (silhouette {fr(C['gmm']['4']['silhouette'])} pour k = 4) : ses "
+                 "ellipses se chevauchent davantage."]),
+        html.Li([html.B("DBSCAN : "), f"avec eps = 0,5, {C['dbscan']['runs']['0.5']['noise']} films sur {len(C['ids'])} sont du bruit ; "
+                 "au-delà, tout fusionne. Il n'y a pas de zones denses bien séparées."]),
+        html.Li([html.B("Conclusion : "), "les films forment un nuage continu, pas des familles naturelles. Les profils servent à "
+                 "décrire, pas à classer."])]))
+
+
+def interp_network():
+    if not AN:
+        return html.Div()
+    N = AN["network"]; Nl = N["nulls"]; S = N["success"]
+    rows = [[f"Graphe aléatoire ({Nl['er']['n']} tirages)", fr(Nl["T"], 4), f"{fr(Nl['er']['T'], 4)} ± {fr(Nl['er']['T_sd'], 4)}",
+             f"z = {fr(Nl['er']['zT'], 0)}", fr(Nl["Q"], 3), f"{fr(Nl['er']['Q'], 3)} ± {fr(Nl['er']['Q_sd'], 3)}", f"z = {fr(Nl['er']['zQ'], 0)}"],
+            [f"Degrés conservés ({Nl['deg']['n']} tirages)", fr(Nl["T"], 4), f"{fr(Nl['deg']['T'], 4)} ± {fr(Nl['deg']['T_sd'], 4)}",
+             f"z = {fr(Nl['deg']['zT'], 0)}", fr(Nl["Q"], 3), f"{fr(Nl['deg']['Q'], 3)} ± {fr(Nl['deg']['Q_sd'], 3)}", f"z = {fr(Nl['deg']['zQ'], 0)}"]]
+    nulls = pd.DataFrame(rows, columns=["Modèle nul", "Transitivité réelle", "Transitivité du modèle", "Écart",
+                                        "Modularité réelle", "Modularité du modèle", "Écart "])
+    LG = {"en": "anglais", "hi": "hindi", "tr": "turc"}
+    comm = pd.DataFrame([{"acteurs": c["acteurs"], "acteurs les plus connectés": ", ".join(c["top"]),
+                          "langue principale": f"{LG.get(c['langue'], c['langue'])} ({round(100 * c['part_langue'])} %)",
+                          "genre principal": f"{c['genre']} ({round(100 * c['part_genre'])} %)", "note médiane": c["note"],
+                          "recettes médianes (M$)": c["recettes"]} for c in N["communities"]])
+    nodes = N["nodes"]
+    idx = [i for i, v in enumerate(S["rev"]) if v is not None]
+    fig = go.Figure(go.Scattergl(x=[nodes[i]["deg"] for i in idx], y=[S["rev"][i] for i in idx], mode="markers",
+                                 text=[nodes[i]["id"] for i in idx], marker=dict(size=5, color="#e8b64c", opacity=.55)))
+    fig.update_layout(template=TEMPLATE, height=380, margin=dict(t=20), xaxis_title="degré (nombre de partenaires)",
+                      yaxis=dict(type="log", title="recettes médianes de ses films (M$)"))
+    return html.Div([
+        card("Ces structures sont-elles dues au hasard ?", table(nulls, 5),
+             note=f"Le z (écart en nombre d'écarts-types) dépasse largement 3 : ni le petit monde ni les communautés ne sont dus au "
+                  f"hasard. Même en gardant le nombre de partenaires de chaque acteur, la transitivité du modèle reste "
+                  f"{fr(Nl['T'] / Nl['deg']['T'], 1)} fois plus faible : les acteurs tournent réellement en cercles. La modularité reste "
+                  f"modeste ({fr(Nl['Q'])}) : les communautés existent mais se recouvrent."),
+        html.Div([html.Div(card("Centralité et succès", dcc.Graph(figure=fig),
+                                note=f"Degré × recettes médianes : ρ = {fr(S['rho_rev'])} ({fp(S['p_rev'])}). Degré × note médiane : "
+                                     f"ρ = {fr(S['rho_note'])} ({fp(S['p_note'])}, non significatif). Les acteurs connectés jouent dans des "
+                                     "films qui rapportent plus, pas dans des films mieux notés : comme pour le budget, l'argent va avec "
+                                     "l'argent. Le budget est ici un facteur de confusion (les grosses productions réunissent plus de stars)."),
+                           className="col1"),
+                  html.Div(card("Qui sont les communautés ?", table(comm, 13),
+                                note="Une seule communauté se distingue par la culture : le cinéma indien (73 % de films en hindi, note "
+                                     "médiane 7,2). Les autres sont anglophones et mélangent action et comédie : ce sont des cercles "
+                                     "d'acteurs qui tournent souvent ensemble (génération, studios, franchises), pas des genres. "
+                                     f"La note diffère entre communautés (Kruskal-Wallis, {fp(N['kruskal_note']['p'])}), surtout à cause du "
+                                     "cinéma indien."), className="col1")], className="row")])
+
+
+def interp_transfo():
+    if not AN:
+        return html.Div()
+    T = AN["transfo"]["pca_top"]
+    li = lambda a: ", ".join(f"{n} ({fr(v)})" for n, v in a)  # noqa: E731
+    return card("Interprétation : que montrent l'ACP et t-SNE ?", html.Ul([
+        html.Li([html.B("Axe 1 de l'ACP : spectacle contre drame. "), f"Positif : {li(T[0]['pos'])} ; négatif : {li(T[0]['neg'])}."]),
+        html.Li([html.B("Axe 2 : léger contre sombre. "), f"Positif : {li(T[1]['pos'])} ; négatif : {li(T[1]['neg'])}."]),
+        html.Li("Les axes ne sont portés que par des genres : les acteurs et réalisateurs, trop nombreux et rares chacun, n'y pèsent "
+                "presque rien. L'ACP résume les films par leur genre et perd le casting."),
+        html.Li("t-SNE préserve les voisinages et garde cette information : ses îlots réunissent des films qui partagent un réalisateur, "
+                "des acteurs ou une saga. Pour des données binaires et creuses, une méthode non linéaire et locale est plus adaptée.")]))
+
+
+def tab_regression():
+    if not AN:
+        return html.Div()
+    R = AN["regression"]
+    rows = pd.DataFrame([{"variable": r["var"], "coefficient": fr(r["coef"], 3),
+                          "effet sur les recettes": ("×10 de budget → ×" if r["var"].startswith("Budget") else "×") + fr(r["mult"], 2),
+                          "p-value": fp(r["p"]), "": "significatif" if r["p"] < .05 else "ns"} for r in R["rows"]])
+    g = {r["var"]: r for r in R["rows"]}
+    return html.Div([card(f"Régression linéaire du log10 des recettes ({R['n']} films, R² = {fr(R['r2'])})", table(rows, 10),
+                          note="Moindres carrés ordinaires (numpy). Les coefficients se lisent en log10 : un coefficient b multiplie "
+                               "les recettes par 10^b pour une unité de la variable."),
+                     html.Div([html.B("Interprétation. "),
+                               f"À autres variables égales, multiplier le budget par 10 multiplie les recettes par environ "
+                               f"{fr(g['Budget (log10)']['mult'], 1)} (élasticité {fr(g['Budget (log10)']['coef'])}) ; chaque point de "
+                               f"note IMDb en plus va avec des recettes ×{fr(g['Note IMDb']['mult'])} ; une franchise ×{fr(g['Franchise']['mult'])} ; "
+                               f"un drame ×{fr(g['Genre Drame']['mult'])}. Durée, année, horreur, animation et jeux vidéo ne sont pas "
+                               f"significatifs. Le modèle explique {round(100 * R['r2'])} % de la variance : le reste dépend de facteurs "
+                               "absents (marketing, concurrence, bouche-à-oreille)."], className="result")])
+
+
+def tab_answers():
+    V = [("Un gros budget garantit-il le succès ?", "Budget et recettes : ρ = 0,79. Mais la rentabilité médiane est presque la même quel que soit le budget (×2,5 à ×2,9), et la note n'en dépend pas (ρ = −0,04, p = 0,14)."),
+         ("Quels genres réussissent ?", "Les mieux notés (Documentaire 7,75 ; Histoire 7,2) ne sont pas les plus rentables (Aventure, Animation, SF : 240 à 300 M$ de recettes médianes, contre environ 65 M$ pour le Drame)."),
+         ("Populaire = apprécié ?", "Faiblement : votes × note ρ = 0,27 ; vues Wikipédia × note ρ = 0,21 (p < 0,001)."),
+         ("Les franchises dominent-elles ?", "Recettes médianes de 354 M$ contre 72 M$ (Mann-Whitney, p < 0,001), pour une note presque égale (6,5 contre 6,6). Leur part reste stable, environ 14 à 15 % des films."),
+         ("Les stars font-elles le succès ?", "Avec deux stars ou plus, 194 M$ de recettes médianes contre 85 M$, mais un budget deux fois plus élevé et une note qui n'est pas meilleure. Dans le réseau, les acteurs connectés jouent dans des films qui rapportent plus (ρ = 0,32), pas mieux notés."),
+         ("Les jeux vidéo au cinéma ?", "Moins bien notés (6,0 contre 6,6, p < 0,001) mais en progrès (5,5 avant 2016, 6,3 depuis)."),
+         ("Le buzz fait-il le succès ?", "Vues Wikipédia × recettes ρ = 0,53, mais tweets × recettes ρ = 0,16 seulement ; le sentiment des tweets suit la note (ρ = 0,31)."),
+         ("Netflix et salle ?", "Heures vues × recettes ρ = 0,46 (812 films) ; heures × note ρ = −0,02 (non significatif)."),
+         ("Des profils types ?", "Non : un nuage continu (silhouette maximale 0,32). Quatre profils descriptifs avec K-means.")]
+    return html.Div([card("Les 9 questions de départ et leurs réponses", table(pd.DataFrame(V, columns=["Question", "Verdict"]), 10),
+                          note="Chiffres sur l'ensemble de la base, calculés en Python (scipy.stats). Ce sont des associations, pas des "
+                               "causalités : voir la section suivante.")])
 
 
 def tab_network():
@@ -161,6 +365,7 @@ def tab_network():
         html.Div([html.Div(card("Distribution des degrés", dcc.Graph(id="nw-deg")), className="col1"),
                   html.Div(card("Centralités : 20 acteurs les plus et les moins connectés", html.Div(id="nw-cent")),
                            className="col1")], className="row"),
+        interp_network(),
         card("Communautés détectées", html.Div(id="nw-comm"),
              note="Louvain maximise la modularité. Une résolution plus élevée produit des communautés plus nombreuses et "
                   "plus petites. Le graphe est exporté au format GraphML (data/costars.graphml) pour Gephi."),
@@ -183,6 +388,7 @@ def tab_transfo():
              note="L'ACP est linéaire et préserve la variance globale ; t-SNE préserve les voisinages locaux et forme des "
                   "groupes plus nets, mais les distances entre groupes ne sont pas interprétables. La perplexité règle "
                   "le nombre de voisins pris en compte."),
+        interp_transfo(),
         card("De la similarité au réseau",
              html.Div([ctrl("Seuil de similarité cosinus", dcc.Slider(id="tr-th", min=.4, max=.9, step=.05, value=.6,
                                                                        marks=None, tooltip={"placement": "bottom"}))],
@@ -233,12 +439,14 @@ def section(num, sid, title, lead, body, conclusion=None):
                         id=sid, className="section")
 
 
-SECTIONS = [("intro", "Données et nettoyage"), ("explore", "Exploration (TP Introduction)"),
+SECTIONS = [("objectif", "Objectif, questions et données"), ("site", "Le site CINÉMA 360 en images"), ("intro", "Données et nettoyage"), ("explore", "Exploration (TP Introduction)"),
             ("cluster", "Clustering (TP Clustering)"), ("network", "Réseau des acteurs (TP Réseaux)"),
-            ("transfo", "Transformations de données (TP Transformations)"), ("method", "Méthodologie et limites")]
+            ("transfo", "Transformations de données (TP Transformations)"), ("regression", "Modéliser les recettes (régression)"),
+            ("answers", "Réponses aux questions de départ"), ("method", "Méthodologie et limites")]
 
 app.layout = html.Div([
-    html.Header([html.H1("CINÉMA 360 — Rapport d'analyse"),
+    html.Header([html.A("← Retour au site", href=SITE_URL, target="_blank", rel="noopener", className="back"),
+                 html.H1("CINÉMA 360 — Rapport d'analyse"),
                  html.P("Le succès des films à l'ère du numérique · Katia Bellahsene, Rayane Melzi, Anis Belaggoun · "
                         "UE Analyse de données, M2 TIW / Data Science, Université Lyon 1")]),
     html.Main([
@@ -246,32 +454,49 @@ app.layout = html.Div([
             "Nous étudions 5 879 films réels sortis entre 2000 et 2025 (IMDb, Wikidata, Wikipédia) pour comprendre ce qui "
             "distingue les films à succès. Budget et recettes sont fortement liés (ρ = 0,79), mais la note IMDb ne dépend pas "
             "du budget (ρ = −0,04). Aucune variable n'est normale, d'où l'usage de Spearman. Le clustering montre un nuage "
-            "continu plutôt que des groupes nets. Le réseau des co-vedettes est un petit monde structuré en « familles » de "
-            "cinéma. Chaque section applique un TP du cours ; tous les graphiques sont interactifs."),
+            "continu plutôt que des groupes nets. Le réseau des co-vedettes est un petit monde fait de cercles d'acteurs, très "
+            "significatif face au hasard ; les acteurs les plus connectés jouent dans des films qui rapportent plus, sans être "
+            "mieux notés. Chaque section applique un TP du cours ; tous les graphiques sont interactifs."),
             html.Nav([html.B("Sommaire")] + [html.A(f"{i + 1}. {t}", href=f"#{k}") for i, (k, t) in enumerate(SECTIONS)],
                      className="toc")], className="section"),
-        section(1, "intro", "Données et nettoyage",
+        section(1, "objectif", "Objectif, questions et données",
+                "D'où part le projet, quelles questions nous nous sommes posées, et comment nous avons constitué la base.",
+                tab_objectif()),
+        section(2, "site", "Le site CINÉMA 360 en images",
+                "Le site restitue toute l'analyse sous forme d'une « salle de cinéma ». Chaque capture ci-dessous ouvre la page "
+                "correspondante du site ; chaque dossier y pose une question, donne un verdict chiffré et le détaille en graphiques.",
+                html.Div([html.Div([html.A("Ouvrir le site CINÉMA 360 →", href=SITE_URL, target="_blank", rel="noopener",
+                                           className="btn-gold")], className="site-cta"),
+                          html.Div([shot(p[0]) for p in SITE_PAGES], className="gallery")])),
+        section(3, "intro", "Données et nettoyage",
                 "Les données viennent de sources publiques, fusionnées par l'identifiant IMDb. Avant toute analyse, on "
                 "corrige les types et les valeurs aberrantes.", tab_intro()),
-        section(2, "explore", "Exploration (TP Introduction)",
-                "Avant de modéliser, on regarde la forme des distributions et les relations entre variables.", tab_explore(),
+        section(4, "explore", "Exploration (TP Introduction)",
+                "Avant de modéliser, on regarde la forme des distributions et les relations entre variables.",
+                html.Div([tab_explore(), site_link("exploration")]),
                 "les montants sont très asymétriques (d'où le log10), aucune variable n'est normale selon Shapiro-Wilk, et "
                 "Spearman est plus adapté que Pearson à ces données."),
-        section(3, "cluster", "Clustering (TP Clustering)",
+        section(5, "cluster", "Clustering (TP Clustering)",
                 "Peut-on regrouper les films en profils types ? On compare trois algorithmes, avec et sans normalisation.",
-                tab_cluster(),
+                html.Div([tab_cluster(), site_link("profiles")]),
                 "sans normalisation, la variable de plus grande amplitude domine les distances. K-means obtient la meilleure "
                 "silhouette avec k = 2 ; GMM et DBSCAN font moins bien, car les films forment un nuage continu."),
-        section(4, "network", "Réseau des acteurs (TP Réseaux)",
+        section(6, "network", "Réseau des acteurs (TP Réseaux)",
                 "On relie deux acteurs lorsqu'ils partagent l'affiche d'un film, puis on étudie la structure du réseau.",
-                tab_network(),
+                html.Div([tab_network(), site_link("reseau")]),
                 "transitivité environ 6 fois plus élevée qu'un graphe aléatoire de même taille, pour une distance moyenne "
-                "comparable : c'est un petit monde. Louvain fait ressortir des communautés proches de « familles » de cinéma."),
-        section(5, "transfo", "Transformations de données (TP Transformations)",
-                "On décrit chaque film par ses genres et son casting, puis on projette ces vecteurs en 2D.", tab_transfo(),
+                "comparable : c'est un petit monde. ces structures sont très significatives face à des réseaux aléatoires. Une seule communauté se distingue par la culture (le cinéma indien) ; les autres sont des cercles d'acteurs. Les acteurs connectés jouent dans des films qui rapportent plus, pas mieux notés."),
+        section(7, "transfo", "Transformations de données (TP Transformations)",
+                "On décrit chaque film par ses genres et son casting, puis on projette ces vecteurs en 2D.",
+                html.Div([tab_transfo(), site_link("transfo")]),
                 "l'ACP n'explique qu'environ 18 % de la variance sur 2 axes ; t-SNE forme des groupes locaux plus nets, "
                 "mais ses distances globales ne sont pas interprétables."),
-        section(6, "method", "Méthodologie et limites", "Synthèse des techniques utilisées et précautions de lecture.",
+        section(8, "regression", "Modéliser les recettes (régression)",
+                "Quels facteurs sont associés aux recettes, toutes choses égales par ailleurs ?", tab_regression(),
+                "le budget est de loin le premier facteur, mais la note et le fait d'être une franchise comptent aussi."),
+        section(9, "answers", "Réponses aux questions de départ",
+                "Chaque question posée au début du projet, avec son verdict chiffré.", tab_answers()),
+        section(10, "method", "Méthodologie et limites", "Synthèse des techniques utilisées et précautions de lecture.",
                 tab_method()),
     ]),
 ])

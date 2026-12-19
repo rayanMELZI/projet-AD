@@ -38,7 +38,7 @@
 
   // ---------- K-means + ACP (utilisés par le placement « profils » et la couleur « profil ») ----------
   // K-means et ACP calculés en Python (scikit-learn) par scripts/compute_analyses.py -> data/analyses.js
-  function computeClusters(k = 5) {
+  function computeClusters(k = 4) {
     const AN = window.ANALYSES.clustering, r = AN.kmeans[k];
     state.clusters = { k, names: window.C360.nameClusters(r.centroids, AN.vars), vars: AN.labels, pca: AN.pca,
       byId: new Map(AN.ids.map((id, i) => [id, r.labels[i]])), pcaById: new Map(AN.ids.map((id, i) => [id, AN.pca.scores[i]])) };

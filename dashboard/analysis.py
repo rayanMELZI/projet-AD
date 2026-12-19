@@ -198,7 +198,7 @@ def costar_graph(min_films=4) -> nx.Graph:
     counts = casts.explode().value_counts()
     keep = set(counts[counts >= min_films].index)
     G = nx.Graph()
-    for actor in keep:
+    for actor in sorted(keep):   # ordre fixe : résultats de Louvain reproductibles d'une exécution à l'autre
         G.add_node(actor, films=int(counts[actor]))
     for cs, note in zip(casts, df["vote_average"]):
         cs = [a for a in cs if a in keep]

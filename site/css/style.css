@@ -544,3 +544,28 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 20px; margin
 .d-verdict .d-caution b { color: var(--orange); }
 .card .read { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 4px 0 0; max-width: 720px; }
 .card .read b { color: var(--ink2); font-weight: 600; }
+
+/* ---------- lien vers le rapport Dash (ajout) ---------- */
+.nav-rapport { color: var(--gold2) !important; border: 1px solid var(--gold-d); border-radius: 999px; padding: 6px 12px !important; }
+.nav-rapport:hover { background: rgba(232,182,76,.12); border-color: var(--gold); }
+.hall-rapport { display: block; max-width: 980px; margin: 26px auto 8px; padding: 20px 26px; border-radius: 16px; text-align: center;
+  border: 1px solid var(--gold-d); background: radial-gradient(600px 180px at 50% 0%, rgba(138,26,44,.55), transparent 75%), var(--bg2);
+  box-shadow: 0 0 0 1px rgba(245,215,142,.12), 0 18px 40px -24px rgba(232,182,76,.55); transition: transform .15s, box-shadow .15s; }
+.hall-rapport:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(245,215,142,.4), 0 22px 46px -22px rgba(232,182,76,.8); }
+.hall-rapport .hr-k { display: block; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.hall-rapport b { display: block; font-family: var(--serif); font-size: 26px; font-weight: 500; color: var(--gold2); margin: 6px 0; }
+.hall-rapport .hr-s { display: block; color: var(--ink2); font-size: 13.5px; line-height: 1.55; }
+
+/* ---------- projection : diapositives d'avant-propos (ajout) ---------- */
+.p-intro { max-width: 1180px; width: 100%; }
+.p-intro .p-sub { font-size: 21px; }
+.p-intro code { font-family: var(--mono); font-size: 15px; color: var(--gold2); }
+.p-grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 22px auto 18px; max-width: 980px; }
+.p-grid3 div, .p-src div { border: 1px solid var(--gold-d); border-radius: 14px; padding: 14px 16px; background: rgba(42,18,24,.6); text-align: left; }
+.p-grid3 b, .p-src b { display: block; font-family: var(--serif); font-size: 21px; color: var(--gold2); font-weight: 500; }
+.p-grid3 span, .p-src span { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.p-src { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 22px; }
+.p-src i { display: block; font-style: normal; color: var(--ink2); font-size: 15px; line-height: 1.45; margin-top: 8px; }
+.p-qs { text-align: left; max-width: 980px; margin: 0 auto; }
+.p-qs ol { columns: 3; column-gap: 28px; margin: 8px 0 0; padding-left: 20px; color: var(--ink2); font-size: 16px; line-height: 1.55; }
+.p-qs li { break-inside: avoid; margin-bottom: 6px; }

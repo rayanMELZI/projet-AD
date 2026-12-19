@@ -285,6 +285,9 @@
   const Present = (() => {
     const slides = [
       { cover: true },
+      { intro: 'objectif' },
+      { intro: 'donnees' },
+      { intro: 'methode' },
       { act: 0 },
       { d: 'genres', c: 1, h: 'Le paysage des genres bouge.' },
       { d: 'franchises', c: 0, h: 'L\'ère des franchises.' },
@@ -302,16 +305,47 @@
       { d: 'streaming', c: 3, h: 'Le temps long du streaming.' },
       { d: 'streaming', c: 5, h: 'Deux succès différents.' },
       { act: 3 },
-      { d: 'profiles', c: 1, h: 'Des familles de films.' },
+      { d: 'exploration', c: 3, h: 'Ce qui varie ensemble.' },
+      { d: 'profiles', c: 1, h: 'Des familles de films ?' },
+      { d: 'reseau', c: 0, h: 'Le petit monde des têtes d\'affiche.' },
+      { d: 'transfo', c: 0, h: 'La carte des films.' },
       { d: 'regression', c: 1, h: 'Modéliser le succès.' },
       { end: true },
     ].filter(s => !s.d || (dos(s.d) && dos(s.d).charts[s.c]));
+    // avant-propos : objectif, questions de départ, données, méthode
+    const INTRO = {
+      objectif: () => `<div class="p-intro"><div class="p-actn">Avant-propos · 1</div><h1 class="p-acttitle" style="font-size:clamp(44px,6vw,84px)">Notre point de départ.</h1>
+        <p class="p-sub">Qu'est-ce qui est associé au succès d'un film entre 2000 et 2025 ? Et l'ère du numérique (Wikipédia, réseaux sociaux, streaming) raconte-t-elle un autre succès que le box-office ?</p>
+        <div class="p-grid3"><div><b>Succès commercial</b><span>les recettes mondiales</span></div><div><b>Succès critique</b><span>la note IMDb</span></div><div><b>Attention</b><span>vues Wikipédia, tweets, heures sur Netflix</span></div></div>
+        <div class="p-qs"><div class="sec-k">Les questions posées au départ</div><ol>
+          <li>Un gros budget garantit-il le succès ?</li><li>Quels genres réussissent, et auprès de qui ?</li><li>Populaire veut-il dire apprécié ?</li>
+          <li>Les franchises dominent-elles le cinéma ?</li><li>Les stars font-elles le succès ?</li><li>Les adaptations de jeux vidéo réussissent-elles ?</li>
+          <li>Le buzz en ligne va-t-il avec le succès ?</li><li>Succès en salle et sur Netflix vont-ils de pair ?</li><li>Peut-on dégager des profils types de films ?</li></ol></div></div>`,
+      donnees: () => `<div class="p-intro"><div class="p-actn">Avant-propos · 2</div><h1 class="p-acttitle" style="font-size:clamp(44px,6vw,84px)">D'où viennent les données.</h1>
+        <p class="p-sub">Six sources publiques et gratuites, sans clé d'API, assemblées par un script Python (<code>scripts/build_real_data.py</code>) et rattachées par l'identifiant IMDb.</p>
+        <div class="p-src">
+          <div><b>IMDb</b><span>fichiers officiels : titre, année, genres, durée, note, votes</span><i>Base centrale : ${nf(state.all.length)} films de 2000 à 2025 avec au moins 20 000 votes, pour des notes fiables.</i></div>
+          <div><b>Wikidata</b><span>requêtes SPARQL par lots de 150 films</span><i>Budget et recettes en dollars, date de sortie, réalisateur, acteurs, franchise, adaptation de jeu vidéo.</i></div>
+          <div><b>Wikipédia</b><span>API Wikimedia Pageviews</span><i>Vues de l'article : l'attention du public, mois par mois et autour de la sortie.</i></div>
+          <div><b>TweetAMovie</b><span>jeu de données Mendeley</span><i>368 726 tweets avec leur sentiment, pour mesurer le buzz.</i></div>
+          <div><b>Netflix</b><span>rapports « What We Watched »</span><i>Heures vues par film et par semestre : le succès en streaming.</i></div>
+          <div><b>BLS / FRED</b><span>indice des prix CPI-U</span><i>Pour comparer les recettes en dollars constants.</i></div></div></div>`,
+      methode: () => `<div class="p-intro"><div class="p-actn">Avant-propos · 3</div><h1 class="p-acttitle" style="font-size:clamp(44px,6vw,84px)">La méthode.</h1>
+        <p class="p-sub">Toutes les analyses sont calculées en Python, avec les outils du cours ; le site les met en scène.</p>
+        <div class="p-src">
+          <div><b>Exploration</b><span>pandas, SciPy</span><i>Nettoyage, distributions, test de Shapiro-Wilk, corrélations de Pearson et de Spearman, p-values.</i></div>
+          <div><b>Clustering</b><span>scikit-learn</span><i>K-means, Gaussian Mixture, DBSCAN, normalisation, silhouette.</i></div>
+          <div><b>Réseau</b><span>networkx, Gephi</span><i>Réseau des co-vedettes, centralités, petit monde, communautés de Louvain.</i></div>
+          <div><b>Transformations</b><span>scikit-learn, numpy</span><i>ACP, t-SNE, similarité cosinus et graphe de films.</i></div>
+          <div><b>Restitution</b><span>Dash, D3, Plotly</span><i>Ce site, et un rapport interactif Dash qui reprend la méthode TP par TP.</i></div>
+          <div><b>Précaution</b><span>corrélation ≠ causalité</span><i>Nos résultats sont des associations : facteurs de confusion, causalité inverse et biais de sélection sont possibles.</i></div></div></div>`,
+    };
     let i = 0;
     const actIdxOf = k => { let a = 0; for (let j = 0; j <= k; j++) if (slides[j].act != null) a = slides[j].act; return a; };
     function render() {
       const s = slides[i], box = $('#p-slide');
-      box.className = s.cover || s.end || s.act != null ? 'cover' : '';
-      $('#p-count').textContent = s.cover ? 'Générique' : s.end ? 'Fin' : `${actLabel(ACTS[actIdxOf(i)])} · ${String(i + 1).padStart(2, '0')} / ${slides.length}`;
+      box.className = s.cover || s.end || s.act != null || s.intro ? 'cover' : '';
+      $('#p-count').textContent = s.cover ? 'Générique' : s.end ? 'Fin' : s.intro ? `Avant-propos · ${String(i + 1).padStart(2, '0')} / ${slides.length}` : `${actLabel(ACTS[actIdxOf(i)])} · ${String(i + 1).padStart(2, '0')} / ${slides.length}`;
       $('#p-strip').innerHTML = slides.map((x, k) => `<button class="${k === i ? 'on' : ''} ${x.act != null ? 'act' : ''}" data-k="${k}" aria-label="Diapositive ${k + 1}"></button>`).join('');
       $('#p-strip').querySelectorAll('button').forEach(b => b.onclick = () => { i = +b.dataset.k; render(); });
       const pres = $('#present'); pres.classList.remove('curtain-in'); void pres.offsetWidth;
@@ -323,6 +357,7 @@
           <div><b>${nf(M.length)}</b><span>films</span></div><div><b>4</b><span>actes</span></div><div><b>${DOS.D.length}</b><span>dossiers</span></div><div><b>6</b><span>sources réelles</span></div></div></div>`;
         return;
       }
+      if (s.intro) { box.innerHTML = INTRO[s.intro](); return; }
       if (s.act != null) {
         const a = ACTS[s.act];
         box.innerHTML = `<div><div class="p-actn">${actLabel(a)}</div><h1 class="p-acttitle">${a.name}</h1><p class="p-sub">${a.q}</p>
