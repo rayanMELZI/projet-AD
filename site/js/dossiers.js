@@ -1028,7 +1028,7 @@
       return `<select data-ctrl="${ct.k}" data-card="${i}">${opts.map(o => `<option value="${esc(o[0])}" ${o[0] === v ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
     }).join('');
     return `<article class="card ${ch.w === 2 ? 'w2' : ''}" id="card-${i}">
-      <div class="card-h"><div><div class="card-n">${d.num}.${String(i + 1).padStart(2, '0')}</div><h3>${ch.t}</h3>${ch.sub ? `<p class="sub">${ch.sub}</p>` : ''}</div><div class="ctrls">${ctrls}</div></div>
+      <div class="card-h"><div><div class="card-n">${d.num}.${String(i + 1).padStart(2, '0')}</div><h3>${ch.t}</h3>${ch.sub ? `<p class="sub">${ch.sub}</p>` : ''}${ch.read ? `<p class="read"><b>Comment lire :</b> ${ch.read}</p>` : ''}</div><div class="ctrls">${ctrls}</div></div>
       <div class="${ch.html ? 'htmlbox' : 'chart ' + (ch.h || '')}" id="chart-${i}"></div>
       <div class="insight" id="ins-${i}" hidden></div></article>`;
   }
@@ -1058,7 +1058,7 @@
     const M = state.M;
     body.innerHTML = `<div class="d-k">DOSSIER ${d.num} / ${String(D.length).padStart(2, '0')} · ${nf(M.length)} FILMS DANS LA SÉLECTION</div>
       <h1 class="d-title">${d.title}</h1><p class="d-q">${d.q}</p><p class="d-intro">${d.intro}</p>
-      ${kpisHTML(d, M)}${d.warn ? `<div class="warn">${d.warn}</div>` : ''}
+      ${kpisHTML(d, M)}${d.verdict ? `<div class="d-verdict"><div class="d-verdict-k">Verdict</div><p>${d.verdict}</p>${d.caution !== false ? `<p class="d-caution"><b>Corrélation ≠ causalité.</b> ${d.caution || 'Ces résultats décrivent des <i>associations</i> observées dans les données, pas des liens de cause à effet : un troisième facteur (budget marketing, studio, date de sortie…) peut expliquer les deux variables à la fois.'}</p>` : ''}</div>` : ''}${d.warn ? `<div class="warn">${d.warn}</div>` : ''}
       <div class="cards">${d.charts.map((ch, i) => cardHTML(d, ch, i)).join('')}</div>`;
     body.querySelectorAll('select[data-ctrl]').forEach(s => s.onchange = () => {
       ctrlVals[`${d.key}.${s.dataset.card}.${s.dataset.ctrl}`] = s.value; renderCard(d, +s.dataset.card, state.M);

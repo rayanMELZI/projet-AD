@@ -13,7 +13,17 @@ from dash import Dash, Input, Output, dash_table, dcc, html
 import analysis as A
 
 NUM = A.NUM_VARS
-TEMPLATE = "plotly_white"
+# thème « salle de cinéma » (mêmes couleurs que le site)
+import plotly.io as pio
+CINE = ["#e8b64c", "#4fc3d9", "#ff8a3d", "#b58cff", "#9ad36a", "#4f9dff", "#ff5468", "#d8b98a", "#f5d78e", "#c76b7e"]
+pio.templates["cinema"] = go.layout.Template(layout=go.Layout(
+    paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)", colorway=CINE,
+    font=dict(family="DM Sans, Helvetica, Arial, sans-serif", color="#d8cab3", size=12),
+    xaxis=dict(gridcolor="#2e161b", zerolinecolor="#46232a", linecolor="#46232a"),
+    yaxis=dict(gridcolor="#2e161b", zerolinecolor="#46232a", linecolor="#46232a"),
+    legend=dict(bgcolor="rgba(0,0,0,0)"), hoverlabel=dict(bgcolor="#2a1218", bordercolor="#e8b64c", font_color="#f4ead5"),
+    coloraxis=dict(colorscale=[[0, "#4f9dff"], [0.5, "#2a1519"], [1, "#ff8a3d"]])))
+TEMPLATE = "cinema"
 GENRES = ["Tous"] + A.load_clean()["genre_main"].value_counts().head(10).index.tolist()
 
 app = Dash(__name__, title="CINÉMA 360 — Rapport", suppress_callback_exceptions=False)
@@ -28,9 +38,11 @@ def card(title, *children, note=None):
 def table(df, page=10):
     return dash_table.DataTable(
         data=df.to_dict("records"), columns=[{"name": str(c), "id": str(c)} for c in df.columns], page_size=page,
-        style_table={"overflowX": "auto"}, style_cell={"fontFamily": "inherit", "fontSize": 13, "padding": "4px 8px",
+        style_table={"overflowX": "auto"}, style_cell={"fontFamily": "DM Sans, sans-serif", "fontSize": 13, "padding": "4px 8px",
                                                        "maxWidth": 380, "whiteSpace": "normal", "textAlign": "left"},
-        style_header={"fontWeight": 600, "backgroundColor": "#f2f2f2"})
+        style_header={"fontWeight": 600, "backgroundColor": "#2a1218", "color": "#f5d78e", "border": "1px solid #46232a",
+                      "fontFamily": "DM Mono, monospace", "fontSize": 11, "textTransform": "uppercase"},
+        style_data={"backgroundColor": "#1f0d12", "color": "#f4ead5", "border": "1px solid #2e161b"})
 
 
 def ctrl(label, comp):
@@ -47,9 +59,9 @@ def graph_fig(G, pos, color, title="", hover=None, size=None):
     for a, b in G.edges():
         ex += [pos[a][0], pos[b][0], None]; ey += [pos[a][1], pos[b][1], None]
     nodes = list(G)
-    fig = go.Figure([go.Scattergl(x=ex, y=ey, mode="lines", line=dict(width=.4, color="#bbb"), hoverinfo="skip"),
+    fig = go.Figure([go.Scattergl(x=ex, y=ey, mode="lines", line=dict(width=.4, color="rgba(160,120,120,.25)"), hoverinfo="skip"),
                      go.Scattergl(x=[pos[n][0] for n in nodes], y=[pos[n][1] for n in nodes], mode="markers",
-                                  marker=dict(size=size or 6, color=color, colorscale="Turbo", line=dict(width=.4, color="white")),
+                                  marker=dict(size=size or 6, color=color, colorscale=[[0, "#3a1d22"], [0.5, "#b8862e"], [1, "#f5d78e"]], line=dict(width=0)),
                                   text=hover or nodes, hoverinfo="text")])
     fig.update_layout(template=TEMPLATE, title=title, showlegend=False, height=560, margin=dict(l=0, r=0, t=40, b=0),
                       xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor="x"))
@@ -141,7 +153,8 @@ def tab_network():
                        ctrl("Résolution Louvain", dcc.Slider(id="nw-res", min=.3, max=3, step=.1, value=1, marks=None,
                                                              tooltip={"placement": "bottom"})),
                        ctrl("Couleur des nœuds", dd("nw-color", {"comm": "Communauté Louvain", "deg": "Degré",
-                                                                  "btw": "Intermédiarité"}, "comm"))], className="row")),
+                                                                  "btw": "Intermédiarité (betweenness)", "clo": "Proximité (closeness)",
+                                                                  "pr": "PageRank", "cc": "Clustering local"}, "comm"))], className="row")),
         html.Div([html.Div(card("Propriétés du réseau", html.Div(id="nw-stats")), className="col1"),
                   html.Div(card("Visualisation (spring layout)", dcc.Graph(id="nw-graph")), className="col2")],
                  className="row"),
@@ -191,6 +204,22 @@ def tab_method():
              "perplexité variable, ACP 50D -> t-SNE, similarité cosinus -> graphe networkx"),
             ("Dashboard (TP Dash)", "application Dash à onglets avec callbacks interactifs")]
     return html.Div([card("TPs appliqués", table(pd.DataFrame(rows, columns=["TP", "Techniques utilisées"]), 10)),
+                     card("Lire une p-value", html.Ul([
+                         html.Li("Un test part d'une hypothèse nulle H0 (par exemple « aucune association entre budget et "
+                                 "note »). La p-value est la probabilité d'observer un résultat au moins aussi marqué si H0 "
+                                 "était vraie ; si p < 0,05, on rejette H0 au seuil de 5 %."),
+                         html.Li("La p-value ne mesure pas la force d'un effet : avec 5 879 films, une corrélation très faible "
+                                 "devient significative. On lit toujours le coefficient (ρ, r) en plus de p."),
+                         html.Li("Exemples : budget × note, ρ = −0,04 et p = 0,14 (non significatif) ; budget × recettes, "
+                                 "ρ = 0,79 et p < 0,001.")])),
+                     card("Corrélation ≠ causalité", html.Ul([
+                         html.Li("Facteur de confusion : un gros budget va avec un gros marketing et une sortie mondiale, "
+                                 "qui expliquent peut-être les recettes."),
+                         html.Li("Causalité inverse : un succès attire des vues Wikipédia et des votes autant que l'inverse."),
+                         html.Li("Biais de sélection : seuls les films avec au moins 20 000 votes IMDb sont inclus, et les "
+                                 "budgets sont surtout connus pour les grosses productions."),
+                         html.Li("Toutes nos conclusions sont donc des associations ; établir une causalité demanderait une "
+                                 "expérience contrôlée ou une méthode causale dédiée.")])),
                      card("Limites", html.Ul([
                          html.Li("Budget et recettes ne sont connus que pour environ un tiers des films : l'échantillon "
                                  "financier est biaisé vers les grosses productions."),
@@ -255,7 +284,7 @@ def explore_dist(var, bins, genre):
     x = A.load_clean()[var].dropna()
     fig = go.Figure([go.Histogram(x=x, nbinsx=bins, name="données", histnorm="probability density", opacity=.75),
                      go.Histogram(x=A.normal_bootstrap(var), nbinsx=bins, name="loi normale simulée",
-                                  histnorm="probability density", opacity=.45, marker_color="grey")])
+                                  histnorm="probability density", opacity=.45, marker_color="#4fc3d9")])
     fig.update_layout(template=TEMPLATE, barmode="overlay", xaxis_title=NUM[var], height=380, margin=dict(t=20))
     sw = A.shapiro(var, genre)
     verdict = "on rejette la normalité" if sw["p"] < 0.05 else "on ne peut pas rejeter la normalité"
@@ -267,7 +296,10 @@ def explore_dist(var, bins, genre):
 @app.callback(Output("ex-corr", "figure"), Input("ex-method", "value"))
 def explore_corr(method):
     c = A.correlations(method)
+    P, N = A.corr_pvalues(method)
     fig = px.imshow(c, text_auto=".2f", color_continuous_scale="RdBu_r", zmin=-1, zmax=1, aspect="auto")
+    fig.update_traces(customdata=np.dstack([P, N]),
+                      hovertemplate="%{y} × %{x}<br>coefficient %{z:.2f}<br>p = %{customdata[0]:.1e} · n = %{customdata[1]}<extra></extra>")
     fig.update_layout(template=TEMPLATE, height=520, margin=dict(t=20))
     return fig
 
@@ -279,8 +311,12 @@ def explore_scatter(x, y, c):
     fig = px.scatter(d, x=x, y=y, color=c, hover_name="title", opacity=.6, labels=NUM, template=TEMPLATE,
                      hover_data=["year", "director"])
     fig.update_layout(height=480, margin=dict(t=20))
-    p, s = d[x].corr(d[y]), d[x].corr(d[y], method="spearman")
-    return fig, f"n = {len(d)} · Pearson r = {p:.2f} · Spearman ρ = {s:.2f}"
+    from scipy import stats as st
+    (p, pp), (s, ps) = st.pearsonr(d[x], d[y]), st.spearmanr(d[x], d[y])
+    fp = lambda v: "p < 0,001" if v < 1e-3 else f"p = {v:.3f}"
+    sig = "significative" if ps < 0.05 else "non significative"
+    return fig, (f"n = {len(d)} · Pearson r = {p:.2f} ({fp(pp)}) · Spearman ρ = {s:.2f} ({fp(ps)}) → association {sig} au seuil "
+                 f"de 5 %. Rappel : une corrélation, même significative, ne prouve pas qu'une variable cause l'autre.")
 
 
 # ================================================================ callbacks — clustering
@@ -304,9 +340,9 @@ def clustering_elbow(cols, scale):
     if not cols or len(cols) < 2:
         return go.Figure()
     e = A.elbow(cols, scale == "yes")
-    fig = go.Figure([go.Bar(x=e["k"], y=e["inertie"], name="inertie", marker_color="#9db4d8"),
+    fig = go.Figure([go.Bar(x=e["k"], y=e["inertie"], name="inertie", marker_color="#5e0f1e"),
                      go.Scatter(x=e["k"], y=e["silhouette"], name="silhouette", yaxis="y2", mode="lines+markers",
-                                line_color="#d9534f")])
+                                line_color="#e8b64c")])
     fig.update_layout(template=TEMPLATE, height=460, margin=dict(t=20), xaxis_title="k",
                       yaxis=dict(title="inertie intra-cluster"),
                       yaxis2=dict(title="silhouette", overlaying="y", side="right"), legend=dict(orientation="h"))
@@ -332,13 +368,14 @@ def network(min_films, res, color_by):
               "Le réseau ne présente pas clairement les propriétés d'un petit monde.")
     pos = A.layout(G)
     deg = dict(G.degree())
-    btw = dict(zip(cent["acteur"], cent["intermédiarité"]))
-    color = [part[n] for n in G] if color_by == "comm" else [deg[n] for n in G] if color_by == "deg" else [btw[n] for n in G]
+    COLS = {"deg": "degré", "btw": "intermédiarité", "clo": "proximité", "pr": "pagerank", "cc": "clustering local"}
+    metric = dict(zip(cent["acteur"], cent[COLS.get(color_by, "degré")]))
+    color = [CINE[part[n] % len(CINE)] for n in G] if color_by == "comm" else [metric[n] for n in G]
     hover = [f"{n}<br>{G.nodes[n]['films']} films · degré {deg[n]} · communauté {part[n]}" for n in G]
     fig = graph_fig(G, pos, color, hover=hover, size=[4 + np.sqrt(deg[n]) * 1.5 for n in G])
     dfig = px.histogram(x=list(deg.values()), nbins=40, template=TEMPLATE, labels={"x": "degré"}, log_y=True)
     dfig.update_layout(height=360, margin=dict(t=20), yaxis_title="nombre d'acteurs (échelle log)")
-    c = cent.round(4)
+    c = cent.round(4)[["acteur", "films", "degré", "intermédiarité", "proximité", "pagerank", "clustering local"]]
     cent_div = html.Div([html.H4("Plus connectés"), table(c.head(20), 10),
                          html.H4("Moins connectés"), table(c.tail(20).iloc[::-1], 10)])
     comm_rows = [{"communauté": i, "taille": len(cm),
@@ -376,7 +413,7 @@ def transfo_graph(th):
         return go.Figure(), "Aucun lien à ce seuil."
     part, Q, comms = A.louvain(G)
     pos = A.layout(G)
-    fig = graph_fig(G, pos, [part[n] for n in G], hover=[f"{n} ({G.nodes[n]['genre']})" for n in G])
+    fig = graph_fig(G, pos, [CINE[part[n] % len(CINE)] for n in G], hover=[f"{n} ({G.nodes[n]['genre']})" for n in G])
     txt = (f"{G.number_of_nodes()} films reliés, {G.number_of_edges()} liens, "
            f"{nx.number_connected_components(G)} composantes, {len(comms)} communautés Louvain (modularité {Q:.2f}).")
     return fig, txt

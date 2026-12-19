@@ -533,3 +533,14 @@ input[type=range] { width: 100%; accent-color: var(--gold); height: 20px; margin
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ---------- verdict de dossier, aide à la lecture (ajout) ---------- */
+.d-verdict { max-width: 900px; margin: 18px 0 6px; padding: 14px 18px 12px; border-radius: 14px; border: 1px solid var(--gold-d);
+  background: radial-gradient(500px 160px at 0% 0%, rgba(138,26,44,.45), transparent 70%), var(--bg2); }
+.d-verdict-k { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); margin-bottom: 6px; }
+.d-verdict p { margin: 0 0 8px; color: var(--ink); font-size: 14.5px; line-height: 1.6; }
+.d-verdict b { color: var(--gold2); }
+.d-verdict .d-caution { color: var(--muted); font-size: 12.5px; margin: 6px 0 0; padding-top: 8px; border-top: 1px dashed var(--line2); }
+.d-verdict .d-caution b { color: var(--orange); }
+.card .read { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 4px 0 0; max-width: 720px; }
+.card .read b { color: var(--ink2); font-weight: 600; }

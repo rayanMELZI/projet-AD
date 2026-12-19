@@ -105,6 +105,20 @@ def shapiro(col: str, group: str | None = None, n_max=5000):
     return {"n": len(x), "W": w, "p": p}
 
 
+def corr_pvalues(method: str, cols=None):
+    """p-value de chaque corrélation (H0 : pas d'association) et nombre de films utilisés, paire par paire."""
+    cols = cols or list(NUM_VARS)
+    df, f = load_clean(), (stats.spearmanr if method == "spearman" else stats.pearsonr)
+    P = np.ones((len(cols), len(cols))); N = np.zeros((len(cols), len(cols)), int)
+    for i, a in enumerate(cols):
+        for j, b in enumerate(cols):
+            d = df[[a, b]].dropna()
+            N[i, j] = len(d)
+            if i != j and len(d) > 3:
+                P[i, j] = f(d[a], d[b])[1]
+    return P, N
+
+
 def correlations(method: str, cols=None) -> pd.DataFrame:
     cols = cols or list(NUM_VARS)
     return load_clean()[cols].corr(method=method).rename(index=NUM_VARS, columns=NUM_VARS)
@@ -216,8 +230,11 @@ def centralities(G: nx.Graph, top=20):
     deg = dict(G.degree())
     btw = nx.betweenness_centrality(G, k=min(300, len(G)), seed=SEED)
     pr = nx.pagerank(G)
+    clo = nx.closeness_centrality(G)
+    cc = nx.clustering(G)
     t = pd.DataFrame({"acteur": list(deg), "degré": list(deg.values()),
-                      "intermédiarité": [btw[a] for a in deg], "pagerank": [pr[a] for a in deg],
+                      "intermédiarité": [btw[a] for a in deg], "proximité": [clo[a] for a in deg],
+                      "pagerank": [pr[a] for a in deg], "clustering local": [cc[a] for a in deg],
                       "films": [G.nodes[a]["films"] for a in deg]})
     return t.sort_values("degré", ascending=False)
 

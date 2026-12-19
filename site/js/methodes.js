@@ -53,12 +53,28 @@
       { t: 'Matrice de corrélation', sub: 'Calculée avec pandas DataFrame.corr.', w: 2,
         ctrls: [{ k: 'm', opts: [['spearman', 'Spearman (rangs)'], ['pearson', 'Pearson (linéaire)']] }],
         render(el, c) {
-          const m = c.m || 'spearman', Z = EX.corr[m], L = VK.map(v => EX.vars[v]);
-          plot(el, [{ type: 'heatmap', z: Z, x: L, y: L, zmin: -1, zmax: 1, zmid: 0, colorscale: [[0, '#4f9dff'], [0.5, '#2a1519'], [1, '#ff8a3d']], text: Z.map(r => r.map(v => f2(v))), texttemplate: '%{text}', textfont: { family: C.MONO, size: 10 }, showscale: false, hovertemplate: '%{y} × %{x} : %{z:.2f}<extra></extra>' }],
+          const m = c.m || 'spearman', Z = EX.corr[m], PV = EX.corr_p[m], NN = EX.corr_n, L = VK.map(v => EX.vars[v]);
+          const txt = Z.map((r, i) => r.map((v, j) => i === j ? '1' : f2(v) + (PV[i][j] >= 0.05 ? '<br>ns' : '')));
+          const cd = Z.map((r, i) => r.map((_, j) => [i === j ? '—' : pfmt(PV[i][j]), nf(NN[i][j])]));
+          plot(el, [{ type: 'heatmap', z: Z, x: L, y: L, zmin: -1, zmax: 1, zmid: 0, colorscale: [[0, '#4f9dff'], [0.5, '#2a1519'], [1, '#ff8a3d']], text: txt, customdata: cd, texttemplate: '%{text}', textfont: { family: C.MONO, size: 10 }, showscale: false, hovertemplate: '%{y} × %{x}<br>coefficient %{z:.2f}<br>%{customdata[0]} · n = %{customdata[1]}<extra></extra>' }],
             { yaxis: { autorange: 'reversed' }, margin: { l: 190, r: 10, t: 10, b: 120 } });
           const P = EX.corr.pearson, S = EX.corr.spearman; let best = null;
           VK.forEach((_, i) => VK.forEach((_, j) => { if (j > i) { const d = Math.abs(P[i][j] - S[i][j]); if (!best || d > best[0]) best = [d, i, j]; } }));
-          return `Plus grand écart Pearson / Spearman : <b>${L[best[1]]} × ${L[best[2]]}</b> (${f2(P[best[1]][best[2]])} contre ${f2(S[best[1]][best[2]])}) : relation monotone mais non linéaire, ou présence de valeurs extrêmes.`;
+          const ns = []; VK.forEach((_, i) => VK.forEach((_, j) => { if (j > i && PV[i][j] >= 0.05) ns.push(`${L[i]} × ${L[j]}`); }));
+          return `« ns » = non significatif (p ≥ 0,05) : ${ns.length ? ns.slice(0, 4).join(' ; ') + (ns.length > 4 ? '…' : '') : 'aucune paire'}. Toutes les autres corrélations sont significatives, mais <b>significatif ne veut pas dire fort</b> : avec des milliers de films, une corrélation de 0,05 peut avoir p &lt; 0,05. Plus grand écart Pearson / Spearman : <b>${L[best[1]]} × ${L[best[2]]}</b> (${f2(P[best[1]][best[2]])} contre ${f2(S[best[1]][best[2]])}) : relation monotone mais non linéaire, ou présence de valeurs extrêmes.`;
+        } },
+      { t: 'Lire une p-value, et pourquoi corrélation ≠ causalité', sub: 'Les deux précautions à garder en tête pour tout le site.', w: 2, html: true,
+        render(el) {
+          el.innerHTML = `<div class="prose"><h3>La p-value</h3><p>Un test part d'une hypothèse « nulle » (H0) : par exemple « il n'y a aucune association entre budget et note ». La <b>p-value</b> est la probabilité d'observer un résultat au moins aussi marqué que le nôtre <i>si H0 était vraie</i>. Si p &lt; 0,05, on rejette H0 au seuil de 5 % : le résultat est dit <b>significatif</b>.</p>
+            <ul><li>Une p-value ne mesure pas la <b>force</b> d'un effet : avec 5 879 films, même une corrélation très faible devient significative. On regarde donc toujours le coefficient (ρ, r) en plus de p.</li>
+            <li>Une p-value élevée ne prouve pas l'absence d'effet : elle dit seulement que les données ne permettent pas de conclure.</li>
+            <li>Exemples sur nos données : budget × note, ρ = −0,04 et p = 0,14 (non significatif) ; budget × recettes, ρ = 0,79 et p &lt; 0,001 (forte et significative).</li></ul>
+            <h3>Corrélation ≠ causalité</h3><p>Une corrélation dit que deux variables varient ensemble, pas que l'une provoque l'autre. Trois pièges :</p>
+            <ul><li><b>Facteur de confusion</b> : un gros budget s'accompagne souvent d'un gros budget marketing et d'une sortie mondiale. Ce sont peut-être eux qui font les recettes.</li>
+            <li><b>Causalité inverse</b> : un film qui marche attire des vues Wikipédia, autant que les vues l'aident à marcher.</li>
+            <li><b>Biais de sélection</b> : nous n'avons que des films avec au moins 20 000 votes IMDb, et des budgets connus surtout pour les grosses productions.</li></ul>
+            <p>Établir une causalité demanderait une expérience contrôlée ou une méthode causale dédiée, hors du cadre de ce projet. Toutes nos conclusions sont donc des <b>associations</b>.</p></div>`;
+          return '';
         } },
       { t: 'Scores recodés à la main', sub: 'Variance, covariance, Pearson et Spearman écrits en Python, comparés à pandas / numpy (note × log votes).', html: true,
         render(el) {
@@ -89,17 +105,20 @@
     kpis: () => [[nf(ST['Nœuds']), 'acteurs'], [nf(ST['Liens']), 'liens'], [f2(ST['Distance moyenne (LCC)'], 1), 'distance moyenne', 1], [f2(ST['Transitivité (clustering)'], 3), 'transitivité'], [NW.louvain['1.0'].n, 'communautés (Louvain)']],
     charts: [
       { t: 'Le réseau des co-vedettes', sub: 'Disposition spring layout (networkx). Taille = degré.', w: 2, h: 'tall',
-        ctrls: [{ k: 'col', opts: [['1.0', 'Communautés (résolution 1)'], ['0.5', 'Communautés (résolution 0,5)'], ['2.0', 'Communautés (résolution 2)'], ['deg', 'Degré'], ['btw', 'Intermédiarité']] }],
+        ctrls: [{ k: 'col', opts: [['1.0', 'Communautés (résolution 1)'], ['0.5', 'Communautés (résolution 0,5)'], ['2.0', 'Communautés (résolution 2)'], ['deg', 'Degré'], ['btw', 'Intermédiarité (betweenness)'], ['clo', 'Proximité (closeness)'], ['pr', 'PageRank'], ['cc', 'Clustering local']] }],
         render(el, c) {
           const col = c.col || '1.0', N = NW.nodes, ex = [], ey = [];
           NW.edges.forEach(([a, b]) => { ex.push(N[a].x, N[b].x, null); ey.push(N[a].y, N[b].y, null); });
           const isC = col.includes('.');
-          const color = isC ? NW.louvain[col].part.map(COM) : N.map(n => col === 'deg' ? n.deg : n.btw);
+          const color = isC ? NW.louvain[col].part.map(COM) : N.map(n => n[col]);
           plot(el, [{ type: 'scattergl', x: ex, y: ey, mode: 'lines', line: { color: 'rgba(160,120,120,.18)', width: .5 }, hoverinfo: 'skip' },
             { type: 'scattergl', x: N.map(n => n.x), y: N.map(n => n.y), mode: 'markers', text: N.map((n, i) => `<b>${esc(n.id)}</b><br>${n.films} films · degré ${n.deg}` + (isC ? ` · communauté ${NW.louvain[col].part[i]}` : '')), hoverinfo: 'text',
               marker: Object.assign({ size: N.map(n => 3 + Math.sqrt(n.deg) * 1.3), color, line: { width: 0 } }, isC ? {} : { colorscale: [[0, '#3a1d22'], [0.5, '#b8862e'], [1, '#f5d78e']], showscale: true, colorbar: { thickness: 8, outlinewidth: 0 } }) }],
             { showlegend: false, xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, margin: { l: 0, r: 0, t: 0, b: 0 } });
-          return isC ? `Louvain (résolution ${col.replace('.', ',')}) : <b class="ac">${NW.louvain[col].n}</b> communautés, modularité ${f2(NW.louvain[col].modularity, 3)}. Une résolution plus élevée découpe le réseau en communautés plus petites.` : 'Les acteurs centraux relient plusieurs « familles » de films.';
+          const MET = { deg: 'le nombre de partenaires d\'affiche', btw: 'la part des plus courts chemins qui passent par l\'acteur (rôle de pont)', clo: 'la proximité moyenne avec tous les autres acteurs (position au cœur du réseau)', pr: 'l\'importance de l\'acteur, pondérée par celle de ses partenaires', cc: 'la part des partenaires d\'un acteur qui ont aussi joué ensemble' };
+          if (isC) return `Louvain (résolution ${col.replace('.', ',')}) : <b class="ac">${NW.louvain[col].n}</b> communautés, modularité ${f2(NW.louvain[col].modularity, 3)}. Une résolution plus élevée découpe le réseau en communautés plus petites.`;
+          const top = [...N].sort((a, b) => b[col] - a[col]).slice(0, 3).map(n => esc(n.id)).join(', ');
+          return `Couleur claire = valeur élevée. Cette métrique mesure ${MET[col]}. En tête : <b>${top}</b>.`;
         } },
       { t: 'Propriétés du réseau et petit monde', sub: 'Comparaison avec un graphe aléatoire de même taille (nx.gnm_random_graph).', html: true,
         render(el) {
@@ -118,12 +137,16 @@
           return `Degré moyen ${f2(mean, 1)}. Distribution très hétérogène : beaucoup d'acteurs ont peu de partenaires, quelques « hubs » en ont plus de 60.`;
         } },
       { t: 'Centralités', sub: 'Les 20 acteurs les plus et les moins centraux.', html: true,
-        ctrls: [{ k: 'm', opts: [['deg', 'Degré'], ['btw', 'Intermédiarité'], ['pr', 'PageRank']] }],
+        ctrls: [{ k: 'm', opts: [['deg', 'Degré'], ['btw', 'Intermédiarité'], ['clo', 'Proximité'], ['pr', 'PageRank'], ['cc', 'Clustering local']] }],
         render(el, c) {
           const m = c.m || 'deg', s = [...NW.nodes].sort((a, b) => b[m] - a[m]);
-          const row = n => [esc(n.id), nf(n.films), n.deg, f2(n.btw, 4), f2(n.pr, 4)];
-          el.innerHTML = `<h4>Les plus centraux</h4>${tbl(['Acteur', 'Films', 'Degré', 'Intermédiarité', 'PageRank'], s.slice(0, 20).map(row))}<h4>Les moins centraux</h4>${tbl(['Acteur', 'Films', 'Degré', 'Intermédiarité', 'PageRank'], s.slice(-20).reverse().map(row))}`;
-          return 'Un acteur peut avoir une forte intermédiarité malgré un degré modeste s\'il fait le pont entre deux communautés.';
+          const H = ['Acteur', 'Films', 'Degré', 'Intermédiarité', 'Proximité', 'PageRank', 'Clustering'];
+          const row = n => [esc(n.id), nf(n.films), n.deg, f2(n.btw, 4), f2(n.clo, 3), f2(n.pr, 4), f2(n.cc, 2)];
+          el.innerHTML = `<h4>Les plus élevés</h4>${tbl(H, s.slice(0, 20).map(row))}<h4>Les plus faibles</h4>${tbl(H, s.slice(-20).reverse().map(row))}`;
+          // pont : forte intermédiarité malgré un degré modeste (question du TP Gephi)
+          const medDeg = [...NW.nodes].map(n => n.deg).sort((a, b) => a - b)[Math.floor(NW.nodes.length / 2)];
+          const bridge = [...NW.nodes].filter(n => n.deg <= medDeg).sort((a, b) => b.btw - a.btw)[0];
+          return `Les métriques ne disent pas la même chose. Exemple : <b>${esc(bridge.id)}</b> n'a que ${bridge.deg} partenaires (degré inférieur ou égal à la médiane) mais une intermédiarité élevée (${f2(bridge.btw, 4)}) : il fait le <b>pont</b> entre des groupes qui, sinon, seraient éloignés. À l'inverse, un clustering local élevé signale un acteur dont les partenaires jouent tous ensemble (un « clan »).`;
         } },
       { t: 'Communautés détectées (Louvain)', sub: 'Taille et acteurs les plus connectés de chaque communauté.', w: 2, html: true,
         ctrls: [{ k: 'r', opts: [['1.0', 'Résolution 1'], ['0.5', 'Résolution 0,5'], ['2.0', 'Résolution 2']] }],
