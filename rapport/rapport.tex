@@ -23,6 +23,7 @@
 \usepackage{multicol}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta,shapes.geometric}
+\tcbuselibrary{raster}
 \usepackage{needspace}
 \usepackage{etoolbox}
 \pretocmd{\section}{\Needspace{7\baselineskip}}{}{}
@@ -869,75 +870,104 @@ relations restent des associations, qui appellent des données plus riches (mark
 \clearpage
 \appendix
 \section{Reproduire les résultats}
-Tout part du dépôt GitHub, qui contient le code, les données déjà collectées et ce rapport.
+Tout part du dépôt GitHub (branche principale \code{main}), qui contient le code, les données déjà collectées et ce rapport.
+Nous conseillons de commencer par le site, qui s'ouvre sans rien installer ; les deux applications Dash demandent les étapes ci-dessous.
 
-\textbf{Ce qu'il faut installer avant.} \code{git}, puis \emph{au choix} Python ou \code{uv} :
+\subsection*{0. À installer une fois}
 \begin{itemize}[leftmargin=5mm,itemsep=1pt,topsep=2pt]
 \item \textbf{git} : \url{https://git-scm.com/downloads} (déjà présent sur macOS et la plupart des Linux).
-\item \textbf{Python 3.10 ou plus récent} : \url{https://www.python.org/downloads/} (sous Windows, cocher \og Add python.exe to PATH\fg{}).
-\item \textbf{ou uv}, plus simple : il installe lui-même la bonne version de Python et les bibliothèques. Guide officiel :
-\url{https://docs.astral.sh/uv/getting-started/installation/}. En une ligne :
-\code{curl -LsSf https://astral.sh/uv/install.sh | sh} (macOS, Linux) ou
-\code{powershell -c "irm https://astral.sh/uv/install.ps1 | iex"} (Windows).
+\item \textbf{Python 3.10 ou plus} : \url{https://www.python.org/downloads/} (sous Windows, cocher \og Add python.exe to PATH\fg{}),
+\textbf{ou uv}, plus simple, qui installe lui-même Python : \url{https://docs.astral.sh/uv/getting-started/installation/}.
 \end{itemize}
-Pour vérifier : \code{git --version}, puis \code{python3 --version} ou \code{uv --version}.
+Selon l'installation, la commande s'appelle \code{python3} (macOS, Linux) ou \code{python} (Windows, Anaconda) : si l'une est
+introuvable, utilisez l'autre. Une fois l'environnement activé, \code{python} suffit partout.
 
-\textbf{\code{python} ou \code{python3} ?} Selon l'installation, la commande s'appelle \code{python3} (macOS, Linux) ou \code{python}
-(Windows, Anaconda). Si \code{python3} est introuvable, remplacez-la par \code{python} dans les commandes ci-dessous, à condition que
-\code{python --version} affiche bien 3.10 ou plus. Une fois l'environnement \code{.venv} activé, \code{python} suffit partout.
-
-On récupère ensuite la branche principale \code{main}, qui contient la version rendue :
+\subsection*{1. Préparer le projet (une seule fois, dans un premier terminal)}
+\begin{tcolorbox}[enhanced,colback=creme,colframe=or,boxrule=.8pt,arc=3pt,left=8pt,right=8pt,top=6pt,bottom=6pt,
+  fonttitle=\sffamily\bfseries\small,coltitle=bordeaux,colbacktitle=creme,attach boxed title to top left={yshift=-2.2mm,xshift=4mm},
+  boxed title style={colframe=or,boxrule=.6pt,arc=2pt},title={La plus simple}]
+\textbf{Version 1, recommandée : avec uv.} Rien à activer, uv installe lui-même la bonne version de Python et les bibliothèques.
 \begin{lecture}
 \ttfamily\small
 git clone https://github.com/rayanMELZI/projet-AD.git\\
-cd projet-AD
+cd projet-AD\\
+uv sync
 \end{lecture}
-Puis, avec \code{pip} :
+Ensuite, chaque commande Python se lance précédée de \code{uv run} (par exemple \code{uv run python dashboard/app.py}).
+\end{tcolorbox}
+
+\noindent\textbf{Version 2 : avec pip}, si vous n'utilisez pas uv.
 \begin{lecture}
 \ttfamily\small
-python3 -m venv .venv \quad \# ou : python -m venv .venv\\
-source .venv/bin/activate \quad \# macOS, Linux (Windows : voir ci-dessous)\\
-pip install -r requirements.txt\\
-python scripts/compute\_analyses.py \quad \# analyses des TPs -> data/analyses.js\\
-python dashboard/app.py \quad\quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
-python dashboard/site\_dash/app.py \quad \# le site en Dash -> http://127.0.0.1:8051\\
-open index.html \quad\quad\quad\quad\quad\quad\quad \# site (macOS ; Windows : start index.html)\\
-cd rapport \&\& python figures.py \&\& latexmk -pdf rapport.tex \quad \# ce document
+git clone https://github.com/rayanMELZI/projet-AD.git\\
+cd projet-AD\\
+python3 -m venv .venv \quad\quad\quad \# ou : python -m venv .venv\\
+\textit{activer l'environnement (voir le tableau)}\\
+pip install -r requirements.txt
 \end{lecture}
-\textbf{Activer l'environnement : \code{bin} ou \code{Scripts} ?} Sous Windows, le dossier s'appelle \code{Scripts} et non \code{bin} :
 \begin{center}\small
 \begin{tabular}{ll}
 \toprule
-Système / terminal & Commande d'activation \\
+Système / terminal & Activer l'environnement \\
 \midrule
 macOS, Linux & \code{source .venv/bin/activate} \\
+Windows, PowerShell (et terminal de VS Code) & \code{.venv\textbackslash Scripts\textbackslash Activate.ps1} \\
+Windows, invite de commandes (cmd) & \code{.venv\textbackslash Scripts\textbackslash activate.bat} \\
 Windows, Git Bash & \code{source .venv/Scripts/activate} \\
-Windows, PowerShell & \code{.venv\textbackslash Scripts\textbackslash Activate.ps1} \\
-Windows, invite de commandes & \code{.venv\textbackslash Scripts\textbackslash activate.bat} \\
 \bottomrule
 \end{tabular}
 \end{center}
-Si PowerShell refuse d'exécuter le script : \code{Set-ExecutionPolicy -Scope CurrentUser RemoteSigned}, une seule fois. Avec \code{uv}, rien à activer.
+Si PowerShell refuse d'activer : \code{Set-ExecutionPolicy -Scope CurrentUser RemoteSigned}, une fois.
 
-Ou, plus simplement, avec \code{uv} grâce au fichier \code{pyproject.toml} du dépôt :
-\begin{lecture}
-\ttfamily\small
-uv sync \quad\quad\quad\quad\quad\quad\quad\quad\quad\quad\quad \# environnement et dépendances\\
-uv run python dashboard/app.py \quad\quad\quad \# rapport Dash -> http://127.0.0.1:8050\\
-uv run python dashboard/site\_dash/app.py \# le site en Dash -> http://127.0.0.1:8051
-\end{lecture}
-\textbf{Ouvrir le site.} \code{open index.html} ne marche que sur macOS. Sous Windows (PowerShell, terminal de VS Code ou
-invite de commandes) : \code{start index.html} ; sous Linux : \code{xdg-open index.html}. On peut aussi simplement double-cliquer sur
-\code{index.html} dans l'explorateur de fichiers, ou utiliser la version en ligne.
+\Needspace{24\baselineskip}
+\subsection*{2. Lancer chaque partie}
+Chaque application Dash occupe \textbf{son propre terminal}, qui doit rester ouvert. Dans chaque nouveau terminal, on se replace
+d'abord dans le dossier (\code{cd chemin/vers/projet-AD}) et on réactive l'environnement. Dans VS Code, le bouton \og +\fg{} du terminal
+en ouvre un nouveau directement dans le dossier.
 
-\textbf{Le rapport Dash doit être lancé pour s'afficher.} Ses graphiques et les captures du site qu'il contient sont servis par
-l'application : tant que \code{python dashboard/app.py} (ou \code{uv run python dashboard/app.py}) ne tourne pas, la page
-\url{http://127.0.0.1:8050} reste vide, et le bouton \og Le rapport\fg{} du site ne mène nulle part. Laissez ce terminal ouvert pendant
-la consultation. Au premier lancement, comptez \textbf{environ 30 secondes} avant que tout apparaisse (calcul des distances du réseau
-et de t-SNE) ; les visites suivantes sont immédiates. Il en va de même pour la version Dash du site (\code{dashboard/site\_dash/app.py},
-port 8051), dont les pages mettent quelques secondes à se remplir.
+\begin{center}
+\resizebox{\linewidth}{!}{\begin{tikzpicture}[font=\sffamily\scriptsize,
+  term/.style={draw=encre,fill=encre,text=white,rounded corners=3pt,minimum width=3.6cm,minimum height=1.05cm,align=center},
+  page/.style={draw=or,fill=creme,rounded corners=3pt,minimum width=3.6cm,minimum height=.8cm,align=center},
+  fl/.style={-{Stealth[length=2mm]},thick,bordeaux}]
+\node[page] (site) at (-.6,0) {\textbf{Le site}\\ \texttt{index.html} (double-clic)};
+\node[term,minimum width=4.2cm] (t1) at (4.6,0) {\textbf{Terminal 1}\\ \texttt{uv run python dashboard/app.py}};
+\node[term,minimum width=5cm] (t2) at (10.9,0) {\textbf{Terminal 2}\\ \texttt{uv run python dashboard/site\_dash/app.py}};
+\node[page] (p1) at (4.6,-1.55) {Rapport Dash\\ \texttt{127.0.0.1:8050}};
+\node[page] (p2) at (10.9,-1.55) {Site en version Dash\\ \texttt{127.0.0.1:8051}};
+\node[page,draw=gray!60,fill=gray!8] (n) at (-.6,-1.55) {aucun terminal\\ nécessaire};
+\draw[fl] (t1) -- (p1); \draw[fl] (t2) -- (p2); \draw[fl,gray] (site) -- (n);
+\end{tikzpicture}}
+\end{center}
 
-La collecte des données brutes (\code{python scripts/build\_real\_data.py}, environ 45 minutes) n'est nécessaire que pour les
-mettre à jour : les fichiers produits sont fournis dans le dépôt.
+\begin{tcbraster}[raster columns=3,raster equal height,raster column skip=5pt,boxrule=.4pt,arc=2pt,colback=gray!4,colframe=gray!40,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fontupper=\scriptsize\raggedright,fonttitle=\sffamily\bfseries\scriptsize,colbacktitle=encre,coltitle=white]
+\begin{tcolorbox}[title=Le site]
+Depuis le dossier du projet :\\[2pt]
+macOS : \code{open index.html}\\
+Windows : \code{start index.html}\\
+Linux : \code{xdg-open index.html}\\[2pt]
+ou double-clic sur \code{index.html}, ou la version en ligne.
+\end{tcolorbox}
+\begin{tcolorbox}[title=Terminal 1 · rapport Dash]
+\code{cd projet-AD}\\
+\textbf{uv :}\\ \code{uv run python dashboard/app.py}\\
+\textbf{pip :} activer l'environnement, puis\\ \code{python dashboard/app.py}\\[2pt]
+puis ouvrir \url{http://127.0.0.1:8050}. Premier affichage : environ \textbf{30 secondes} (réseau, t-SNE), ensuite immédiat.
+Sans ce terminal, la page et le bouton \og Le rapport\fg{} du site restent vides.
+\end{tcolorbox}
+\begin{tcolorbox}[title=Terminal 2 · le site en Dash]
+\textbf{nouveau terminal}, puis :\\
+\code{cd projet-AD}\\
+\textbf{uv :}\\ \code{uv run python}\\ \code{\ \ dashboard/site\_dash/app.py}\\
+\textbf{pip :} activer l'environnement, puis\\ \code{python dashboard/site\_dash/app.py}\\[2pt]
+puis ouvrir \url{http://127.0.0.1:8051}. Les pages mettent quelques secondes à se remplir.
+\end{tcolorbox}
+\end{tcbraster}
+
+Pour régénérer ce document :
+\code{cd rapport}, puis \code{python figures.py} et \code{latexmk -pdf rapport.tex}. Les analyses se recalculent avec
+\code{python scripts/compute\_analyses.py} ; la collecte des données brutes (\code{python scripts/build\_real\_data.py},
+environ 45 minutes) n'est nécessaire que pour les mettre à jour : les fichiers produits sont fournis dans le dépôt.
 
 \end{document}

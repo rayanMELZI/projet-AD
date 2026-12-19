@@ -37,56 +37,69 @@ Les réponses sont dans la section « Principaux résultats et leur interprétat
 
 ## Démarrage rapide
 
-**À installer avant :** [git](https://git-scm.com/downloads), puis au choix [Python 3.10+](https://www.python.org/downloads/) ou [uv](https://docs.astral.sh/uv/getting-started/installation/) (plus simple : il installe lui-même Python et les bibliothèques).
+> **Le plus simple : le site.** Il s'ouvre sans rien installer : https://projetad.rayanemelzi.dev/, ou un double-clic sur `index.html`. Les étapes ci-dessous ne servent qu'aux deux applications Dash.
+
+### 0. À installer une fois
+
+- [git](https://git-scm.com/downloads) (déjà présent sur macOS et la plupart des Linux) ;
+- puis **[uv](https://docs.astral.sh/uv/getting-started/installation/) (recommandé)**, qui installe lui-même Python et les bibliothèques ; ou bien [Python 3.10+](https://www.python.org/downloads/) (sous Windows, cocher « Add python.exe to PATH »).
 
 ```bash
-# uv en une ligne (macOS / Linux) ; sous Windows : powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-curl -LsSf https://astral.sh/uv/install.sh | sh
+curl -LsSf https://astral.sh/uv/install.sh | sh                 # uv sur macOS / Linux
+powershell -c "irm https://astral.sh/uv/install.ps1 | iex"      # uv sur Windows
 ```
 
+### 1. Préparer le projet (une seule fois)
+
+**Version 1, recommandée : avec uv**, rien à activer.
+
 ```bash
-git clone https://github.com/rayanMELZI/projet-AD.git   # branche principale main : la version rendue
+git clone https://github.com/rayanMELZI/projet-AD.git     # branche principale main : la version rendue
 cd projet-AD
-
-python3 -m venv .venv              # ou « python -m venv .venv » si la commande python3 n'existe pas
-source .venv/bin/activate          # macOS / Linux (sous Windows, c'est Scripts au lieu de bin : voir ci-dessous)
-pip install -r requirements.txt
-
-python dashboard/app.py            # rapport Dash  -> http://127.0.0.1:8050
-python dashboard/site_dash/app.py  # le site complet en Dash -> http://127.0.0.1:8051
-open index.html                    # site, macOS (Windows : start index.html · Linux : xdg-open index.html)
+uv sync
 ```
 
-> **Activer l'environnement : `bin` ou `Scripts` ?** Le dossier n'a pas le même nom selon le système.
->
-> | Système / terminal | Commande |
-> |---|---|
-> | macOS, Linux | `source .venv/bin/activate` |
-> | Windows, Git Bash | `source .venv/Scripts/activate` |
-> | Windows, PowerShell | `.venv\Scripts\Activate.ps1` |
-> | Windows, invite de commandes (cmd) | `.venv\Scripts\activate.bat` |
->
-> Si PowerShell refuse d'exécuter le script, lancez une fois `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. Avec `uv`, aucune activation n'est nécessaire : `uv run` s'en charge.
-
-> **`python` ou `python3` ?** Selon l'installation, la commande s'appelle `python3` (macOS, Linux) ou `python` (Windows, Anaconda). Tapez `python3 --version` : si la commande est introuvable, utilisez `python` partout à la place, à condition que `python --version` affiche bien 3.10 ou plus. Une fois l'environnement `.venv` activé, `python` suffit dans tous les cas.
-
-Avec [uv](https://docs.astral.sh/uv/) (le projet a un `pyproject.toml`), c'est encore plus court :
+Version 2 : avec pip, si vous n'utilisez pas uv.
 
 ```bash
-uv sync                                   # crée .venv et installe les dépendances
-uv run python dashboard/app.py            # rapport Dash        -> http://127.0.0.1:8050
-uv run python dashboard/site_dash/app.py  # le site en Dash     -> http://127.0.0.1:8051
+git clone https://github.com/rayanMELZI/projet-AD.git
+cd projet-AD
+python3 -m venv .venv          # ou « python -m venv .venv » si python3 n'existe pas
+# activer l'environnement (tableau ci-dessous)
+pip install -r requirements.txt
 ```
 
-Sur le serveur : `uv sync --extra serveur` installe aussi gunicorn ; les commandes de la section « Déploiement » se lancent alors précédées de `uv run`.
+| Système / terminal | Activer l'environnement (pip seulement) |
+|---|---|
+| macOS, Linux | `source .venv/bin/activate` |
+| Windows, PowerShell (et terminal de VS Code) | `.venv\Scripts\Activate.ps1` |
+| Windows, invite de commandes (cmd) | `.venv\Scripts\activate.bat` |
+| Windows, Git Bash | `source .venv/Scripts/activate` |
+
+Si PowerShell refuse : `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, une fois. Selon l'installation, la commande s'appelle `python3` (macOS, Linux) ou `python` (Windows, Anaconda) : si l'une est introuvable, utilisez l'autre.
+
+### 2. Lancer chaque partie : un terminal par application Dash
+
+```
+Le site          index.html (double-clic)                   → aucun terminal
+Terminal 1       uv run python dashboard/app.py             → rapport Dash,        http://127.0.0.1:8050
+Terminal 2       uv run python dashboard/site_dash/app.py   → le site en Dash,     http://127.0.0.1:8051
+```
+
+| | Commandes |
+|---|---|
+| **Le site** | depuis le dossier du projet : macOS `open index.html` · Windows (PowerShell, VS Code, cmd) `start index.html` · Linux `xdg-open index.html` · ou double-clic |
+| **Terminal 1 · rapport Dash** | `cd projet-AD`, puis **uv :** `uv run python dashboard/app.py` · pip : activer l'environnement, puis `python dashboard/app.py`. Ouvrir http://127.0.0.1:8050 |
+| **Terminal 2 · le site en Dash** | **ouvrir un nouveau terminal**, `cd projet-AD`, puis **uv :** `uv run python dashboard/site_dash/app.py` · pip : activer l'environnement, puis `python dashboard/site_dash/app.py`. Ouvrir http://127.0.0.1:8051 |
+
+- **Chaque terminal doit rester ouvert** : tant que l'application ne tourne pas, sa page reste vide, et les boutons « Le rapport » / « Version Dash » du site ne mènent nulle part. Les graphiques et les captures du rapport sont servis par l'application.
+- **Premier lancement du rapport : environ 30 secondes** avant que tout apparaisse (distances du réseau, t-SNE), ensuite immédiat. Les pages de la version Dash du site mettent quelques secondes à se remplir.
+- **Chaque nouveau terminal démarre ailleurs** : commencez toujours par `cd chemin/vers/projet-AD` (ex. `cd ~/Desktop/projet-AD`, ou `cd C:\Users\nom\projet-AD`). Dans VS Code, ouvrir le dossier `projet-AD` suffit : le bouton « + » du terminal en ouvre un nouveau au bon endroit.
+- Sur le serveur : `uv sync --extra serveur` installe aussi gunicorn (voir « Déploiement »).
 
 Toutes les données nécessaires sont déjà dans le dépôt : aucune clé ni connexion n'est requise.
 
-> **Ouvrir le site :** `open` n'existe que sur macOS. Sous Windows (PowerShell, terminal de VS Code, cmd) : `start index.html` ; sous Linux : `xdg-open index.html`. Ou double-cliquez simplement sur `index.html`.
-
-> **Le rapport Dash doit être lancé pour s'afficher.** Ses graphiques et ses captures du site sont servis par l'application : tant que `python dashboard/app.py` ne tourne pas, http://127.0.0.1:8050 reste vide et le bouton « Le rapport » du site ne mène nulle part. Gardez ce terminal ouvert. Au premier lancement, comptez **environ 30 secondes** avant que tout apparaisse (calcul des distances du réseau et de t-SNE) ; ensuite c'est immédiat. Même principe pour la version Dash du site (port 8051), dont les pages mettent quelques secondes à se remplir.
-
-> **Pourquoi un environnement virtuel ?** Dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue (« numpy.core.multiarray failed to import »). Le `.venv` évite ce conflit.
+> **Pourquoi un environnement virtuel ?** Dans une installation Anaconda existante, `pip` peut installer NumPy 2 alors que pandas a été compilé pour NumPy 1, et l'import de pandas échoue (« numpy.core.multiarray failed to import »). Le `.venv` (ou uv) évite ce conflit.
 
 ### Le site et le rapport Dash sont reliés
 
