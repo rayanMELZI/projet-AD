@@ -864,7 +864,18 @@ relations restent des associations, qui appellent des données plus riches (mark
 \clearpage
 \appendix
 \section{Reproduire les résultats}
-Tout part du dépôt GitHub, qui contient le code, les données déjà collectées et ce rapport. Il faut Python 3.10 ou plus récent, et \code{git}.
+Tout part du dépôt GitHub, qui contient le code, les données déjà collectées et ce rapport.
+
+\textbf{Ce qu'il faut installer avant.} \code{git}, puis \emph{au choix} Python ou \code{uv} :
+\begin{itemize}[leftmargin=5mm,itemsep=1pt,topsep=2pt]
+\item \textbf{git} : \url{https://git-scm.com/downloads} (déjà présent sur macOS et la plupart des Linux).
+\item \textbf{Python 3.10 ou plus récent} : \url{https://www.python.org/downloads/} (sous Windows, cocher \og Add python.exe to PATH\fg{}).
+\item \textbf{ou uv}, plus simple : il installe lui-même la bonne version de Python et les bibliothèques. Guide officiel :
+\url{https://docs.astral.sh/uv/getting-started/installation/}. En une ligne :
+\code{curl -LsSf https://astral.sh/uv/install.sh | sh} (macOS, Linux) ou
+\code{powershell -c "irm https://astral.sh/uv/install.ps1 | iex"} (Windows).
+\end{itemize}
+Pour vérifier : \code{git --version}, puis \code{python3 --version} ou \code{uv --version}.
 \begin{lecture}
 \ttfamily\small
 git clone https://github.com/rayanMELZI/projet-AD.git\\
