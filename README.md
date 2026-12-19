@@ -36,6 +36,10 @@ Les réponses sont dans la section « Principaux résultats et leur interprétat
 ## Démarrage rapide
 
 ```bash
+git clone https://github.com/rayanMELZI/projet-AD.git
+cd projet-AD
+git checkout analyses-python       # la version rendue (inutile une fois fusionnée dans main)
+
 python3 -m venv .venv
 source .venv/bin/activate          # Windows : .venv\Scripts\activate
 pip install -r requirements.txt
