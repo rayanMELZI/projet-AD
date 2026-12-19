@@ -37,8 +37,8 @@
       caution: 'Les tweets datent de fin 2019, pas de la sortie des films. Et la causalité peut être inverse : un succès en salle fait parler de lui.'
     },
     streaming: {
-      verdict: 'Succès en salle et succès sur Netflix vont plutôt ensemble : heures vues × recettes, <b>ρ = 0,46</b> (p &lt; 0,001, 812 films). En revanche, les heures vues ne dépendent pas de la note IMDb (<b>ρ = −0,02, p = 0,43 : non significatif</b>) : on regarde chez soi les films connus, pas forcément les mieux notés.',
-      caution: 'Seuls les films vus au moins 1 million d\'heures apparaissent dans les rapports Netflix : biais de sélection.'
+      verdict: 'Plutôt une coexistence qu\'un remplacement. Les plateformes produisent une part croissante des films vus : 12 % des films populaires de 2019 et <b>26 % en 2020</b> sont nés sur Netflix. Pourtant, jusqu\'en 2019, le box-office des 20 plus gros films de chaque année <b>a progressé</b> (15,5 Md$ par an en 2000-2012, 20,3 Md$ en 2013-2019, en dollars constants) ; seul le Covid l\'a effondré. Et sur Netflix, <b>45 % des heures</b> de films vont à des films sortis en salle, d\'autant plus vus qu\'ils y ont réussi (ρ = 0,46) : le streaming leur offre une seconde vie.',
+      caution: 'Nous n\'avons ni le nombre d\'entrées en salle (les recettes augmentent aussi avec le prix des billets), ni les recettes de la plupart des films sortis après 2022. La fermeture des salles en 2020 et l\'essor du streaming se produisent en même temps : on ne peut pas séparer leurs effets.'
     },
     profiles: {
       verdict: 'Il n\'y a pas de familles nettement séparées : les films forment un nuage continu. L\'ACP le résume en deux axes : l\'<b>ampleur du succès</b> (52 %) et l\'opposition <b>blockbuster / film apprécié</b> (21 %). K-means atteint sa meilleure silhouette pour <b>k = 2 (0,32)</b>, faible ; avec k = 4, on lit quatre profils (grosses productions mal notées, gros succès, petits films peu vus, petits budgets rentables). GMM fait moins bien, et DBSCAN ne trouve presque qu\'un seul groupe dense. Les profils servent donc à <i>décrire</i> les films, pas à révéler des catégories naturelles.',
@@ -83,6 +83,12 @@
       'ACP recodée à la main': 'si les deux lignes sont identiques, notre ACP est correcte.',
       'De la similarité au graphe': 'plus le seuil monte, plus on ne garde que les paires de films très semblables : moins de liens, et davantage de petites composantes.',
       'Graphe de similarité (seuil 0,6)': 'chaque point est un film, relié aux films dont la similarité cosinus dépasse 0,6 ; une couleur = une communauté de films semblables.',
+    },
+    streaming: {
+      'Le box-office des grands films, année par année': 'chaque barre additionne les recettes des 20 plus gros films sortis cette année-là, corrigées de l\'inflation. Comparez les années avant et après l\'essor des originaux Netflix (zone bleutée), et regardez la ligne pointillée : quand elle descend, les données de recettes manquent.',
+      'La part des films nés sur une plateforme': 'chaque barre est la part des films populaires de l\'année qui sont sortis directement sur Netflix ; le nombre de films s\'affiche au survol.',
+      'Que regarde-t-on sur Netflix ?': 'chaque barre est la part des heures de visionnage de films. Les barres dorées sont des films sortis d\'abord en salle.',
+      'Originaux streaming et films de salle : la note': 'comparez les deux notes médianes ; la p-value dit si l\'écart peut être dû au hasard.',
     },
     profiles: {
       'Paramètres': 'choisissez un algorithme et un nombre de clusters : tous les graphiques du dossier se mettent à jour.',

@@ -129,7 +129,7 @@ def tab_objectif():
         ("Un gros budget garantit-il le succès ?", "box-office"), ("Quels genres réussissent, et auprès de qui ?", "genres"),
         ("Un film populaire est-il forcément apprécié ?", "popularité"), ("Les franchises dominent-elles le cinéma ?", "franchises"),
         ("Les stars font-elles le succès ?", "talents, réseau"), ("Les adaptations de jeux vidéo réussissent-elles ?", "jeux vidéo"),
-        ("Le buzz en ligne va-t-il avec le succès ?", "réseaux sociaux"), ("Succès en salle et sur Netflix vont-ils de pair ?", "streaming"),
+        ("Le buzz en ligne va-t-il avec le succès ?", "réseaux sociaux"), ("Les plateformes de streaming font-elles concurrence au cinéma ?", "streaming"),
         ("Peut-on dégager des profils types de films ?", "profils, carte des films")]
     sources = [
         ("IMDb", "fichiers officiels title.basics et title.ratings", "Base centrale : longs métrages de 2000 à 2025 avec au moins 20 000 votes, pour des notes fiables (5 879 films)."),
@@ -143,7 +143,9 @@ def tab_objectif():
              html.P("Qu'est-ce qui fait le succès d'un film aujourd'hui ? Entre 2000 et 2025, les franchises se sont multipliées, "
                     "les adaptations de jeux vidéo sont devenues des succès, et le public parle des films sur Wikipédia et les "
                     "réseaux sociaux avant de les regarder en streaming. Nous voulons vérifier, chiffres à l'appui, ce que l'on "
-                    "croit savoir sur le succès d'un film, et voir si l'ère du numérique raconte un autre succès que le box-office."),
+                    "croit savoir sur le succès d'un film, et voir si l'ère du numérique raconte un autre succès que le box-office. "
+                    "Le point de départ est aussi personnel : nous allons peu au cinéma et regardons surtout des films en streaming. "
+                    "D'où une question qui traverse le projet : les plateformes de streaming font-elles concurrence aux salles ?"),
              html.Div([html.Div([html.B(t), html.Span(d)], className="dim") for t, d in (
                  ("Succès commercial", "recettes mondiales et rentabilité"), ("Succès critique", "note moyenne IMDb"),
                  ("Attention", "vues Wikipédia, tweets, heures Netflix"))], className="dims")),
@@ -314,6 +316,50 @@ def interp_transfo():
                 "des acteurs ou une saga. Pour des données binaires et creuses, une méthode non linéaire et locale est plus adaptée.")]))
 
 
+def tab_streaming():
+    if not AN or "streaming" not in AN:
+        return html.Div()
+    S = AN["streaming"]; y = [v for v in S["years"] if v <= 2025]
+    col = ["#e0702a" if 2020 <= v <= 2021 else "#5a3a3f" if v >= 2023 else "#e8b64c" for v in y]
+    f1 = go.Figure([go.Bar(x=y, y=[S["top20"][str(v)] for v in y], marker_color=col, name="Top 20 (Md$ constants)"),
+                    go.Scatter(x=y, y=[S["coverage"][str(v)] for v in y], yaxis="y2", mode="lines+markers", name="Couverture des recettes",
+                               line=dict(color="#4fc3d9", dash="dot"))])
+    f1.update_layout(template=TEMPLATE, height=380, margin=dict(t=30), legend=dict(orientation="h", y=1.12),
+                     yaxis=dict(title="Md$ (dollars 2025)"), yaxis2=dict(overlaying="y", side="right", tickformat=".0%", range=[0, .6]))
+    yo = [v for v in map(int, S["orig_share"]) if v >= 2013]
+    f2 = go.Figure(go.Bar(x=yo, y=[S["orig_share"][str(v)] for v in yo], marker_color=["#e0702a" if v == 2020 else "#4fc3d9" for v in yo],
+                          text=[S["orig_count"].get(str(v), 0) for v in yo], textposition="outside"))
+    f2.update_layout(template=TEMPLATE, height=340, margin=dict(t=20), yaxis=dict(tickformat=".0%", title="part des films de l'année"))
+    H = S["hours"]; order = ["Originaux streaming", "Films de salle récents", "Films de salle plus anciens", "Hors base"]
+    f3 = go.Figure(go.Bar(orientation="h", y=["Originaux streaming", "Films de salle sortis depuis 2021", "Films de salle plus anciens", "Hors de notre base"],
+                          x=[H[k] for k in order], marker_color=["#4fc3d9", "#e8b64c", "#e8b64c", "#5a3a3f"]))
+    f3.update_layout(template=TEMPLATE, height=340, margin=dict(t=20, l=220), xaxis=dict(tickformat=".0%"), yaxis=dict(autorange="reversed"))
+    P = S["top20_periods"]; salle = H["Films de salle récents"] + H["Films de salle plus anciens"]
+    return html.Div([
+        card("Le box-office des grands films, année par année", dcc.Graph(figure=f1),
+             note=f"Recettes cumulées des 20 plus gros films de chaque année, en dollars constants 2025. Moyenne annuelle : {fr(P['2000-2012'], 1)} Md$ "
+                  f"en 2000-2012, {fr(P['2013-2019'], 1)} Md$ en 2013-2019 (essor des originaux Netflix), {fr(P['2020-2021'], 1)} Md$ en 2020-2021 "
+                  "(salles fermées). Après 2022, Wikidata ne donne les recettes que de 9 à 15 % des films (pointillés) : la baisse de 2023-2025 "
+                  "est un manque de données, pas une chute réelle."),
+        html.Div([html.Div(card("La part des films nés sur une plateforme", dcc.Graph(figure=f2),
+                                note=f"Films de la base sortis sur Netflix moins de 60 jours après leur sortie : 1 % en 2015, "
+                                     f"{round(100 * S['orig_share']['2019'])} % en 2019, {round(100 * S['orig_share']['2020'])} % en 2020, "
+                                     f"{round(100 * S['orig_share']['2024'])} % en 2024 ({S['n_orig']} films au total)."), className="col1"),
+                  html.Div(card("Que regarde-t-on sur Netflix ?", dcc.Graph(figure=f3),
+                                note=f"{round(100 * salle)} % des heures de films vont à des films sortis d'abord en salle (âge médian "
+                                     f"{int(S['age_median'])} ans) ; plus un film a rapporté en salle, plus il est regardé ensuite "
+                                     f"(ρ = {fr(S['rho_hours_rev'])}, {fp(S['p_hours_rev'])}). Les originaux sont moins bien notés "
+                                     f"({fr(S['note_orig'], 1)} contre {fr(S['note_salle'], 1)}, {fp(S['p_note'])})."), className="col1")],
+                 className="row"),
+        html.Div([html.B("Interprétation. "),
+                  "Les plateformes produisent une part croissante des films que le public regarde, sans passer par la salle. Mais nos données "
+                  "montrent plutôt une coexistence qu'un remplacement : le box-office des grands films a progressé jusqu'en 2019, malgré l'essor "
+                  "du streaming, et c'est le Covid qui l'a effondré. Sur Netflix, près de la moitié des heures de films reviennent à des films de "
+                  "salle, surtout à ceux qui y ont réussi : le streaming leur offre une seconde vie. Limites : nous n'avons ni le nombre "
+                  "d'entrées (les recettes suivent aussi le prix des billets) ni les recettes de la plupart des films récents, et la fermeture "
+                  "des salles coïncide avec l'essor du streaming."], className="result")])
+
+
 def tab_regression():
     if not AN:
         return html.Div()
@@ -342,7 +388,7 @@ def tab_answers():
          ("Les stars font-elles le succès ?", "Avec deux stars ou plus, 194 M$ de recettes médianes contre 85 M$, mais un budget deux fois plus élevé et une note qui n'est pas meilleure. Dans le réseau, les acteurs connectés jouent dans des films qui rapportent plus (ρ = 0,32), pas mieux notés."),
          ("Les jeux vidéo au cinéma ?", "Moins bien notés (6,0 contre 6,6, p < 0,001) mais en progrès (5,5 avant 2016, 6,3 depuis)."),
          ("Le buzz fait-il le succès ?", "Vues Wikipédia × recettes ρ = 0,53, mais tweets × recettes ρ = 0,16 seulement ; le sentiment des tweets suit la note (ρ = 0,31)."),
-         ("Netflix et salle ?", "Heures vues × recettes ρ = 0,46 (812 films) ; heures × note ρ = −0,02 (non significatif)."),
+         ("Le streaming fait-il concurrence au cinéma ?", "Plutôt une coexistence : les originaux Netflix font 12 % des films populaires de 2019 et 26 % de ceux de 2020, mais le box-office des 20 plus gros films est passé de 15,5 à 20,3 Md$ par an (2000-2012 puis 2013-2019) avant l'effondrement du Covid ; 45 % des heures Netflix vont à des films de salle."),
          ("Des profils types ?", "Non : un nuage continu (silhouette maximale 0,32). Quatre profils descriptifs avec K-means.")]
     return html.Div([card("Les 9 questions de départ et leurs réponses", table(pd.DataFrame(V, columns=["Question", "Verdict"]), 10),
                           note="Chiffres sur l'ensemble de la base, calculés en Python (scipy.stats). Ce sont des associations, pas des "
@@ -442,7 +488,7 @@ def section(num, sid, title, lead, body, conclusion=None):
 
 SECTIONS = [("objectif", "Objectif, questions et données"), ("site", "Le site CINÉMA 360 en images"), ("intro", "Données et nettoyage"), ("explore", "Exploration (TP Introduction)"),
             ("cluster", "Clustering (TP Clustering)"), ("network", "Réseau des acteurs (TP Réseaux)"),
-            ("transfo", "Transformations de données (TP Transformations)"), ("regression", "Modéliser les recettes (régression)"),
+            ("transfo", "Transformations de données (TP Transformations)"), ("streaming", "Le streaming fait-il concurrence au cinéma ?"), ("regression", "Modéliser les recettes (régression)"),
             ("answers", "Réponses aux questions de départ"), ("method", "Méthodologie et limites")]
 
 app.layout = html.Div([
@@ -492,12 +538,17 @@ app.layout = html.Div([
                 html.Div([tab_transfo(), site_link("transfo")]),
                 "l'ACP n'explique qu'environ 18 % de la variance sur 2 axes ; t-SNE forme des groupes locaux plus nets, "
                 "mais ses distances globales ne sont pas interprétables."),
-        section(8, "regression", "Modéliser les recettes (régression)",
+        section(8, "streaming", "Le streaming fait-il concurrence au cinéma ?",
+                "Nous allons peu au cinéma et regardons surtout des films en streaming : les plateformes remplacent-elles les salles ?",
+                tab_streaming(),
+                "plutôt une coexistence qu'un remplacement : le box-office des grands films a progressé jusqu'en 2019, le Covid l'a "
+                "effondré, et le streaming sert aussi de seconde vie aux films de salle."),
+        section(9, "regression", "Modéliser les recettes (régression)",
                 "Quels facteurs sont associés aux recettes, toutes choses égales par ailleurs ?", tab_regression(),
                 "le budget est de loin le premier facteur, mais la note et le fait d'être une franchise comptent aussi."),
-        section(9, "answers", "Réponses aux questions de départ",
+        section(10, "answers", "Réponses aux questions de départ",
                 "Chaque question posée au début du projet, avec son verdict chiffré.", tab_answers()),
-        section(10, "method", "Méthodologie et limites", "Synthèse des techniques utilisées et précautions de lecture.",
+        section(11, "method", "Méthodologie et limites", "Synthèse des techniques utilisées et précautions de lecture.",
                 tab_method()),
     ]),
 ])

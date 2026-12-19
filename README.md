@@ -6,7 +6,9 @@ Nous analysons **5 879 films réels** sortis entre 2000 et 2025 (IMDb, Wikidata,
 
 ## Objectif et questions de départ
 
-**Qu'est-ce qui est associé au succès d'un film entre 2000 et 2025 ?** Et l'ère du numérique (Wikipédia, réseaux sociaux, streaming) raconte-t-elle un autre succès que le box-office ? Nous mesurons le succès de trois façons : **commercial** (recettes, rentabilité), **critique** (note IMDb) et **attention** (vues Wikipédia, tweets, heures Netflix).
+**Qu'est-ce qui est associé au succès d'un film entre 2000 et 2025 ?** Et l'ère du numérique (Wikipédia, réseaux sociaux, streaming) raconte-t-elle un autre succès que le box-office ?
+
+Le point de départ est aussi personnel : **nous allons peu au cinéma** et regardons surtout des films en streaming. D'où une question qui traverse tout le projet : **les plateformes de streaming font-elles concurrence aux salles ?** Nous mesurons le succès de trois façons : **commercial** (recettes, rentabilité), **critique** (note IMDb) et **attention** (vues Wikipédia, tweets, heures Netflix).
 
 Avant de collecter les données, nous nous sommes posé 9 questions. Chacune est devenue un dossier du site, avec son verdict :
 1. Un gros budget garantit-il le succès ?
@@ -16,7 +18,7 @@ Avant de collecter les données, nous nous sommes posé 9 questions. Chacune est
 5. Les stars font-elles le succès ?
 6. Les adaptations de jeux vidéo réussissent-elles ?
 7. Le buzz en ligne va-t-il avec le succès ?
-8. Succès en salle et sur Netflix vont-ils de pair ?
+8. Les plateformes de streaming font-elles concurrence au cinéma ?
 9. Peut-on dégager des profils types de films ?
 
 Les réponses sont dans la section « Principaux résultats et leur interprétation » plus bas.
@@ -62,9 +64,10 @@ Une seule page, en forme de rapport : résumé, sommaire, puis une section par T
 5. **Clustering** (TP Clustering) ;
 6. **Réseau des acteurs** (TP Gephi et Networkx) ;
 7. **Transformations de données** (TP Other data types) ;
-8. **Modéliser les recettes** : régression de référence et interprétation des coefficients ;
-9. **Réponses aux questions de départ** : les 9 verdicts chiffrés ;
-10. **Méthodologie et limites**, avec la lecture des p-values et « corrélation ≠ causalité ».
+8. **Le streaming fait-il concurrence au cinéma ?** : box-office en dollars constants, originaux Netflix, heures vues ;
+9. **Modéliser les recettes** : régression de référence et interprétation des coefficients ;
+10. **Réponses aux questions de départ** : les 9 verdicts chiffrés ;
+11. **Méthodologie et limites**, avec la lecture des p-values et « corrélation ≠ causalité ».
 
 Chaque section des méthodes contient une carte **« Interprétation »** : axes de l'ACP, profils K-means, tests du réseau contre le hasard, lien entre centralité et succès, profil des communautés, axes de la carte des films.
 
@@ -80,7 +83,7 @@ Le site affiche `data/analyses.js` avec D3 et Plotly.js : dossiers « Exploratio
 
 ## Le rapport PDF (LaTeX)
 
-`rapport/rapport.pdf` (26 pages) est fourni. Pour le régénérer :
+`rapport/rapport.pdf` (22 pages) est fourni. Pour le régénérer :
 
 ```bash
 cd rapport
@@ -124,7 +127,7 @@ Il contient : l'objectif et les questions de départ, la collecte des données (
 | Les stars font-elles le succès ? | Avec deux stars ou plus, 194 M$ de recettes médianes contre 85 M$, mais avec un budget deux fois plus élevé et une note qui n'est pas meilleure. |
 | Les jeux vidéo au cinéma ? | Moins bien notés (6,0 contre 6,6, p < 0,001) mais en progrès (5,5 avant 2016, 6,3 depuis). |
 | Le buzz fait-il le succès ? | Vues Wikipédia × recettes ρ = 0,53, mais tweets × recettes ρ = 0,16 seulement ; le sentiment des tweets suit la note (ρ = 0,31). |
-| Netflix et salle ? | Heures vues × recettes ρ = 0,46 (812 films) ; heures × note ρ = −0,02 (non significatif). |
+| Le streaming concurrence-t-il les salles ? | Plutôt une coexistence. Les originaux Netflix représentent 12 % des films populaires de 2019 et 26 % de ceux de 2020. Pourtant, le box-office des 20 plus gros films est passé de 15,5 à 20,3 Md$ par an (dollars constants, 2000-2012 puis 2013-2019), avant de s'effondrer avec le Covid (5,8 Md$ en 2020-2021). Sur Netflix, 45 % des heures de films vont à des films sortis en salle, d'autant plus vus qu'ils y ont réussi (ρ = 0,46). |
 | Des profils types ? | Non : un nuage continu (voir le clustering). |
 
 **Ce que disent les méthodes du cours**
@@ -139,6 +142,12 @@ Il contient : l'objectif et les questions de départ, la collecte des données (
   - Les acteurs les plus connectés jouent dans des films qui **rapportent plus** (ρ = 0,32, p < 0,001) mais **pas mieux notés** (ρ = 0,03, non significatif).
   - Priyanka Chopra, avec seulement 23 partenaires mais la plus forte intermédiarité, fait le pont entre Bollywood et Hollywood.
 - **Transformations.** Sur la matrice films × attributs, l'axe 1 de l'ACP oppose spectacle (Action, Aventure, SF) et drame (Drame, Romance). L'axe 2 oppose léger (Comédie) et sombre (Thriller, Horreur, Crime). Ces deux axes ne gardent que 17,7 % de l'information et ignorent le casting. t-SNE, qui préserve les voisinages, forme des îlots de films qui partagent réalisateur, acteurs ou saga.
+- **Streaming et cinéma.** Il y a trois mesures.
+  1. Le box-office des 20 plus gros films de chaque année, en dollars constants : il progresse jusqu'en 2019 et s'effondre en 2020-2021. Après 2022, Wikidata ne renseigne que 9 à 15 % des recettes : on ne peut pas mesurer la reprise.
+  2. La part des « originaux streaming », c'est-à-dire des films sortis sur Netflix moins de 60 jours après leur sortie : 1 % des films populaires en 2015, 26 % en 2020, 12 % en 2024. Ils sont moins bien notés (6,2 contre 6,6, p < 0,001).
+  3. Ce que l'on regarde sur Netflix : 45 % des heures vont à des films de salle, d'un âge médian de 10 ans.
+
+  **Interprétation :** coexistence et seconde vie, plutôt que remplacement. **Limite :** sans données d'entrées, une baisse de fréquentation compensée par la hausse du prix des billets serait invisible.
 - **Régression** (MCO, 1 505 films, R² = 0,63). À autres variables égales, ×10 de budget va avec ×7,5 de recettes (élasticité 0,88), +1 point de note avec ×1,45, une franchise avec ×2,0, un drame avec ×0,78. Durée, année, horreur, animation et jeux vidéo ne sont pas significatifs.
 - **Corrélation ≠ causalité.** Toutes ces relations sont des associations. Les pièges sont un facteur de confusion (marketing, budget), la causalité inverse (le succès attire l'attention) et le biais de sélection (au moins 20 000 votes ; budgets surtout connus pour les grosses productions).
 

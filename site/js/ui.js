@@ -302,8 +302,10 @@
       { act: 2 },
       { d: 'social', c: 0, h: 'Le buzz et le box-office.' },
       { d: 'social', c: 2, h: 'Le bouche-à-oreille.' },
-      { d: 'streaming', c: 3, h: 'Le temps long du streaming.' },
-      { d: 'streaming', c: 5, h: 'Deux succès différents.' },
+      { d: 'streaming', c: 0, h: 'Le streaming remplace-t-il les salles ?' },
+      { d: 'streaming', c: 2, h: 'La seconde vie des films de salle.' },
+      { d: 'streaming', c: 7, h: 'Le temps long du streaming.' },
+      { d: 'streaming', c: 9, h: 'Deux succès différents.' },
       { act: 3 },
       { d: 'exploration', c: 3, h: 'Ce qui varie ensemble.' },
       { d: 'profiles', c: 1, h: 'Des familles de films ?' },
@@ -315,12 +317,12 @@
     // avant-propos : objectif, questions de départ, données, méthode
     const INTRO = {
       objectif: () => `<div class="p-intro"><div class="p-actn">Avant-propos · 1</div><h1 class="p-acttitle" style="font-size:clamp(44px,6vw,84px)">Notre point de départ.</h1>
-        <p class="p-sub">Qu'est-ce qui est associé au succès d'un film entre 2000 et 2025 ? Et l'ère du numérique (Wikipédia, réseaux sociaux, streaming) raconte-t-elle un autre succès que le box-office ?</p>
+        <p class="p-sub">Nous allons peu au cinéma et regardons surtout des films en streaming. D'où notre question : qu'est-ce qui est associé au succès d'un film entre 2000 et 2025, et les plateformes font-elles concurrence aux salles ?</p>
         <div class="p-grid3"><div><b>Succès commercial</b><span>les recettes mondiales</span></div><div><b>Succès critique</b><span>la note IMDb</span></div><div><b>Attention</b><span>vues Wikipédia, tweets, heures sur Netflix</span></div></div>
         <div class="p-qs"><div class="sec-k">Les questions posées au départ</div><ol>
           <li>Un gros budget garantit-il le succès ?</li><li>Quels genres réussissent, et auprès de qui ?</li><li>Populaire veut-il dire apprécié ?</li>
           <li>Les franchises dominent-elles le cinéma ?</li><li>Les stars font-elles le succès ?</li><li>Les adaptations de jeux vidéo réussissent-elles ?</li>
-          <li>Le buzz en ligne va-t-il avec le succès ?</li><li>Succès en salle et sur Netflix vont-ils de pair ?</li><li>Peut-on dégager des profils types de films ?</li></ol></div></div>`,
+          <li>Le buzz en ligne va-t-il avec le succès ?</li><li>Les plateformes de streaming font-elles concurrence au cinéma ?</li><li>Peut-on dégager des profils types de films ?</li></ol></div></div>`,
       donnees: () => `<div class="p-intro"><div class="p-actn">Avant-propos · 2</div><h1 class="p-acttitle" style="font-size:clamp(44px,6vw,84px)">D'où viennent les données.</h1>
         <p class="p-sub">Six sources publiques et gratuites, sans clé d'API, assemblées par un script Python (<code>scripts/build_real_data.py</code>) et rattachées par l'identifiant IMDb.</p>
         <div class="p-src">
