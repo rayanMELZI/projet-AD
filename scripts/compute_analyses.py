@@ -12,6 +12,8 @@ Le site web (D3 / Plotly.js) ne fait qu'AFFICHER les résultats écrits ici dans
 Usage :  python scripts/compute_analyses.py        (≈ 1 min, lit data/movies.csv)
 """
 import json
+import warnings
+warnings.filterwarnings("ignore", message="All-NaN slice")
 import sys
 from pathlib import Path
 
@@ -257,6 +259,65 @@ def regression():
     return {"n": len(y), "r2": R(1 - r.var() / y.var(), 3), "rows": rows}
 
 
+def streaming_vs_cinema():
+    """Le streaming fait-il concurrence au cinéma ? Indicateurs calculés sur nos données.
+    - box-office des 20 plus gros films de chaque année, en dollars constants 2025 (CPI-U), et couverture des recettes ;
+    - films « originaux streaming » : sortis sur Netflix à moins de 60 jours de leur sortie IMDb ;
+    - répartition des heures Netflix entre originaux, films de salle récents et films de salle plus anciens ;
+    - note des originaux et des films de salle (Mann-Whitney)."""
+    def js(name):
+        t = (ROOT / "data" / name).read_text(encoding="utf-8")
+        return json.loads(t[t.index("=") + 1:].rstrip().rstrip(";"))
+    df = A.load_raw().copy()
+    df["release_date"] = pd.to_datetime(df["release_date"], errors="coerce")
+    cpi = {int(k): float(v) for k, v in js("cpi.js").items() if str(k).isdigit()}
+    ref = cpi[max(y for y in cpi if y <= 2025)]
+    df["rev_c"] = df["revenue"] * df["year"].map(lambda y: ref / cpi.get(int(y), ref))
+    years = sorted(df["year"].dropna().astype(int).unique())
+    m = df[df["revenue"] >= 1e3]
+    top20 = {int(y): R(m[m["year"] == y]["rev_c"].nlargest(20).sum() / 1e9, 2) for y in years}
+    cover = {int(y): R((df[df["year"] == y]["revenue"] >= 1e3).mean(), 3) for y in years}
+    # originaux streaming
+    N = pd.DataFrame(js("netflix.js")["rows"])
+    N["nr"] = pd.to_datetime(N["netflix_release"], errors="coerce")
+    nb = N[N["in_base"] == True].groupby("movie_id").agg(hours=("hours", "sum"), nr=("nr", "min"))  # noqa: E712
+    nb = nb.join(df.set_index("id")[["year", "release_date", "revenue", "vote_average", "vote_count"]], how="inner")
+    gap = (nb["nr"] - nb["release_date"]).dt.days
+    nb["original"] = (gap.abs() <= 60) | (gap.isna() & (nb["nr"].dt.year == nb["year"]))
+    orig_ids = set(nb.index[nb["original"]].astype(int))
+    per_year = df.groupby("year").size()
+    o_year = nb[nb["original"]].groupby("year").size()
+    share = {int(y): R(o_year.get(y, 0) / per_year[y], 3) for y in years if y >= 2012}
+    # heures Netflix
+    N = N.merge(nb[["original", "year"]], left_on="movie_id", right_index=True, how="left")
+    def cat(r):
+        if not r["in_base"] or pd.isna(r["year"]):
+            return "Hors base"
+        if r["original"]:
+            return "Originaux streaming"
+        return "Films de salle récents" if r["year"] >= 2021 else "Films de salle plus anciens"
+    N["cat"] = N.apply(cat, axis=1)
+    H = N.groupby("cat")["hours"].sum()
+    hours = {k: R(v / H.sum(), 3) for k, v in H.items()}
+    th = nb[~nb["original"]]
+    # notes
+    o = df[df["id"].isin(orig_ids)]
+    t = df[(~df["id"].isin(orig_ids)) & (df["year"] >= 2016)]
+    mw = stats.mannwhitneyu(o["vote_average"], t["vote_average"])
+    rr = stats.spearmanr(th.dropna(subset=["revenue"])["hours"], th.dropna(subset=["revenue"])["revenue"])
+    def mean_top(a, b):
+        v = [top20[y] for y in years if a <= y <= b]
+        return R(float(np.mean(v)), 1)
+    return {"years": [int(y) for y in years], "top20": top20, "coverage": cover, "orig_share": share,
+            "orig_count": {int(k): int(v) for k, v in o_year.items()}, "n_orig": len(orig_ids),
+            "top20_periods": {"2000-2012": mean_top(2000, 2012), "2013-2019": mean_top(2013, 2019), "2020-2021": mean_top(2020, 2021),
+                              "2022": mean_top(2022, 2022)},
+            "hours": hours, "age_median": R(float((2024 - th["year"]).median()), 0),
+            "note_orig": R(o["vote_average"].median(), 2), "note_salle": R(t["vote_average"].median(), 2),
+            "n_salle": len(t), "p_note": float(f"{mw.pvalue:.2e}"),
+            "rho_hours_rev": R(rr[0], 3), "p_hours_rev": float(f"{rr[1]:.2e}"), "n_hours_rev": int(th["revenue"].notna().sum())}
+
+
 def similar_films(k=5):
     """Films similaires (fiche film du site) : k plus proches voisins (sklearn NearestNeighbors) sur note, votes,
     vues Wikipédia, année, durée (centrées-réduites) + genres (one-hot)."""
@@ -275,7 +336,8 @@ def similar_films(k=5):
 def main():
     res = {}
     for name, fn in (("exploration", exploration), ("clustering", clustering), ("network", network),
-                     ("transfo", transformations), ("regression", regression), ("similar", similar_films)):
+                     ("transfo", transformations), ("regression", regression), ("streaming", streaming_vs_cinema),
+                     ("similar", similar_films)):
         print(f"  {name}…", flush=True)
         res[name] = fn()
     res["meta"] = {"generated_by": "scripts/compute_analyses.py",

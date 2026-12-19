@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -245,6 +246,29 @@ def fig_maps():
     save(fig, "acp_tsne")
 
 
+def fig_streaming():
+    S = AN["streaming"]; y = [v for v in S["years"] if v <= 2025]
+    fig, ax = plt.subplots(1, 3, figsize=(12, 3.5), gridspec_kw={"wspace": .75, "width_ratios": [1.5, 1, 1.05]})
+    cols = ["#e0702a" if 2020 <= v <= 2021 else "#d9cfcc" if v >= 2023 else GOLD for v in y]
+    ax[0].bar(y, [S["top20"][str(v)] for v in y], color=cols)
+    ax[0].axvspan(2014.5, 2019.5, color="#2b8fa6", alpha=.08)
+    ax[0].text(2017, 26.3, "essor des originaux Netflix", ha="center", fontsize=7, color="#2b8fa6")
+    ax[0].set(title="Box-office des 20 plus gros films\n(Md$ constants 2025)", ylim=(0, 28))
+    a2 = ax[0].twinx(); a2.grid(False); a2.plot(y, [S["coverage"][str(v)] for v in y], ":", color="#2b8fa6", lw=1.4)
+    a2.set_ylim(0, .6); a2.set_ylabel("couverture des recettes", fontsize=8, color="#2b8fa6"); a2.spines["right"].set_visible(True)
+    a2.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    yo = [v for v in map(int, S["orig_share"]) if v >= 2013]
+    ax[1].bar(yo, [S["orig_share"][str(v)] for v in yo], color=["#e0702a" if v == 2020 else "#2b8fa6" for v in yo])
+    ax[1].yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    ax[1].set(title="Part des films populaires\nnés sur Netflix")
+    H = S["hours"]; lab = ["Originaux", "Salle, depuis 2021", "Salle, plus anciens", "Hors base"]
+    k = ["Originaux streaming", "Films de salle récents", "Films de salle plus anciens", "Hors base"]
+    ax[2].barh(lab[::-1], [H[x] for x in k][::-1], color=["#c9bdba", GOLD, GOLD, "#2b8fa6"])
+    ax[2].xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1, decimals=0))
+    ax[2].set(title="Heures de films vues\nsur Netflix (2023-2025)")
+    save(fig, "streaming")
+
+
 # 6. résultats thématiques -------------------------------------------------------------------------
 def fig_themes():
     raw = A.load_raw(); m = raw[(raw.budget >= 1e4) & (raw.revenue >= 1e3)]
@@ -273,5 +297,5 @@ def fig_themes():
 
 if __name__ == "__main__":
     for f in (fig_distributions, fig_corr, fig_budget, fig_elbow, fig_pca_clusters, fig_centroids, fig_kdist,
-              fig_network, fig_degree, fig_central_success, fig_maps, fig_themes):
+              fig_network, fig_degree, fig_central_success, fig_maps, fig_streaming, fig_themes):
         f()

@@ -244,7 +244,7 @@
     ['talents', 'Les stars font-elles le succès ?', 'Elles vont avec des recettes plus élevées, mais aussi avec des budgets deux fois plus gros, et pas avec de meilleures notes. Dans le réseau, les acteurs connectés vont avec des films qui rapportent plus (ρ = 0,32), pas mieux notés.'],
     ['gaming', 'Les adaptations de jeux vidéo réussissent-elles ?', 'Moins bien notées (6,0 contre 6,6), mais en net progrès depuis 2016 (5,5 → 6,3).'],
     ['social', 'Le buzz en ligne va-t-il avec le succès ?', 'Les vues Wikipédia oui (ρ = 0,53 avec les recettes), les tweets beaucoup moins (ρ = 0,16) ; le sentiment des tweets suit la note.'],
-    ['streaming', 'Succès en salle et sur Netflix vont-ils de pair ?', 'Plutôt : heures vues × recettes ρ = 0,46 ; mais les heures vues ne dépendent pas de la note.'],
+    ['streaming', 'Les plateformes de streaming font-elles concurrence au cinéma ?', 'Elles produisent une part croissante des films vus (12 % des films populaires de 2019, 26 % en 2020), mais le box-office des grands films avait progressé jusqu\'en 2019 et 45 % des heures Netflix vont à des films de salle : plutôt une coexistence et une seconde vie qu\'un remplacement. Seul le Covid a vidé les salles.'],
     ['profiles', 'Peut-on dégager des profils types de films ?', 'Pas de familles nettes : un continuum (silhouette maximale 0,32). K-means en tire quatre profils descriptifs.'],
   ];
   D.push({
@@ -257,6 +257,7 @@
       { t: 'L\'objectif premier', sub: 'Pourquoi ce sujet, et comment nous mesurons le succès.', w: 2, html: true,
         render(el) {
           el.innerHTML = `<div class="prose"><p>Entre 2000 et 2025, le cinéma a changé : les franchises et les univers partagés se sont multipliés, les adaptations de jeux vidéo sont devenues des succès, et le public parle des films sur Wikipédia et les réseaux sociaux avant de les regarder en streaming. Notre objectif est de vérifier, chiffres à l'appui, <b>ce qui est associé au succès d'un film</b>, et de voir si l'ère du numérique raconte un autre succès que le box-office.</p>
+            <p>Le point de départ est aussi personnel : <b>nous-mêmes allons peu au cinéma</b>, et regardons surtout des films en streaming. D'où une question qui traverse tout le projet : <b>les plateformes de streaming font-elles concurrence aux salles ?</b></p>
             <p>Le succès n'a pas une seule définition. Nous en mesurons trois, séparément :</p><ul>
             <li><b>Le succès commercial</b> : les recettes mondiales et la rentabilité (recettes ÷ budget).</li>
             <li><b>Le succès critique</b> : la note moyenne IMDb.</li>
@@ -284,6 +285,47 @@
         } },
     ]
   });
+
+  // ================================================================ LE STREAMING FAIT-IL CONCURRENCE AU CINÉMA ? (dossier Streaming)
+  const SV = AN.streaming, strm = D.find(d => d.key === 'streaming');
+  if (strm && SV) {
+    strm.title = 'Le streaming fait-il concurrence au cinéma ?';
+    strm.q = 'Nous-mêmes allons peu au cinéma : les plateformes de streaming remplacent-elles les salles ? Et succès en salle et succès sur Netflix vont-ils de pair ?';
+    const yrs = SV.years.filter(y => y <= 2025);
+    strm.charts.unshift(
+      { t: 'Le box-office des grands films, année par année', sub: 'Recettes cumulées des 20 plus gros films de chaque année, en dollars constants 2025 (indice des prix CPI-U). La ligne pointillée : part des films de l\'année dont Wikidata donne les recettes.', w: 2,
+        render(el) {
+          const y = yrs, col = y.map(v => v >= 2020 && v <= 2021 ? PAL.orange : v >= 2023 ? '#5a3a3f' : PAL.yellow);
+          plot(el, [{ type: 'bar', x: y, y: y.map(v => SV.top20[v]), marker: { color: col }, name: 'Top 20 (Md$ constants)', hovertemplate: '%{x} : %{y:.1f} Md$<extra></extra>' },
+            { x: y, y: y.map(v => SV.coverage[v]), yaxis: 'y2', mode: 'lines+markers', line: { color: PAL.cyan, dash: 'dot' }, name: 'Couverture des recettes', hovertemplate: '%{x} : %{y:.0%} des films<extra></extra>' }],
+            { yaxis: { title: { text: 'Md$ (dollars 2025)' } }, yaxis2: { overlaying: 'y', side: 'right', tickformat: '.0%', range: [0, 0.6], title: { text: 'couverture' } }, legend: { orientation: 'h', y: 1.12 },
+              shapes: [{ type: 'rect', x0: 2014.5, x1: 2019.5, y0: 0, y1: 1, yref: 'paper', fillcolor: 'rgba(79,195,217,.06)', line: { width: 0 } }],
+              annotations: [{ x: 2017, y: 1, yref: 'paper', text: 'essor des originaux Netflix', showarrow: false, font: { size: 10, color: PAL.muted } }, { x: 2020.5, y: .62, yref: 'paper', text: 'Covid', showarrow: false, font: { size: 10, color: PAL.orange } }] });
+          const P = SV.top20_periods;
+          return `Moyenne annuelle : <b>${f2(P['2000-2012'], 1)} Md$</b> en 2000-2012, <b class="ac">${f2(P['2013-2019'], 1)} Md$</b> en 2013-2019, puis <b>${f2(P['2020-2021'], 1)} Md$</b> en 2020-2021 (salles fermées). <b>Avant le Covid, l'essor du streaming n'a pas fait baisser le box-office des grands films : il a même progressé.</b> Attention : après 2022, Wikidata ne donne les recettes que de 9 à 15 % des films (ligne pointillée) ; les barres sombres de 2023 à 2025 reflètent ce manque de données, pas une chute réelle.`;
+        } },
+      { t: 'La part des films nés sur une plateforme', sub: 'Parmi les films de notre base (au moins 20 000 votes IMDb), part des « originaux streaming » : sortis sur Netflix moins de 60 jours après leur sortie.',
+        render(el) {
+          const y = Object.keys(SV.orig_share).map(Number).filter(v => v >= 2013);
+          plot(el, [{ type: 'bar', x: y, y: y.map(v => SV.orig_share[v]), marker: { color: y.map(v => v === 2020 ? PAL.orange : PAL.cyan) }, text: y.map(v => SV.orig_count[v] || 0), hovertemplate: '%{x} : %{y:.0%} des films (%{text} films)<extra></extra>' }],
+            { yaxis: { tickformat: '.0%', title: { text: 'part des films de l\'année' } } });
+          return `De 1 % en 2015 à <b class="ac">${pct(SV.orig_share[2019], 0)}</b> en 2019 et <b>${pct(SV.orig_share[2020], 0)}</b> en 2020, quand les salles étaient fermées ; encore ${pct(SV.orig_share[2024], 0)} en 2024. Au total, ${nf(SV.n_orig)} films populaires de la base sont nés sur Netflix. Les plateformes produisent désormais une part importante des films que le public regarde, sans passer par la salle.`;
+        } },
+      { t: 'Que regarde-t-on sur Netflix ?', sub: 'Répartition des heures de visionnage de films (mi-2023 à fin 2025).',
+        render(el) {
+          const H = SV.hours, order = ['Originaux streaming', 'Films de salle récents', 'Films de salle plus anciens', 'Hors base'];
+          const lab = { 'Originaux streaming': 'Originaux streaming', 'Films de salle récents': 'Films de salle sortis depuis 2021', 'Films de salle plus anciens': 'Films de salle plus anciens', 'Hors base': 'Films hors de notre base' };
+          plot(el, [{ type: 'bar', orientation: 'h', y: order.map(k => lab[k]), x: order.map(k => H[k]), marker: { color: [PAL.cyan, PAL.yellow, PAL.yellow, '#5a3a3f'] }, hovertemplate: '%{y} : %{x:.0%} des heures<extra></extra>' }],
+            { xaxis: { tickformat: '.0%' }, yaxis: { autorange: 'reversed' }, margin: { l: 210, r: 20, t: 10, b: 40 } });
+          const salle = H['Films de salle récents'] + H['Films de salle plus anciens'];
+          return `<b class="ac">${pct(salle, 0)}</b> des heures de films vont à des films <b>sortis d'abord en salle</b>, souvent anciens (âge médian : ${f2(SV.age_median, 0)} ans), contre ${pct(H['Originaux streaming'], 0)} aux originaux de notre base. Et plus un film a rapporté en salle, plus il est regardé ensuite (ρ = ${f2(SV.rho_hours_rev, 2)}, ${pfmt(SV.p_hours_rev)}). Le streaming sert de <b>seconde vie</b> aux films de cinéma.`;
+        } },
+      { t: 'Originaux streaming et films de salle : la note', sub: 'Note IMDb médiane des films sortis depuis 2016.', html: true,
+        render(el) {
+          el.innerHTML = tbl(['', 'Films', 'Note médiane'], [['Originaux streaming', nf(SV.n_orig), f2(SV.note_orig, 1)], ['Films de salle', nf(SV.n_salle), f2(SV.note_salle, 1)]]);
+          return `Les originaux sont moins bien notés (test de Mann-Whitney, ${pfmt(SV.p_note)}) : beaucoup sont des films de catalogue, faits pour être vus chez soi.`;
+        } });
+  }
 
   // ================================================================ INTERPRÉTATIONS ajoutées aux dossiers Profils et Régression
   const CL = AN.clustering, REG = AN.regression;

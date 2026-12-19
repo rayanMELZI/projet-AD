@@ -102,7 +102,7 @@ interactif réalisé avec \textbf{Dash}.
 Principaux résultats : budget et recettes sont fortement liés ($\rho = 0{,}79$), mais la note IMDb ne dépend pas du budget
 ($\rho = -0{,}04$, non significatif). Aucune variable n'est normale, ce qui justifie les méthodes de rang. Le clustering révèle
 un nuage continu plutôt que des groupes nets. Le réseau des co-vedettes est un \og petit monde\fg{} structuré en communautés qui
-correspondent à des types de cinéma. Toutes ces conclusions sont des \emph{associations}, pas des causalités.
+correspondent à des types de cinéma. Côté streaming, nos données montrent une coexistence plutôt qu'un remplacement des salles. Toutes ces conclusions sont des \emph{associations}, pas des causalités.
 
 \vspace{4pt}
 \begin{center}
@@ -131,6 +131,10 @@ a changé de visage. Les franchises et les univers partagés se sont multipliés
 sont devenues des succès ; et le public parle des films sur Wikipédia et les réseaux sociaux, puis les regarde en streaming.
 Notre objectif est de vérifier, chiffres à l'appui, ce que l'on croit savoir sur le succès d'un film, et de voir si l'ère du
 numérique raconte un autre succès que le box-office.
+
+Le point de départ est aussi personnel : \textbf{nous-mêmes allons peu au cinéma}, et regardons surtout des films en streaming.
+D'où une question qui traverse tout le projet : \textbf{les plateformes de streaming font-elles concurrence aux salles ?}
+Nous y consacrons la section~\ref{sec:streaming}.
 
 Le succès n'a pas une seule définition. Nous en mesurons trois, séparément :
 \begin{center}\small
@@ -161,7 +165,7 @@ sources (section~\ref{sec:donnees}) et structurent le site : chaque question est
 5 & Les stars font-elles le succès ? & Talents, Réseau des acteurs & sections~\ref{sec:reseau} et \ref{sec:verdicts} \\
 6 & Les adaptations de jeux vidéo réussissent-elles au cinéma ? & Jeux vidéo & section~\ref{sec:verdicts} \\
 7 & Le buzz en ligne va-t-il avec le succès ? & Réseaux sociaux & section~\ref{sec:verdicts} \\
-8 & Succès en salle et succès sur Netflix vont-ils de pair ? & Streaming & section~\ref{sec:verdicts} \\
+8 & Les plateformes de streaming font-elles concurrence au cinéma ? & Streaming & section~\ref{sec:streaming} \\
 9 & Peut-on dégager des profils types de films ? & Profils, Carte des films & sections~\ref{sec:clustering} et \ref{sec:transfo} \\
 \bottomrule
 \end{xltabular}
@@ -614,6 +618,51 @@ Oui : t-SNE permet de dessiner une carte lisible des films selon leurs genres et
 données binaires. Le graphe de similarité fait ressortir des groupes très cohérents.
 \end{verdict}
 
+% ------------------------------------------------------------------ streaming
+\section{Le streaming fait-il concurrence au cinéma ?}\label{sec:streaming}
+C'est la question qui nous a menés à ce sujet : si nous allons peu au cinéma, est-ce parce que les plateformes remplacent les
+salles ? Nos données ne contiennent pas le nombre d'entrées, mais elles permettent de mesurer trois choses : l'évolution du
+box-office des grands films, la place des films nés sur une plateforme, et ce que l'on regarde réellement sur Netflix.
+
+\begin{figure}[!htbp]\centering
+\includegraphics[width=\textwidth]{figures/streaming.pdf}
+\caption{À gauche, les recettes cumulées des 20 plus gros films de chaque année, en dollars constants 2025 (CPI-U) ; en pointillés,
+la part des films de l'année dont Wikidata donne les recettes. Au centre, la part des films de la base sortis sur Netflix moins de
+60 jours après leur sortie. À droite, la répartition des heures de films vues sur Netflix.}\label{fig:streaming}
+\vspace{4pt}
+\lire{les barres orangées marquent 2020 (et 2021 à gauche), années de fermeture des salles. Les barres grises de 2023 à 2025, à
+gauche, ne sont pas interprétables : les recettes de la plupart de ces films manquent encore dans Wikidata.}
+\end{figure}
+
+\subsubsection{1. Le box-office n'a pas reculé avant le Covid}
+En dollars constants, les 20 plus gros films de chaque année ont rapporté en moyenne \textbf{15,5~Md\$ par an en
+2000-2012} et \textbf{20,3~Md\$ en 2013-2019}, la période où Netflix a lancé ses films originaux. L'essor du
+streaming n'a donc pas fait baisser les recettes des grands films ; elles ont même progressé. La chute vient en 2020-2021
+(\textbf{5,8~Md\$}), quand les salles ont fermé. Après 2022, Wikidata ne renseigne plus que 9 à 15~\% des recettes
+(contre 35 à 45~\% avant) : nous ne pouvons pas mesurer la reprise.
+
+\subsubsection{2. Les plateformes produisent une part croissante des films vus}
+Nous appelons \og originaux streaming\fg{} les films sortis sur Netflix moins de 60 jours après leur sortie, sans passer par la
+salle. Parmi les films populaires de notre base (au moins 20 000 votes IMDb), leur part passe de 1~\% en 2015 à
+\textbf{12~\% en 2019} et \textbf{26~\% en 2020}, puis se stabilise autour de 12~\% en 2024 (317 films au
+total). Ces films sont moins bien notés que les films de salle sortis depuis 2016 (note médiane 6,2 contre 6,6,
+Mann-Whitney $p < 0{,}001$).
+
+\subsubsection{3. Le streaming est aussi une seconde vie pour le cinéma}
+Sur Netflix, \textbf{45~\% des heures de films} vont à des films sortis d'abord en salle, souvent anciens
+(âge médian : 10 ans), contre 19~\% aux originaux de notre base. Et plus un film a rapporté en salle, plus il est regardé
+ensuite ($\rho = 0,46$, $p < 0{,}001$, 978 films) : le succès en salle se prolonge à la maison.
+
+\begin{verdict}
+Nos données décrivent une \textbf{coexistence} plutôt qu'un remplacement. Les plateformes produisent désormais une part importante
+des films vus, mais le box-office des grands films a progressé jusqu'en 2019 malgré leur essor, et c'est le Covid qui l'a effondré.
+Le streaming sert aussi de seconde vie aux films de salle, surtout à ceux qui y ont réussi.
+\end{verdict}
+\caus{nous n'avons pas le nombre d'entrées : les recettes augmentent aussi avec le prix des billets, et une baisse de la
+fréquentation peut se cacher derrière des recettes stables. La fermeture des salles en 2020 coïncide avec l'essor du streaming : on
+ne peut pas séparer leurs effets. Pour aller plus loin, il faudrait des données d'entrées (par exemple celles du CNC en France) et
+les recettes des films récents.}
+
 % ------------------------------------------------------------------ 7
 \section{Ce qui est associé au succès : les verdicts thématiques}\label{sec:verdicts}
 Le site consacre un dossier à chaque question. Chacun pose la question, donne un verdict chiffré, signale la précaution
@@ -644,7 +693,8 @@ plus élevé, et une note qui n'est pas meilleure. Dans le réseau, les acteurs 
 Jeux vidéo au cinéma ? & Moins bien notés (6,0 contre 6,6, $p < 0{,}001$) mais en progrès (5,5 avant 2016, 6,3 depuis). \\
 Le buzz fait-il le succès ? & Vues Wikipédia $\times$ recettes $\rho = 0{,}53$, mais tweets $\times$ recettes $\rho = 0{,}16$ seulement ; le
 sentiment des tweets suit la note ($\rho = 0{,}31$). \\
-Netflix et salle ? & Heures vues $\times$ recettes $\rho = 0{,}46$ ($n = 812$) ; heures $\times$ note $\rho = -0{,}02$ (non significatif). \\
+Le streaming concurrence-t-il les salles ? & Plutôt une coexistence : originaux Netflix = 12~\% des films populaires de 2019, 26~\% en 2020 ;
+box-office des 20 plus gros films 15,5 $\to$ 20,3~Md\$ par an (2000-2012 $\to$ 2013-2019) avant le Covid ; 45~\% des heures Netflix vont à des films de salle (section~\ref{sec:streaming}). \\
 Peut-on modéliser les recettes ? & Oui en partie : le modèle de référence explique 63~\% de la variance. Budget $\times$10 $\to$
 recettes $\times$7,5 ; +1 point de note $\to$ $\times$1,45 ; franchise $\to$ $\times$2. \\
 \bottomrule
@@ -699,10 +749,10 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \textbf{rapport Dash}, pour suivre la méthode TP par TP. Les numéros sur les captures renvoient aux légendes.
 
 \subsection{Le hall : l'accueil du site}
-\noindent\begin{minipage}[t]{.585\linewidth}\vspace{0pt}
+\noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \capture{captures/annot_hall.png}{index.html\#/hall}
 \end{minipage}\hfill
-\begin{minipage}[t]{.39\linewidth}\vspace{2pt}
+\begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
 \item L'enseigne : le titre et la période étudiée.
 \item Les chiffres clés de la sélection : films, recettes cumulées, franchises, adaptations de jeux vidéo, sources.
@@ -716,10 +766,10 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \par\vspace{10pt}
 
 \subsection{La salle : un fauteuil par film}
-\noindent\begin{minipage}[t]{.585\linewidth}\vspace{0pt}
+\noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \capture{captures/annot_salle.png}{index.html\#/salle}
 \end{minipage}\hfill
-\begin{minipage}[t]{.39\linewidth}\vspace{2pt}
+\begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
 \item Le placement en cours et son explication.
 \item L'écran : les \og meilleures places\fg{} (au centre de chaque rangée) vont aux films les plus votés.
@@ -732,10 +782,10 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \par\vspace{10pt}
 
 \subsection{Un dossier : question, verdict, graphiques}
-\noindent\begin{minipage}[t]{.585\linewidth}\vspace{0pt}
+\noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \capture{captures/annot_reseau.png}{index.html\#/d/reseau}
 \end{minipage}\hfill
-\begin{minipage}[t]{.39\linewidth}\vspace{2pt}
+\begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
 \item Les dossiers de l'acte, pour passer de l'un à l'autre.
 \item Le titre du dossier.
@@ -750,10 +800,10 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \par\vspace{10pt}
 
 \subsection{Le rapport Dash}
-\noindent\begin{minipage}[t]{.585\linewidth}\vspace{0pt}
+\noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \capture{captures/annot_dash_accueil.png}{http://127.0.0.1:8050/}
 \end{minipage}\hfill
-\begin{minipage}[t]{.39\linewidth}\vspace{2pt}
+\begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
 \item Le retour au site.
 \item Le résumé de l'étude.
@@ -763,10 +813,10 @@ Les résultats sont restitués de deux façons complémentaires : le \textbf{sit
 \end{minipage}
 \par\vspace{10pt}
 
-\noindent\begin{minipage}[t]{.585\linewidth}\vspace{0pt}
+\noindent\begin{minipage}[t]{.52\linewidth}\vspace{0pt}
 \capture{captures/annot_dash_clustering.png}{http://127.0.0.1:8050/\#cluster}
 \end{minipage}\hfill
-\begin{minipage}[t]{.39\linewidth}\vspace{2pt}
+\begin{minipage}[t]{.455\linewidth}\vspace{2pt}
 \begin{reperes}
 \item Les réglages : variables, algorithme (K-means, GMM, DBSCAN), normalisation, $k$, covariance, eps, min\_samples.
 \item Le résultat du réglage : nombre de films, de clusters, de points de bruit, et silhouette.
@@ -791,7 +841,7 @@ publie que les films vus au moins un million d'heures.
 \section{Conclusion}
 Le succès d'un film n'a pas une seule recette. L'argent va avec l'argent : budget, franchises et stars sont associés à de fortes
 recettes, sans meilleure note ni meilleure rentabilité. Le succès critique suit une autre logique, celle des genres
-(documentaires, films historiques), et ne dépend pas du budget. L'attention en ligne accompagne le succès commercial, mais dans
+(documentaires, films historiques), et ne dépend pas du budget. Les plateformes de streaming ne remplacent pas le cinéma dans nos données : elles produisent une part croissante des films vus, mais le box-office des grands films a progressé jusqu'au Covid, et elles offrent une seconde vie aux films de salle. L'attention en ligne accompagne le succès commercial, mais dans
 des proportions très variables selon la mesure. Les méthodes du cours confirment cette absence de catégories tranchées :
 le clustering montre un continuum de films, et le réseau des acteurs un petit monde fait de cercles, dont la position ne dit rien de la qualité des films. Toutes ces
 relations restent des associations, qui appellent des données plus riches (marketing, distribution) pour aller vers la causalité.
