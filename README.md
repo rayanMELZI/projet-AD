@@ -35,6 +35,13 @@ Les réponses sont dans la section « Principaux résultats et leur interprétat
 
 ## Démarrage rapide
 
+**À installer avant :** [git](https://git-scm.com/downloads), puis au choix [Python 3.10+](https://www.python.org/downloads/) ou [uv](https://docs.astral.sh/uv/getting-started/installation/) (plus simple : il installe lui-même Python et les bibliothèques).
+
+```bash
+# uv en une ligne (macOS / Linux) ; sous Windows : powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
 ```bash
 git clone https://github.com/rayanMELZI/projet-AD.git
 cd projet-AD
