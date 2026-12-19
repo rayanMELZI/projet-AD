@@ -10,3 +10,12 @@ Thumbs.db
 
 # téléchargements bruts (IMDb, Wikidata, Wikipédia, TweetAMovie, Netflix) — régénérables
 data/raw/
+
+# compilation LaTeX (le PDF final rapport/rapport.pdf est versionné)
+rapport/*.aux
+rapport/*.log
+rapport/*.fls
+rapport/*.fdb_latexmk
+rapport/*.out
+rapport/*.toc
+uv.lock

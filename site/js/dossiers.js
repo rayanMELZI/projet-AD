@@ -9,8 +9,8 @@
   const f2 = (v, d = 2) => fin(v) ? v.toFixed(d).replace('.', ',') : '—';
   const hexA = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${a})`; };
   const med = a => S.median(a.filter(fin));
-  const SEQ = [[0, '#121211'], [0.35, '#3d4410'], [0.7, '#a7b800'], [1, '#e8ff00']];
-  const DIV = [[0, '#4f9dff'], [0.5, '#1e1e1c'], [1, '#ff5c2b']];
+  const SEQ = [[0, '#1b0c10'], [0.35, '#4a2a12'], [0.7, '#b8862e'], [1, '#f5d78e']];
+  const DIV = [[0, '#4f9dff'], [0.5, '#2a1519'], [1, '#ff8a3d']];
   const money$ = m => m.hasMoney;
   const ROI_TICKS = { tickvals: [-1, lg(0.5), 0, lg(2.5), 1, lg(50), 2], ticktext: ['×0,1', '×0,5', '×1', '×2,5', '×10', '×50', '×100'] };
   const MONEY_AX = (t) => ({ type: 'log', title: { text: t }, tickvals: [1e4, 1e5, 1e6, 1e7, 1e8, 1e9], ticktext: ['10K', '100K', '1M', '10M', '100M', '1B'], tickprefix: '$' });
@@ -45,7 +45,7 @@
         [pct(roi.filter(r => r >= 2.5).length / roi.length), 'films « rentables » (≥ ×2,5)']];
     },
     charts: [
-      { t: 'Budget vs recettes', sub: 'Chaque point est un film. Diagonale : recettes = budget ; pointillés jaunes : ×2,5.', w: 2, h: 'tall',
+      { t: 'Budget vs recettes', sub: 'Chaque point est un film. Diagonale : recettes = budget ; pointillés dorés : ×2,5.', w: 2, h: 'tall',
         ctrls: [{ k: 'scale', opts: [['log', 'Échelle log'], ['linear', 'Échelle linéaire']] }],
         render(el, c, M) {
           const mm = M.filter(money$), log = c.scale === 'log';
@@ -154,7 +154,7 @@
   D.push({
     key: 'genres', name: 'Genres', title: 'Les genres, entre goût et marché.',
     q: 'Quels genres obtiennent les meilleures notes, les meilleures recettes, et comment leur poids évolue-t-il ?',
-    intro: 'Genres IMDb (jusqu\'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs de la carte), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.',
+    intro: 'Genres IMDb (jusqu\'à 3 par film). Pour les graphiques par genre, un film compte dans chacun de ses genres ; pour les familles (couleurs des fauteuils de la salle), on retient un genre principal par ordre de priorité (Animation > Documentaire > Horreur > SF > Action… > Drame), car IMDb liste les genres par ordre alphabétique.',
     kpis: M => {
       const g = new Map(); M.forEach(m => m.genres.forEach(x => { if (!g.has(x)) g.set(x, []); g.get(x).push(m); }));
       const arr = [...g].filter(([, a]) => a.length >= 15);
@@ -198,7 +198,7 @@
             text: Z.map(r => r.map(v => v == null ? '' : c.m === 'rev' ? money(v) : c.m === 'n' ? nf(v) : c.m === 'roi' ? '×' + f2(v, 1) : f2(v, 1))), texttemplate: '%{text}',
             textfont: { family: C.MONO, size: 9.5 }, hovertemplate: '%{y} · %{x} : %{text}<extra></extra>', colorbar: { thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } }],
             { margin: { l: 140, r: 10, t: 10, b: 40 } });
-          return 'Plus la case est jaune, plus la valeur est élevée. Cases vides : moins de 3 films.';
+          return 'Plus la case est dorée, plus la valeur est élevée. Cases vides : moins de 3 films.';
         } },
       { t: 'Budget médian vs recettes médianes', sub: 'Un point par genre ; taille = nombre de films.',
         render(el, c, M) {
@@ -290,7 +290,7 @@
           const r2 = a.filter(m => m.vote_average >= 7).sort((x, y) => x.popularity - y.popularity).slice(0, 10);
           const tbl = (rows, t) => `<div><div class="lh" style="margin:6px 0">${t}</div><table class="tbl"><tr><th>Film</th><th class="num">Vues Wiki / mois</th><th class="num">Note</th></tr>${rows.map(m => `<tr class="click" data-film="${m.id}"><td>${esc(m.title)} <small style="color:var(--dim)">${m.year}</small></td><td class="num">${nf(m.popularity)}</td><td class="num">${f2(m.vote_average, 1)}</td></tr>`).join('')}</table></div>`;
           el.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">${tbl(r1, 'Très consultés mais mal notés')}${tbl(r2, 'Pépites peu consultées (note ≥ 7)')}</div>`;
-          return 'Cliquez sur un film pour le localiser sur la carte.';
+          return 'Cliquez sur un film pour trouver son fauteuil dans la salle.';
         } },
     ]
   });
@@ -355,7 +355,7 @@
             { yaxis: { title: { text: c.m === 'note' ? 'Note médiane' : 'Recettes (épisode 1 = 100)' } } });
           return c.m === 'note' ? `Note médiane : ${f2(med(pts[0]), 1)} pour le premier épisode, ${f2(med(pts[2]), 1)} pour le troisième.` : `Indice médian du 2e épisode : <b>${nf(med(pts[1]))}</b>. Au-delà de 100, la suite rapporte plus que l'original.`;
         } },
-      { t: 'Annuaire des franchises', sub: 'Trié par recettes cumulées. Cliquez sur une ligne pour voir la franchise sur la carte.', w: 2, html: true,
+      { t: 'Annuaire des franchises', sub: 'Trié par recettes cumulées. Cliquez sur une ligne pour retrouver la franchise dans la salle.', w: 2, html: true,
         render(el, c, M) {
           const rows = [...groupBy(M.filter(m => m.collection), m => m.collection)].map(([k, a]) => ({ k, n: a.length, rev: S.sum(a.filter(money$).map(revenue)),
             note: S.mean(a.map(m => m.vote_average)), y0: Math.min(...a.map(m => m.year)), y1: Math.max(...a.map(m => m.year)), vg: a.some(m => m.is_vg) }))
@@ -389,32 +389,11 @@
   D.push({
     key: 'talents', name: 'Talents', title: 'Les visages du succès.',
     q: 'Les acteurs et réalisateurs sont-ils associés au succès d\'un film ?',
-    intro: 'Réalisateurs (Wikidata P57) et acteurs (P161). Wikidata ne classe pas le casting : on retient les 3 acteurs les plus « notoires » (nombre d\'articles Wikipédia les concernant, toutes langues), une approximation des têtes d\'affiche. Le réseau relie deux acteurs lorsqu\'ils ont partagé l\'affiche.',
+    intro: 'Réalisateurs (Wikidata P57) et acteurs (P161). Wikidata ne classe pas le casting : on retient les 3 acteurs les plus « notoires » (nombre d\'articles Wikipédia les concernant, toutes langues), une approximation des têtes d\'affiche. Le réseau des co-vedettes (networkx) est analysé dans le dossier « Réseau des acteurs ». Il relie deux acteurs lorsqu\'ils ont partagé l\'affiche.',
     kpis: M => [[new Set(M.map(m => m.director)).size, 'réalisateurs'], [new Set(M.flatMap(m => m.cast || [])).size, 'acteurs (3 premiers rôles)'],
       [f2(S.mean([...groupBy(M, m => m.director).values()].map(a => a.length)), 1), 'films par réalisateur (moy.)']],
     charts: [
       peopleChart('director'), peopleChart('cast'),
-      { t: 'Réseau des co-vedettes', sub: 'Les acteurs les plus présents ; un lien = au moins un film en commun. Couleur = note moyenne, taille = nombre de films.', w: 2, h: 'tall',
-        ctrls: [{ k: 'n', opts: [['40', '40 acteurs'], ['70', '70 acteurs'], ['110', '110 acteurs']] }],
-        render(el, c, M) {
-          const top = topPeople(M, 'cast', 'n', 1).slice(0, +c.n), set = new Set(top.map(t => t.p));
-          const nodes = top.map(t => ({ id: t.p, n: t.a.length, note: S.mean(t.a.map(m => m.vote_average)) }));
-          const lk = new Map();
-          M.forEach(m => { const cs = (m.cast || []).filter(p => set.has(p)); for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) { const k = [cs[i], cs[j]].sort().join('|'); lk.set(k, (lk.get(k) || 0) + 1); } });
-          const links = [...lk].map(([k, w]) => { const [s, t] = k.split('|'); return { source: s, target: t, w }; });
-          const sim = d3.forceSimulation(nodes).force('link', d3.forceLink(links).id(d => d.id).distance(40).strength(.5)).force('charge', d3.forceManyBody().strength(-60))
-            .force('x', d3.forceX().strength(.06)).force('y', d3.forceY().strength(.06)).stop();
-          for (let i = 0; i < 300; i++) sim.tick();
-          const ex = [], ey = []; links.forEach(l => { ex.push(l.source.x, l.target.x, null); ey.push(l.source.y, l.target.y, null); });
-          plot(el, [{ x: ex, y: ey, mode: 'lines', line: { color: '#33332f', width: .8 }, hoverinfo: 'skip' },
-            { x: nodes.map(n => n.x), y: nodes.map(n => n.y), mode: 'markers+text', text: nodes.map(n => n.id), textposition: 'top center', textfont: { size: 9.5, color: PAL.ink2 },
-              marker: { size: nodes.map(n => 6 + n.n * 1.6), color: nodes.map(n => n.note), colorscale: SEQ, line: { color: PAL.bg, width: 1.5 }, colorbar: { title: { text: 'Note', font: { size: 10 } }, thickness: 8, outlinewidth: 0, tickfont: { family: C.MONO, size: 9, color: PAL.muted } } },
-              customdata: nodes.map(n => [n.n, f2(n.note, 1)]), hovertemplate: '<b>%{text}</b><br>%{customdata[0]} films · note %{customdata[1]}<extra></extra>' }],
-            { showlegend: false, xaxis: { visible: false }, yaxis: { visible: false, scaleanchor: 'x' }, margin: { l: 0, r: 0, t: 0, b: 0 } });
-          const deg = new Map(); links.forEach(l => { deg.set(l.source.id, (deg.get(l.source.id) || 0) + 1); deg.set(l.target.id, (deg.get(l.target.id) || 0) + 1); });
-          const hub = [...deg].sort((a, b) => b[1] - a[1])[0];
-          return hub ? `Acteur le plus connecté : <b>${esc(hub[0])}</b> (${hub[1]} partenaires d'affiche parmi les ${c.n}). ${links.length} liens au total.` : '';
-        } },
       { t: 'L\'effet « star »', sub: 'Recettes selon le nombre de « stars » (acteurs du top 5 % le plus prolifique) au casting.',
         render(el, c, M) {
           const cnt = new Map(); state.all.forEach(m => (m.cast || []).forEach(p => cnt.set(p, (cnt.get(p) || 0) + 1)));
@@ -495,7 +474,7 @@
           plot(el, TYPES.map(t => {
             const a = M.filter(m => m.type === t.key), r = ind.map(([, f], i) => med(a.map(f).filter(fin).map(v => pr(dist[i], v))));
             return { type: 'scatterpolar', name: t.label, r: [...r, r[0]], theta: [...ind.map(x => x[0]), ind[0][0]], fill: 'toself', fillcolor: hexA(t.color, .12), line: { color: t.color, width: 2 } };
-          }), { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#232321', tickfont: { size: 8, color: PAL.dim }, linecolor: '#232321' }, angularaxis: { gridcolor: '#232321', tickfont: { size: 11, color: PAL.ink2 }, linecolor: '#2c2c2a' } } });
+          }), { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#33191e', tickfont: { size: 8, color: PAL.dim }, linecolor: '#33191e' }, angularaxis: { gridcolor: '#33191e', tickfont: { size: 11, color: PAL.ink2 }, linecolor: '#3d2026' } } });
           return 'Lecture : un percentile de 70 en popularité signifie que le film médian du groupe est plus populaire que 70 % des films de la sélection.';
         } },
       { t: 'Liste des adaptations identifiées', sub: 'Source : Wikidata (P144 « basé sur »). À vérifier manuellement.', w: 2, html: true,
@@ -690,113 +669,134 @@
         } },
     ]
   });
-  // ---------------------------------------------------------------- 09  PROFILS
-  const PVARS = [['lb', 'Budget (log)', m => lg(budget(m))], ['lr', 'Recettes (log)', m => lg(revenue(m))], ['roi', 'Rentabilité (log)', m => lg(m.roi)],
-    ['note', 'Note', m => m.vote_average], ['lv', 'Votes (log)', m => lg(m.vote_count + 1)], ['lp', 'Vues Wiki (log)', C.lgPop],
-    ['rt', 'Durée', m => m.runtime], ['yr', 'Année', m => m.year]];
-  const prof = { vars: new Set(['lb', 'lr', 'roi', 'note', 'lv', 'lp']), k: 5, key: '', res: null };
-  function profile(M) {
-    const key = [...prof.vars].sort().join() + '|' + prof.k + '|' + M.length + '|' + state.infl;
+  // ---------------------------------------------------------------- 09  PROFILS (résultats scikit-learn)
+  // Tous les calculs (normalisation, K-means, Gaussian Mixture, DBSCAN, silhouette, ACP) sont faits en Python
+  // par scripts/compute_analyses.py ; ce dossier ne fait qu'afficher data/analyses.js.
+  const ALGOS = { kmeans: 'K-means', gmm: 'Gaussian Mixture', dbscan: 'DBSCAN' };
+  const prof = { algo: 'kmeans', k: 4, eps: '0.5', key: '', res: null };
+  function profile() {
+    const AN = window.ANALYSES.clustering, key = prof.algo + '|' + prof.k + '|' + prof.eps;
     if (prof.key === key && prof.res) return prof.res;
-    const V = PVARS.filter(v => prof.vars.has(v[0]));
-    const base = M.filter(m => m.hasMoney && m.runtime && m.vote_count > 0 && m.popularity);
-    if (V.length < 2 || base.length < 30) return null;
-    const X = base.map(m => V.map(v => v[2](m))), { Z } = S.standardize(X);
-    const km = S.kmeans(Z, prof.k, { seed: 5, nInit: 4 }), pca = S.pca(Z);
-    const elbow = range(1, 9).map(k => { const r = k === prof.k ? km : S.kmeans(Z, k, { seed: 5, nInit: 2, maxIter: 40 }); return { k, inertia: r.inertia, sil: k > 1 ? S.silhouette(Z, r.labels, k, 350) : null }; });
-    const names = C.nameClusters(km.centroids, V.map(v => v[0]));
+    const byId = new Map(state.all.map(m => [m.id, m]));
+    const keep = AN.ids.map((id, i) => [byId.get(id), i]).filter(x => x[0]);
+    const r = prof.algo === 'dbscan' ? AN.dbscan.runs[prof.eps] : AN[prof.algo][prof.k];
+    const ncl = r.centroids.length;
+    let labels = keep.map(x => r.labels[x[1]]);
+    const names = ncl ? C.nameClusters(r.centroids, AN.vars) : [];
+    const hasNoise = labels.some(l => l < 0);
+    if (hasNoise) { labels = labels.map(l => l < 0 ? ncl : l); names.push('Bruit (DBSCAN)'); }
     prof.key = key;
-    return prof.res = { V, base, X, Z, km, pca, elbow, names };
+    return prof.res = {
+      V: AN.vars.map((k, j) => [k, AN.labels[j]]), base: keep.map(x => x[0]), X: keep.map(x => AN.X[x[1]]),
+      km: { labels, centroids: r.centroids, sil: r.silhouette }, ncl, noise: hasNoise ? labels.filter(l => l === ncl).length : 0,
+      pca: { values: AN.pca.values, explained: AN.pca.explained, loadings: AN.pca.loadings, scores: keep.map(x => AN.pca.scores[x[1]]) },
+      elbow: Object.keys(AN.kmeans).map(Number).sort((a, b) => a - b).map(k => ({ k, inertia: AN.kmeans[k].inertia, sil: AN.kmeans[k].silhouette, gsil: AN.gmm[k] ? AN.gmm[k].silhouette : null, bic: AN.gmm[k] ? AN.gmm[k].bic : null })),
+      names, k: names.length
+    };
   }
   D.push({
-    key: 'profiles', name: 'Profils de films', title: 'Familles de films : K-means & ACP.',
+    key: 'profiles', name: 'Profils de films', title: 'Familles de films : clustering & ACP.',
     q: 'Quels films ont des caractéristiques similaires ? Peut-on dégager des profils types ?',
-    intro: 'Les variables sont centrées-réduites, puis on applique une ACP normée (réduction de dimension) et un K-means (k-means++, 4 initialisations). Choisissez les variables et le nombre de groupes ; la méthode du coude et l\'indice de silhouette aident à choisir k.',
-    kpis: M => { const p = profile(M); return p ? [[nf(p.base.length), 'films analysés'], [p.V.length, 'variables'], [prof.k, 'clusters', 1], [pct(p.pca.explained[0] + p.pca.explained[1], 1), 'inertie expliquée (axes 1+2)'], [f2(p.elbow[prof.k - 1].sil), 'silhouette']] : []; },
+    intro: 'TP « Clustering beyond K-means ». Six variables (budget, recettes, rentabilité en log, note, votes et vues Wikipédia en log) sont centrées-réduites avec <code>StandardScaler</code>, puis regroupées par trois algorithmes de <b>scikit-learn</b> : K-means, Gaussian Mixture et DBSCAN. Les calculs sont faits en Python (<code>scripts/compute_analyses.py</code>) sur les films dont budget et recettes sont connus ; ils ne dépendent donc pas des filtres. Le site affiche les résultats.',
+    kpis: M => { const p = profile(); return [[nf(p.base.length), 'films analysés'], [ALGOS[prof.algo], 'algorithme'], [p.ncl, 'clusters', 1], [pct(p.pca.explained[0] + p.pca.explained[1], 1), 'variance expliquée (axes 1+2)'], [f2(p.km.sil), 'silhouette']]; },
     charts: [
-      { t: 'Paramètres', sub: 'Variables actives et nombre de clusters.', w: 2, html: true, cfg: true,
-        render(el, c, M) {
-          el.innerHTML = `<div class="varpick">${PVARS.map(v => `<button class="chip ${prof.vars.has(v[0]) ? 'on' : ''}" data-pv="${v[0]}">${v[1]}</button>`).join('')}</div>
-            <div class="sliders"><label><span>Nombre de clusters k <output>${prof.k}</output></span><input type="range" min="2" max="8" value="${prof.k}" data-pk></label>
-            <label><span>&nbsp;</span><button class="ghost" data-papply>APPLIQUER LES CLUSTERS À LA CARTE →</button></label></div>`;
-          el.querySelectorAll('[data-pv]').forEach(b => b.onclick = () => { const k = b.dataset.pv; prof.vars.has(k) ? prof.vars.delete(k) : prof.vars.add(k); if (prof.vars.size < 2) prof.vars.add(k); rerenderAll(); });
-          const sl = el.querySelector('[data-pk]'); sl.oninput = () => sl.previousElementSibling.querySelector('output').textContent = sl.value;
-          sl.onchange = () => { prof.k = +sl.value; rerenderAll(); };
+      { t: 'Paramètres', sub: 'Algorithme et nombre de clusters (k = 1 à 8 pour K-means, 2 à 8 pour GMM ; eps pour DBSCAN).', w: 2, html: true, cfg: true,
+        render(el) {
+          const AN = window.ANALYSES.clustering;
+          el.innerHTML = `<div class="varpick">${Object.entries(ALGOS).map(([k, v]) => `<button class="chip ${prof.algo === k ? 'on' : ''}" data-pa="${k}">${v}</button>`).join('')}</div>
+            <div class="sliders">${prof.algo === 'dbscan'
+              ? `<label><span>eps (rayon de voisinage, min_samples = ${AN.dbscan.min_samples})</span><select data-peps>${Object.keys(AN.dbscan.runs).map(e => `<option ${e === prof.eps ? 'selected' : ''}>${e}</option>`).join('')}</select></label>`
+              : `<label><span>Nombre de clusters k <output>${prof.k}</output></span><input type="range" min="2" max="8" value="${prof.k}" data-pk></label>`}
+            <label><span>&nbsp;</span><button class="ghost" data-papply>Placer la salle par profil →</button></label></div>`;
+          el.querySelectorAll('[data-pa]').forEach(b => b.onclick = () => { prof.algo = b.dataset.pa; rerenderAll(); });
+          const sl = el.querySelector('[data-pk]');
+          if (sl) { sl.oninput = () => sl.previousElementSibling.querySelector('output').textContent = sl.value; sl.onchange = () => { prof.k = +sl.value; rerenderAll(); }; }
+          const se = el.querySelector('[data-peps]'); if (se) se.onchange = () => { prof.eps = se.value; rerenderAll(); };
           el.querySelector('[data-papply]').onclick = () => {
-            const p = profile(state.M); if (!p) return;
-            state.clusters = Object.assign(state.clusters || {}, { names: p.names, byId: new Map(p.base.map((m, i) => [m.id, p.km.labels[i]])), pcaById: new Map(p.base.map((m, i) => [m.id, p.pca.scores[i]])), pca: p.pca, vars: p.V.map(v => v[1]), k: prof.k });
-            state.colorBy = 'cluster'; C.emit('color'); C.emit('colorUI'); close(); window.C360Map.setView('acp');
+            const p = profile();
+            state.clusters = Object.assign(state.clusters || {}, { names: p.names, byId: new Map(p.base.map((m, i) => [m.id, p.km.labels[i]])), pcaById: new Map(p.base.map((m, i) => [m.id, p.pca.scores[i]])), pca: p.pca, vars: p.V.map(v => v[1]), k: p.k });
+            state.colorBy = 'cluster'; C.emit('color'); C.emit('colorUI'); close(); window.C360Map.setView('profils');
           };
           return '';
         } },
-      { t: 'Projection ACP (axes 1 & 2)', sub: 'Chaque point est un film, coloré par cluster.', w: 2, h: 'tall',
+      { t: 'Projection ACP (axes 1 & 2)', sub: 'ACP de scikit-learn ; chaque point est un film, coloré par cluster.', w: 2, h: 'tall',
         ctrls: [{ k: 'd', opts: [['2', '2D'], ['3', '3D (axes 1-2-3)']] }],
-        render(el, c, M) {
-          const p = profile(M); if (!p) { el.innerHTML = '<p class="sub">Pas assez de films ou de variables.</p>'; return ''; }
-          const three = c.d === '3';
+        render(el, c) {
+          const p = profile(), three = c.d === '3';
           const tr = p.names.map((n, k) => {
             const idx = p.base.map((_, i) => i).filter(i => p.km.labels[i] === k);
+            const col = n.startsWith('Bruit') ? '#6b5a5c' : CLUSTER_COLORS[k % CLUSTER_COLORS.length];
             return Object.assign({ type: three ? 'scatter3d' : 'scattergl', mode: 'markers', name: `${n} (${idx.length})`, x: idx.map(i => p.pca.scores[i][0]), y: idx.map(i => p.pca.scores[i][1]),
-              text: idx.map(i => hoverFilm(p.base[i])), hoverinfo: 'text', marker: { color: CLUSTER_COLORS[k], size: three ? 2.6 : 5.5, opacity: .75 } }, three ? { z: idx.map(i => p.pca.scores[i][2] || 0) } : {});
+              text: idx.map(i => hoverFilm(p.base[i])), hoverinfo: 'text', marker: { color: col, size: three ? 2.6 : 5.5, opacity: .75 } }, three ? { z: idx.map(i => p.pca.scores[i][2] || 0) } : {});
           });
           const ax = i => `Axe ${i + 1} (${pct(p.pca.explained[i], 1)})`;
-          plot(el, tr, three ? { scene: { bgcolor: 'rgba(0,0,0,0)', xaxis: { title: ax(0), gridcolor: '#232321', color: PAL.muted }, yaxis: { title: ax(1), gridcolor: '#232321', color: PAL.muted }, zaxis: { title: ax(2), gridcolor: '#232321', color: PAL.muted } }, margin: { l: 0, r: 0, t: 0, b: 0 } }
+          plot(el, tr, three ? { scene: { bgcolor: 'rgba(0,0,0,0)', xaxis: { title: ax(0), gridcolor: '#33191e', color: PAL.muted }, yaxis: { title: ax(1), gridcolor: '#33191e', color: PAL.muted }, zaxis: { title: ax(2), gridcolor: '#33191e', color: PAL.muted } }, margin: { l: 0, r: 0, t: 0, b: 0 } }
             : { xaxis: { title: { text: ax(0) }, zeroline: true }, yaxis: { title: { text: ax(1) }, zeroline: true } });
-          return `Les deux premiers axes résument <b class="ac">${pct(p.pca.explained[0] + p.pca.explained[1], 1)}</b> de l'information (inertie). Clusters nommés automatiquement d'après leurs centroïdes.`;
+          return prof.algo === 'dbscan'
+            ? `DBSCAN (eps = ${prof.eps}) trouve <b class="ac">${p.ncl}</b> cluster(s) et classe <b>${nf(p.noise)}</b> films comme du bruit. Les films forment un nuage continu, sans zones denses bien séparées : DBSCAN fusionne tout ou rejette les films isolés.`
+            : `Les deux premiers axes résument <b class="ac">${pct(p.pca.explained[0] + p.pca.explained[1], 1)}</b> de la variance. Clusters nommés automatiquement d'après leurs centroïdes.`;
         } },
-      { t: 'Méthode du coude & silhouette', sub: 'Inertie intra-cluster (barres) et silhouette moyenne (texte) selon k.',
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
-          plot(el, [{ type: 'bar', x: p.elbow.map(e => 'k=' + e.k), y: p.elbow.map(e => e.inertia), marker: { color: p.elbow.map(e => e.k === prof.k ? PAL.yellow : '#3a3a37') },
-            text: p.elbow.map(e => e.sil == null ? '' : 's=' + f2(e.sil)), textposition: 'outside', cliponaxis: false, textfont: { family: C.MONO, size: 9.5, color: PAL.ink2 }, hovertemplate: '%{x} : inertie %{y:.0f}<extra></extra>' }],
-            { yaxis: { title: { text: 'Inertie intra' } } });
-          const bs = p.elbow.filter(e => e.sil != null).sort((a, b) => b.sil - a.sil)[0];
-          return `Meilleure silhouette pour <b>k = ${bs.k}</b> (${f2(bs.sil)}). Le « coude » est le point où ajouter un cluster réduit peu l'inertie.`;
+      { t: 'Choix de k : coude et silhouette', sub: 'Inertie intra-cluster de K-means (barres) ; silhouette de K-means et de GMM (lignes).',
+        render(el) {
+          const p = profile(), e = p.elbow;
+          plot(el, [{ type: 'bar', x: e.map(r => r.k), y: e.map(r => r.inertia), name: 'Inertie (K-means)', marker: { color: e.map(r => r.k === prof.k ? PAL.yellow : '#553036') }, hovertemplate: 'k=%{x} : inertie %{y:.0f}<extra></extra>' },
+            { x: e.filter(r => r.sil != null).map(r => r.k), y: e.filter(r => r.sil != null).map(r => r.sil), name: 'Silhouette K-means', yaxis: 'y2', mode: 'lines+markers', line: { color: PAL.cyan, width: 2 } },
+            { x: e.filter(r => r.gsil != null).map(r => r.k), y: e.filter(r => r.gsil != null).map(r => r.gsil), name: 'Silhouette GMM', yaxis: 'y2', mode: 'lines+markers', line: { color: PAL.orange, width: 2, dash: 'dot' } }],
+            { xaxis: { title: { text: 'k' }, dtick: 1 }, yaxis: { title: { text: 'Inertie' } }, yaxis2: { overlaying: 'y', side: 'right', title: { text: 'Silhouette' }, range: [0, .5] }, legend: { orientation: 'h', y: 1.15 } });
+          const bs = e.filter(r => r.sil != null).sort((a, b) => b.sil - a.sil)[0];
+          return `Meilleure silhouette K-means pour <b>k = ${bs.k}</b> (${f2(bs.sil)}). GMM fait moins bien à k égal : ses clusters elliptiques se chevauchent davantage.`;
         } },
-      { t: 'Valeurs propres', sub: 'Part de variance expliquée par axe et cumul.',
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
-          const e = p.pca.explained; let cum = 0;
+      { t: 'DBSCAN : choix de eps', sub: `Distance de chaque film à son ${window.ANALYSES.clustering.dbscan.min_samples}e voisin, triée (heuristique du coude).`,
+        render(el) {
+          const DB = window.ANALYSES.clustering.dbscan, kd = DB.kdist;
+          plot(el, [{ x: kd.map((_, i) => i), y: kd, mode: 'lines', line: { color: PAL.yellow, width: 2 }, hovertemplate: 'distance %{y:.2f}<extra></extra>' }],
+            { xaxis: { title: { text: 'Films (triés)' }, showticklabels: false }, yaxis: { title: { text: 'Distance au k-ième voisin' } } });
+          const rows = Object.entries(DB.runs).map(([e, r]) => `eps ${e} : ${r.n_clusters} cluster(s), ${r.noise} bruit`).join(' · ');
+          return `Le coude se situe vers 0,6 à 0,8. ${rows}.`;
+        } },
+      { t: 'Valeurs propres', sub: 'Part de variance expliquée par axe et cumul (ACP scikit-learn).',
+        render(el) {
+          const p = profile(), e = p.pca.explained; let cum = 0;
           plot(el, [{ type: 'bar', x: e.map((_, i) => 'F' + (i + 1)), y: e, marker: { color: PAL.cyan }, name: 'Par axe', hovertemplate: '%{x} : %{y:.1%}<extra></extra>' },
             { x: e.map((_, i) => 'F' + (i + 1)), y: e.map(v => cum += v), mode: 'lines+markers', name: 'Cumul', line: { color: PAL.yellow, width: 2 }, hovertemplate: '%{x} : %{y:.1%}<extra>cumul</extra>' }],
             { yaxis: { tickformat: '.0%', range: [0, 1.05] } });
           const kaiser = p.pca.values.filter(v => v > 1).length;
-          return `Critère de Kaiser (valeur propre > 1) : <b>${kaiser} axe(s)</b> à retenir.`;
+          return `Critère de Kaiser (valeur propre > 1) : <b>${kaiser} axe(s)</b> à retenir. Le dernier axe vaut 0 % : la rentabilité est exactement recettes − budget en log, donc une variable redondante.`;
         } },
       { t: 'Cercle des corrélations', sub: 'Corrélation de chaque variable avec les axes 1 et 2.',
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
-          const L = p.pca.loadings, t = range(0, 100).map(i => i / 100 * 2 * Math.PI);
-          const tr = [{ x: t.map(Math.cos), y: t.map(Math.sin), mode: 'lines', line: { color: '#2c2c2a', width: 1 }, hoverinfo: 'skip' }];
-          p.V.forEach((v, j) => tr.push({ x: [0, L[0][j]], y: [0, L[1][j]], mode: 'lines+text', text: ['', v[1]], textposition: L[0][j] >= 0 ? 'middle right' : 'middle left', textfont: { size: 10.5, color: PAL.ink }, line: { color: PAL.yellow, width: 1.6 }, hovertemplate: `${v[1]} : (%{x:.2f}, %{y:.2f})<extra></extra>` }));
+        render(el) {
+          const p = profile(), L = p.pca.loadings, t = range(0, 100).map(i => i / 100 * 2 * Math.PI);
+          const tr = [{ x: t.map(Math.cos), y: t.map(Math.sin), mode: 'lines', line: { color: '#3d2026', width: 1 }, hoverinfo: 'skip' }];
+          p.V.forEach((v, j) => tr.push({ x: [0, L[0][j]], y: [0, L[1][j]], mode: 'lines+text', text: ['', v[1]], textposition: L[0][j] >= 0 ? 'middle right' : 'middle left', textfont: { size: 10.5, color: PAL.ink }, line: { color: PAL.yellow, width: 1.6 }, hoverinfo: 'skip' }));
           plot(el, tr, { showlegend: false, xaxis: { range: [-1.25, 1.25], zeroline: true, title: { text: 'Axe 1' } }, yaxis: { range: [-1.1, 1.1], zeroline: true, scaleanchor: 'x', title: { text: 'Axe 2' } } });
           const a1 = p.V.map((v, j) => [v[1], L[0][j]]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
           return `L'axe 1 est surtout porté par <b>${a1[0][0]}</b> et <b>${a1[1][0]}</b>. Deux flèches proches = variables corrélées ; opposées = anti-corrélées.`;
         } },
-      { t: 'Profil des clusters', sub: 'Centroïdes (en écarts-types par rapport à la moyenne).',
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
-          const Z = p.km.centroids;
-          plot(el, [{ type: 'heatmap', z: Z, x: p.V.map(v => v[1]), y: p.names, zmid: 0, zmin: -2, zmax: 2, colorscale: DIV, text: Z.map(r => r.map(v => f2(v, 1))), texttemplate: '%{text}', textfont: { family: C.MONO, size: 10, color: PAL.ink },
+      { t: 'Profil des clusters', sub: 'Centroïdes (en écarts-types par rapport à la moyenne), calculés par scikit-learn.',
+        render(el) {
+          const p = profile(), Z = p.km.centroids;
+          if (!Z.length) { el.innerHTML = '<p class="sub">Aucun cluster pour ce réglage.</p>'; return ''; }
+          plot(el, [{ type: 'heatmap', z: Z, x: p.V.map(v => v[1]), y: p.names.slice(0, Z.length), zmid: 0, zmin: -2, zmax: 2, colorscale: DIV, text: Z.map(r => r.map(v => f2(v, 1))), texttemplate: '%{text}', textfont: { family: C.MONO, size: 10, color: PAL.ink },
             hovertemplate: '%{y} · %{x} : %{z:.2f} σ<extra></extra>', showscale: false }], { yaxis: { autorange: 'reversed' }, margin: { l: 170, r: 10, t: 10, b: 80 } });
           return 'Orange = au-dessus de la moyenne, bleu = en dessous.';
         } },
       { t: 'Coordonnées parallèles', sub: 'Chaque ligne est un film ; faites glisser sur un axe pour filtrer.', w: 2,
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
-          const k = prof.k, cs = range(0, k - 1).map(i => [k === 1 ? 0 : i / (k - 1), CLUSTER_COLORS[i]]);
-          plot(el, [{ type: 'parcoords', line: { color: p.km.labels, colorscale: cs.flatMap((s, i) => [[i / k, s[1]], [(i + 1) / k, s[1]]]), cmin: -.5, cmax: k - .5 },
+        render(el) {
+          const p = profile(), k = p.k, col = i => p.names[i].startsWith('Bruit') ? '#6b5a5c' : CLUSTER_COLORS[i % CLUSTER_COLORS.length];
+          plot(el, [{ type: 'parcoords', line: { color: p.km.labels, colorscale: range(0, k - 1).flatMap(i => [[i / k, col(i)], [(i + 1) / k, col(i)]]), cmin: -.5, cmax: k - .5 },
             dimensions: p.V.map((v, j) => ({ label: v[1], values: p.X.map(r => r[j]) })), labelfont: { family: C.MONO, size: 10, color: PAL.ink2 }, tickfont: { family: C.MONO, size: 9, color: PAL.muted }, rangefont: { size: 9, color: PAL.dim } }],
             { margin: { l: 60, r: 60, t: 40, b: 20 } });
           return 'Couleur = cluster (même légende que la projection ACP).';
         } },
-      { t: 'Fiche des clusters', sub: 'Taille, valeurs médianes, genre dominant et exemples.', w: 2, html: true,
-        render(el, c, M) {
-          const p = profile(M); if (!p) return '';
+      { t: 'Fiche des clusters', sub: 'Taille, valeurs médianes, famille dominante et exemples (équivalent d\'un groupby pandas).', w: 2, html: true,
+        render(el) {
+          const p = profile();
           const rows = p.names.map((n, k) => {
             const a = p.base.filter((_, i) => p.km.labels[i] === k);
+            if (!a.length) return '';
             const fam = [...d3.rollup(a, v => v.length, m => m.fam)].sort((x, y) => y[1] - x[1])[0];
-            return `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${CLUSTER_COLORS[k]};margin-right:8px"></i>${esc(n)}</td><td class="num">${a.length}</td><td class="num">${money(med(a.map(budget)))}</td><td class="num">${money(med(a.map(revenue)))}</td><td class="num">×${f2(med(a.map(m => m.roi)), 1)}</td><td class="num">${f2(med(a.map(m => m.vote_average)), 1)}</td><td>${FAM[fam[0]].label}</td><td>${a.sort((x, y) => y.vote_count - x.vote_count).slice(0, 3).map(m => esc(m.title)).join(', ')}</td></tr>`;
+            const col = n.startsWith('Bruit') ? '#6b5a5c' : CLUSTER_COLORS[k % CLUSTER_COLORS.length];
+            return `<tr><td><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col};margin-right:8px"></i>${esc(n)}</td><td class="num">${a.length}</td><td class="num">${money(med(a.map(budget)))}</td><td class="num">${money(med(a.map(revenue)))}</td><td class="num">×${f2(med(a.map(m => m.roi)), 1)}</td><td class="num">${f2(med(a.map(m => m.vote_average)), 1)}</td><td>${esc(FAM[fam[0]] ? FAM[fam[0]].label : fam[0])}</td><td>${a.sort((x, y) => y.vote_count - x.vote_count).slice(0, 3).map(m => esc(m.title)).join(', ')}</td></tr>`;
           });
           el.innerHTML = `<div class="tblwrap"><table class="tbl"><tr><th>Cluster</th><th class="num">Films</th><th class="num">Budget méd.</th><th class="num">Recettes méd.</th><th class="num">Rentab.</th><th class="num">Note</th><th>Famille dominante</th><th>Exemples</th></tr>${rows.join('')}</table></div>`;
           return '';
@@ -840,10 +840,10 @@
             <div class="varpick">${RPRED.map(p => `<button class="chip ${reg.x.has(p[0]) ? 'on' : ''}" data-rx="${p[0]}">${p[1]}</button>`).join('')}</div>`;
           el.querySelector('[data-ry]').onchange = e => { reg.y = e.target.value; reg.sim = {}; rerenderAll(); };
           el.querySelectorAll('[data-rx]').forEach(b => b.onclick = () => { const k = b.dataset.rx; reg.x.has(k) ? reg.x.delete(k) : reg.x.add(k); if (!reg.x.size) reg.x.add(k); reg.sim = {}; rerenderAll(); });
-          el.querySelectorAll('select').forEach(s => s.style.cssText = 'background:#121211;border:1px solid #2c2c2a;color:#f1f1ed;padding:6px;font-family:var(--mono);font-size:11px');
+          el.querySelectorAll('select').forEach(s => s.style.cssText = 'background:#1b0c10;border:1px solid #3d2026;color:#f4ead5;padding:6px;font-family:var(--mono);font-size:11px');
           return '';
         } },
-      { t: 'Coefficients estimés', sub: 'Avec intervalle de confiance à 95 %. Jaune = significatif à 5 %.', h: 'tall',
+      { t: 'Coefficients estimés', sub: 'Avec intervalle de confiance à 95 %. Doré = significatif à 5 %.', h: 'tall',
         render(el, c, M) {
           const r = regression(M); if (!r) { el.innerHTML = '<p class="sub">Modèle non estimable (trop peu d\'observations ou colinéarité).</p>'; return ''; }
           const idx = r.names.map((_, i) => i).slice(1).sort((a, b) => r.beta[a] - r.beta[b]);
@@ -904,7 +904,7 @@
   D.push({
     key: 'explorer', name: 'Explorateur', title: 'Toute la base, film par film.',
     q: 'Rechercher, trier, comparer.',
-    intro: 'Tableau complet des films de la sélection (filtres globaux appliqués). Cliquez sur un film pour ouvrir sa fiche sur la carte, ou ajoutez-le au comparateur.',
+    intro: 'Tableau complet des films de la sélection (filtres globaux appliqués). Cliquez sur un film pour trouver son fauteuil dans la salle, ou ajoutez-le au comparateur.',
     kpis: M => [[nf(M.length), 'films dans la sélection', 1], [nf(M.filter(money$).length), 'avec données financières']],
     charts: [
       { t: 'Tableau des films', sub: 'Cliquez sur un en-tête pour trier · ⊕ pour comparer.', w: 2, html: true,
@@ -914,7 +914,7 @@
           rows = rows.sort((a, b) => { const x = a[ex.sort], y = b[ex.sort]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * ex.dir; });
           const per = 40, pages = Math.max(1, Math.ceil(rows.length / per)); ex.page = Math.min(ex.page, pages - 1);
           const cell = (m, k) => k === 'budget' || k === 'revenue' ? money(k === 'budget' ? budget(m) : revenue(m)) : k === 'roi' ? (m.roi ? f2(m.roi, 1) : '—') : k === 'vote_average' ? f2(m.vote_average, 1) : k === 'popularity' ? nf(m.popularity) : k === 'vote_count' ? nf(m.vote_count) : k === 'type' ? `<span style="color:${TYP[m.type].color}">${m.type}</span>` : esc(m[k]);
-          el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input data-exq placeholder="Filtrer par titre, réalisateur, franchise…" value="${esc(ex.q)}" style="flex:1;background:#121211;border:1px solid #2c2c2a;padding:8px 10px;color:#f1f1ed;font-size:13px"><span class="d-k">${nf(rows.length)} films</span></div>
+          el.innerHTML = `<div style="display:flex;gap:10px;align-items:center;margin-bottom:8px"><input data-exq placeholder="Filtrer par titre, réalisateur, franchise…" value="${esc(ex.q)}" style="flex:1;background:#1b0c10;border:1px solid #3d2026;padding:8px 10px;color:#f4ead5;font-size:13px"><span class="d-k">${nf(rows.length)} films</span></div>
             <div class="tblwrap" style="max-height:560px"><table class="tbl"><tr><th></th>${COLS.map(([k, l, n]) => `<th class="${n ? 'num' : ''}" data-sort="${k}">${l}${ex.sort === k ? (ex.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('')}</tr>
             ${rows.slice(ex.page * per, ex.page * per + per).map(m => `<tr class="click" data-film="${m.id}"><td><button data-cmp="${m.id}" title="Ajouter au comparateur" style="color:${ex.cmp.includes(m.id) ? 'var(--accent)' : 'var(--dim)'}">⊕</button></td>${COLS.map(([k, , n]) => `<td class="${n ? 'num' : ''}">${cell(m, k)}</td>`).join('')}</tr>`).join('')}</table></div>
             <div style="display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:8px"><button class="ghost" data-pg="-1">‹</button><span class="d-k">PAGE ${ex.page + 1} / ${pages}</span><button class="ghost" data-pg="1">›</button></div>`;
@@ -933,7 +933,7 @@
           const dist = ind.map(([, f]) => M.map(f).filter(fin));
           const cols = [PAL.yellow, PAL.cyan, PAL.orange, PAL.violet];
           plot(el, films.map((m, i) => { const r = ind.map(([, f], j) => fin(f(m)) ? S.percentile(dist[j], f(m)) : 0); return { type: 'scatterpolar', name: `${m.title} (${m.year})`, r: [...r, r[0]], theta: [...ind.map(x => x[0]), ind[0][0]], fill: 'toself', fillcolor: hexA(cols[i], .1), line: { color: cols[i], width: 2 }, hovertemplate: '%{theta} : percentile %{r:.0f}<extra>' + esc(m.title) + '</extra>' }; }),
-            { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#232321', tickfont: { size: 8, color: PAL.dim }, linecolor: '#232321' }, angularaxis: { gridcolor: '#232321', tickfont: { size: 11.5, color: PAL.ink2 }, linecolor: '#2c2c2a' } } });
+            { polar: { bgcolor: 'rgba(0,0,0,0)', radialaxis: { range: [0, 100], gridcolor: '#33191e', tickfont: { size: 8, color: PAL.dim }, linecolor: '#33191e' }, angularaxis: { gridcolor: '#33191e', tickfont: { size: 11.5, color: PAL.ink2 }, linecolor: '#3d2026' } } });
           return films.map((m, i) => `<span style="color:${cols[i]}">●</span> <b>${esc(m.title)}</b> : ${money(budget(m))} → ${money(revenue(m))}, note ${f2(m.vote_average, 1)}`).join('<br>');
         } },
     ]
@@ -988,11 +988,16 @@
           <li>Wikidata, Wikipédia, TweetAMovie : par identifiant IMDb (exact).</li>
           <li>Netflix : par titre normalisé ; si Netflix indique une date de mise en ligne éloignée de plus d'un an de l'année IMDb, le titre est considéré comme un homonyme (production Netflix).</li>
           <li>Budget : médiane des valeurs Wikidata en USD ; recettes : valeur maximale en USD (le plus souvent les recettes mondiales).</li></ul>
-          <h3>Méthodes</h3><ul>
-          <li>Corrélations de Pearson et de Spearman ; montants et compteurs passés en log10.</li>
-          <li>Test de Mann-Whitney avec taille d'effet (r rang-bisérial).</li>
-          <li>Régression linéaire multiple (MCO), intervalles à 95 %, diagnostic des résidus.</li>
-          <li>ACP normée (méthode de Jacobi) et K-means (k-means++), choix de k par la méthode du coude et la silhouette ; plus proches voisins pour les films similaires.</li></ul>
+          <h3>Méthodes (calculées en Python : <code>scripts/compute_analyses.py</code>)</h3><ul>
+          <li><b>Exploration</b> (pandas, scipy) : nettoyage, describe, loi normale simulée, Shapiro-Wilk, corrélations de Pearson et de Spearman.</li>
+          <li><b>Clustering</b> (scikit-learn) : StandardScaler, K-means, Gaussian Mixture, DBSCAN, silhouette, méthode du coude, ACP.</li>
+          <li><b>Réseau</b> (networkx) : densité, transitivité, distances, comparaison avec un graphe aléatoire, centralités, Louvain ; export GraphML pour Gephi.</li>
+          <li><b>Transformations</b> (scikit-learn, numpy) : ACP recodée et vérifiée, t-SNE, similarité cosinus → graphe.</li>
+          <li><b>Tests du réseau</b> (networkx) : comparaison à 20 graphes aléatoires et à 10 graphes à degrés conservés (z-scores) ; centralité × succès (Spearman) ; profil des communautés (Kruskal-Wallis).</li>
+          <li><b>Régression</b> (numpy) : modèle de référence par moindres carrés ordinaires, coefficients et p-values.</li>
+          <li><b>Tests de groupes</b> (scipy) : Mann-Whitney pour comparer deux groupes de films, car les variables ne sont pas normales.</li>
+          <li>Films similaires de la fiche : k plus proches voisins (scikit-learn NearestNeighbors).</li>
+          <li>Dans le navigateur, seules restent les statistiques légères qui suivent les filtres (corrélations des légendes, test de Mann-Whitney, régression du laboratoire).</li></ul>
           <h3>Limites</h3><ul>
           <li>Les recettes ne sont pas des bénéfices ; le budget de production exclut le marketing et la distribution.</li>
           <li>Wikidata est collaboratif : budgets et recettes peuvent manquer, être arrondis ou ne couvrir qu'un marché.</li>
@@ -1026,7 +1031,7 @@
       return `<select data-ctrl="${ct.k}" data-card="${i}">${opts.map(o => `<option value="${esc(o[0])}" ${o[0] === v ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
     }).join('');
     return `<article class="card ${ch.w === 2 ? 'w2' : ''}" id="card-${i}">
-      <div class="card-h"><div><div class="card-n">${d.num}.${String(i + 1).padStart(2, '0')}</div><h3>${ch.t}</h3>${ch.sub ? `<p class="sub">${ch.sub}</p>` : ''}</div><div class="ctrls">${ctrls}</div></div>
+      <div class="card-h"><div><div class="card-n">${d.num}.${String(i + 1).padStart(2, '0')}</div><h3>${ch.t}</h3>${ch.sub ? `<p class="sub">${ch.sub}</p>` : ''}${ch.read ? `<p class="read"><b>Comment lire :</b> ${ch.read}</p>` : ''}</div><div class="ctrls">${ctrls}</div></div>
       <div class="${ch.html ? 'htmlbox' : 'chart ' + (ch.h || '')}" id="chart-${i}"></div>
       <div class="insight" id="ins-${i}" hidden></div></article>`;
   }
@@ -1056,7 +1061,7 @@
     const M = state.M;
     body.innerHTML = `<div class="d-k">DOSSIER ${d.num} / ${String(D.length).padStart(2, '0')} · ${nf(M.length)} FILMS DANS LA SÉLECTION</div>
       <h1 class="d-title">${d.title}</h1><p class="d-q">${d.q}</p><p class="d-intro">${d.intro}</p>
-      ${kpisHTML(d, M)}${d.warn ? `<div class="warn">${d.warn}</div>` : ''}
+      ${kpisHTML(d, M)}${d.verdict ? `<div class="d-verdict"><div class="d-verdict-k">Verdict</div><p>${d.verdict}</p>${d.caution !== false ? `<p class="d-caution"><b>Corrélation ≠ causalité.</b> ${d.caution || 'Ces résultats décrivent des <i>associations</i> observées dans les données, pas des liens de cause à effet : un troisième facteur (budget marketing, studio, date de sortie…) peut expliquer les deux variables à la fois.'}</p>` : ''}</div>` : ''}${d.warn ? `<div class="warn">${d.warn}</div>` : ''}
       <div class="cards">${d.charts.map((ch, i) => cardHTML(d, ch, i)).join('')}</div>`;
     body.querySelectorAll('select[data-ctrl]').forEach(s => s.onchange = () => {
       ctrlVals[`${d.key}.${s.dataset.card}.${s.dataset.ctrl}`] = s.value; renderCard(d, +s.dataset.card, state.M);

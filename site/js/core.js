@@ -15,11 +15,11 @@
   const CPI_LAST = CPI_YEARS[CPI_YEARS.length - 1];
   const cpi = y => CPI_SRC[Math.min(CPI_LAST, Math.max(CPI_YEARS[0], y))];
 
-  // palette néon sur noir
+  // palette « salle de cinéma » : velours sombre, or, crème (les clés historiques sont conservées : yellow = or)
   const PAL = {
-    yellow: '#e8ff00', cyan: '#a7d8e0', orange: '#ff5c2b', violet: '#b48cff',
-    blue: '#4f9dff', red: '#e5322d', green: '#6fd38a', sand: '#e2e2da',
-    ink: '#f1f1ed', ink2: '#cfcfca', muted: '#8b8b86', dim: '#5c5c5a', line: '#1f1f1d', bg: '#080808', panel: '#0e0e0d'
+    yellow: '#e8b64c', cyan: '#5ec4b6', orange: '#ff8a3d', violet: '#b996ff',
+    blue: '#6aa8ff', red: '#ff5468', green: '#9ad36a', sand: '#efe3c8',
+    ink: '#f4ead5', ink2: '#d8cab3', muted: '#a48f88', dim: '#6d5755', line: '#2b1519', bg: '#120709', panel: '#1b0c10'
   };
 
   // familles de genres (8 groupes -> 8 couleurs fixes)
@@ -123,10 +123,10 @@
   const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
   // ---------- Plotly : thème commun ----------
-  const FONT = '"Hanken Grotesk", "Helvetica Neue", Arial, sans-serif';
-  const MONO = '"IBM Plex Mono", ui-monospace, Consolas, monospace';
+  const FONT = '"DM Sans", "Helvetica Neue", Arial, sans-serif';
+  const MONO = '"DM Mono", ui-monospace, Consolas, monospace';
   const axis = o => Object.assign({
-    gridcolor: '#1b1b19', linecolor: '#2c2c2a', zerolinecolor: '#2c2c2a', tickfont: { family: MONO, size: 10, color: PAL.muted },
+    gridcolor: '#2a1519', linecolor: '#3d2026', zerolinecolor: '#4a2a2e', tickfont: { family: MONO, size: 10, color: PAL.muted },
     title: { font: { family: MONO, size: 10, color: PAL.muted } }, automargin: true
   }, o || {});
   function layout(l) {
@@ -135,7 +135,7 @@
       paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)',
       font: { family: FONT, color: PAL.ink2, size: 12 },
       margin: { l: 50, r: 14, t: 10, b: 40 },
-      hoverlabel: { bgcolor: '#111110', bordercolor: '#3a3a37', font: { family: FONT, color: PAL.ink, size: 12 } },
+      hoverlabel: { bgcolor: '#1b0c10', bordercolor: '#8a6a3a', font: { family: FONT, color: PAL.ink, size: 12 } },
       legend: { orientation: 'h', x: 0, y: 1.1, font: { family: MONO, size: 10, color: PAL.ink2 }, bgcolor: 'rgba(0,0,0,0)' },
       colorway: [PAL.yellow, PAL.cyan, PAL.orange, PAL.violet, PAL.green, PAL.blue, PAL.red, PAL.sand],
       bargap: 0.25

@@ -1,0 +1,67 @@
+/* Ajustements des composants Dash pour qu'ils prennent l'apparence du site (site/css/style.css est chargé tel quel). */
+body { overflow: hidden; }
+.raw > div, .rawi > div { display: contents; }
+.rawi, .rawi p, .raw p { display: inline; margin: 0; }
+.raw { display: block; }
+.d-title .rawi, .d-q .rawi, .d-intro .rawi { display: inline; }
+.card .read { display: block; }
+.insight .rawi { display: inline; }
+.chart > .dash-graph, .chart .js-plotly-plot { height: 100%; }
+#present { position: fixed; inset: 0; z-index: 100; flex-direction: column; }
+#present #p-slide { flex: 1; min-height: 0; }
+.p-chart .dash-graph { height: 100%; }
+.p-strip, #p-strip { display: flex; gap: 4px; flex-wrap: wrap; }
+/* menus déroulants (équivalent des <select> du site) */
+.ctrl-dd { min-width: 170px; max-width: 240px; font-size: 12px; }
+.Select-control, .dash-dropdown .Select-control, .ctrl-dd .Select-control { background: var(--panel) !important; border: 1px solid var(--line2) !important; border-radius: 8px !important; min-height: 30px; }
+.ctrl-dd *, .search-dd * { color: var(--ink) !important; }
+.Select-menu-outer, .VirtualizedSelectOption { background: var(--panel) !important; border-color: var(--line2) !important; }
+.VirtualizedSelectFocusedOption { background: var(--panel2, #2a1218) !important; }
+.dash-dropdown, .dash-dropdown-content, [class*="dropdown-content"], [role="listbox"] { background: var(--panel); color: var(--ink); }
+[role="option"]:hover, [role="option"][aria-selected="true"] { background: rgba(232,182,76,.14); }
+.search { padding: 0 6px; }
+.search-dd { flex: 1; font-size: 13px; }
+.search-dd .Select-control, .search-dd [class*="control"] { background: transparent !important; border: 0 !important; box-shadow: none !important; }
+.duel-dd .Select-control { background: rgba(0,0,0,.3) !important; border: 1px solid var(--line2) !important; border-radius: 999px !important; }
+/* curseurs */
+.dslider { padding: 8px 4px 4px; }
+.dslider .rc-slider-track, .dslider [class*="track"] { background: var(--gold) !important; }
+.dslider .rc-slider-rail { background: var(--line2) !important; }
+.dslider .rc-slider-handle, .dslider [role="slider"] { border-color: var(--gold2) !important; background: var(--gold) !important; box-shadow: none !important; }
+.sliders label { flex-direction: column; gap: 4px; }
+/* cases à cocher */
+.chk-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.chk-list.toggles { flex-direction: row; }
+.chk-list label { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; color: var(--ink2); cursor: pointer; }
+.chk-list input { accent-color: var(--gold); }
+.ex-q { flex: 1; background: #1b0c10; border: 1px solid #3d2026; padding: 8px 10px; color: #f4ead5; font-size: 13px; }
+.dash-table-container .dash-spreadsheet-container td.dash-select-cell, .dash-table-container input[type=checkbox] { accent-color: var(--gold); }
+.dash-table-container a { color: var(--gold2); }
+.dash-table-container .dash-cell-value p { margin: 0; }
+.dash-table-container .previous-next-container, .dash-table-container .page-number { color: var(--ink2); }
+.dash-table-container .previous-next-container button { color: var(--ink2); background: transparent; }
+a.flink { color: inherit; border-bottom: 1px dotted rgba(232,182,76,.5); }
+a.flink:hover { color: var(--gold2); }
+#ticket .tk-x { color: var(--paper-ink); font-size: 15px; }
+#ticket .tk-sim a { display: block; color: inherit; }
+.studio-form .txt { background: #1b0c10; border: 1px solid #3d2026; padding: 8px 10px; color: var(--ink); border-radius: 8px; }
+.sim a, .effects a { color: inherit; }
+.attractions .attr-ic { display: grid; place-items: center; }
+.modebar { background: transparent !important; }
+#v-salle .modebar-container { top: 70px !important; }
+
+/* ---- Menus déroulants Dash 4 (la liste s'ouvre hors de la carte) : texte lisible partout ---- */
+.dash-dropdown, .dash-dropdown-trigger { background: #1b0c10 !important; border: 1px solid #3d2026 !important; border-radius: 8px !important; color: #f4ead5 !important; }
+.dash-dropdown-value, .dash-dropdown-value-item, .dash-dropdown-placeholder, .dash-dropdown-trigger-icon, .dash-dropdown-search-icon { color: #f4ead5 !important; }
+.dash-dropdown-placeholder { color: #a48f88 !important; }
+.dash-dropdown-content, .dash-dropdown-options, .dash-options-list, .dash-options-list-virtualized {
+  background: #1b0c10 !important; border: 1px solid #5a3a2a !important; border-radius: 10px !important; color: #f4ead5 !important;
+  box-shadow: 0 18px 40px rgba(0,0,0,.6) !important; }
+.dash-dropdown-option, .dash-options-list-option, .dash-options-list-option-text, .dash-options-list-option-wrapper {
+  color: #f4ead5 !important; background: transparent !important; font-size: 13px !important; }
+.dash-dropdown-option:hover, .dash-options-list-option:hover, .dash-dropdown-option[aria-selected="true"], .dash-options-list-option[aria-selected="true"],
+.dash-dropdown-option.selected, .dash-options-list-option.selected, .dash-options-list-option[data-highlighted], .dash-dropdown-option:focus {
+  background: rgba(232,182,76,.18) !important; color: #f5d78e !important; }
+.dash-dropdown-search, .dash-dropdown-search-container, .dash-dropdown-search input { background: #120709 !important; color: #f4ead5 !important; border-color: #3d2026 !important; }
+.dash-dropdown-action-button { color: #e8b64c !important; background: transparent !important; }
+.search .dash-dropdown, .search .dash-dropdown-trigger { background: transparent !important; border: 0 !important; }

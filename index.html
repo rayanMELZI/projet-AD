@@ -3,128 +3,174 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CINÉMA 360 · Le box-office cartographié</title>
+<title>CINÉMA 360 · Le succès des films à l'ère du numérique</title>
 <meta name="description" content="CINÉMA 360 — le succès des films à l'ère du numérique : box-office, genres, franchises, jeux vidéo, réseaux sociaux et streaming.">
+<link rel="icon" type="image/svg+xml" href="site/img/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="site/img/favicon-32.png">
+<link rel="apple-touch-icon" href="site/img/apple-touch-icon.png">
+<meta name="theme-color" content="#120709">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="site/css/style.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Limelight&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=DM+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="site/css/style.css?v=7">
 </head>
 <body>
-<div id="app">
 
-  <!-- ============ EN-TÊTE ============ -->
-  <header id="top">
-    <div class="brand">
-      <div class="logo">CINÉMA<b>·</b>360</div>
-      <div class="kicker" id="brand-sub">BASE DE DONNÉES / 2000–2025 · ANALYSE EN COURS</div>
+<!-- ============ BARRE DU HAUT ============ -->
+<header id="top">
+  <a class="logo" href="#/hall" title="Retour au hall">CINÉMA<b>·</b>360</a>
+  <nav id="nav">
+    <a data-nav="hall" href="#/hall">Le hall</a>
+    <a data-nav="salle" href="#/salle">La salle</a>
+    <div class="nav-prog">
+      <button data-nav="acte" id="prog-btn" aria-haspopup="true">Le programme <span class="caret">▾</span></button>
+      <div id="prog-menu" hidden></div>
     </div>
-    <div class="search">
-      <span class="slash">/</span>
-      <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="RECHERCHER UN FILM, RÉALISATEUR, ACTEUR, FRANCHISE…">
-      <div id="search-results" hidden></div>
-    </div>
-    <nav class="topnav">
-      <button class="on" data-nav="map">CARTE</button>
-      <button data-nav="index">INDEX</button>
-      <button data-nav="present">PRÉSENTATION</button>
-      <button data-nav="about">MÉTHODO</button>
-    </nav>
-  </header>
+    <a data-nav="studio" href="#/studio">Le studio</a>
+    <a data-nav="jeux" href="#/jeux">Les jeux</a>
+    <a class="nav-rapport" data-dashsite href="http://127.0.0.1:8051/" target="_blank" rel="noopener" title="Le site complet en version Dash (Python)">Version Dash ↗</a>
+    <a class="nav-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener" title="Le rapport d'analyse interactif (application Dash)">Le rapport ↗</a>
+  </nav>
+  <div class="search">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5"/><path d="M13 13l4.5 4.5"/></svg>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" placeholder="Un film, un réalisateur, une franchise…  /">
+    <div id="search-results" hidden></div>
+  </div>
+  <button id="filters-btn" class="btn-ghost">Filtres <span id="filter-badge"></span></button>
+  <button id="present-btn" class="btn-gold">▶ Projection</button>
+</header>
 
-  <!-- ============ COLONNE GAUCHE ============ -->
-  <aside id="left">
-    <div class="tabs">
-      <button class="tab on" data-tab="files">DOSSIERS</button>
-      <button class="tab" data-tab="filters">FILTRES <span id="filter-badge"></span></button>
-    </div>
+<main id="views">
 
-    <div class="tabpane" id="pane-files">
-      <ol id="files"></ol>
-      <p class="note">Chaque dossier isole une question de l'étude. Ouvrez-en un pour lire l'analyse complète, graphiques et tests à l'appui.</p>
-      <button class="arsenal" id="open-present">
-        <svg viewBox="0 0 48 24" aria-hidden="true"><rect x="2" y="5" width="30" height="14" rx="1.5"/><path d="M32 9l12-5v16l-12-5z"/><circle cx="9" cy="12" r="2.5"/><circle cx="19" cy="12" r="2.5"/></svg>
-        <span><b>PROJECTION</b> Mode présentation<br><small>diaporama de soutenance →</small></span>
-      </button>
-    </div>
-
-    <div class="tabpane" id="pane-filters" hidden>
-      <label class="fl">PÉRIODE <output id="year-out"></output></label>
-      <div class="dual">
-        <input type="range" id="y0"><input type="range" id="y1">
-      </div>
-      <label class="fl">TYPE DE FILM</label>
-      <div class="seg" id="f-type"></div>
-      <label class="fl">FAMILLES DE GENRES <small>(aucune = toutes)</small></label>
-      <div class="chips" id="f-fams"></div>
-      <label class="fl">VOTES MINIMUM <output id="votes-out"></output></label>
-      <input type="range" id="f-votes" min="0" max="5000" step="50" value="0">
-      <label class="fl">LANGUE ORIGINALE</label>
-      <div class="seg" id="f-lang"></div>
-      <label class="chk"><input type="checkbox" id="f-money"> Budget &amp; recettes connus uniquement</label>
-      <label class="chk"><input type="checkbox" id="f-infl"> Dollars constants 2025 (inflation US)</label>
-      <div class="row2">
-        <button class="ghost" id="f-reset">RÉINITIALISER</button>
-        <button class="ghost" id="f-export">EXPORT CSV ↓</button>
+  <!-- ============ LE HALL (accueil) ============ -->
+  <section class="view" id="v-hall" hidden>
+    <div class="marquee">
+      <div class="bulbs" aria-hidden="true"></div>
+      <div class="marquee-in">
+        <div class="marquee-k">Projet d'analyse de données · <span id="hall-years"></span></div>
+        <h1>CINÉMA 360</h1>
+        <p>Le succès des films à l'ère du numérique</p>
       </div>
     </div>
+    <div class="hall-kpis" id="hall-kpis"></div>
 
-    <div class="legend-box">
-      <div class="lh">COULEUR</div>
-      <div class="seg small" id="colorby"></div>
-      <div class="lh">MISE EN ÉVIDENCE</div>
+    <div class="hall-links">
+    <a class="hall-rapport" href="#/d/projet">
+      <span class="hr-k">Avant-propos</span>
+      <b>Le projet →</b>
+      <span class="hr-s">L'objectif, les 9 questions posées au départ et leurs réponses, et d'où viennent les données.</span>
+    </a>
+    <a class="hall-rapport" data-dash href="http://127.0.0.1:8050/" target="_blank" rel="noopener">
+      <span class="hr-k">Le rapport d'analyse · application Dash</span>
+      <b>Lire le rapport interactif →</b>
+      <span class="hr-s">La méthode et les résultats, TP par TP : exploration et tests, clustering, réseau des acteurs, transformations de données. Chaque section renvoie à la page correspondante du site.</span>
+    </a>
+    <a class="hall-rapport" data-dashsite href="http://127.0.0.1:8051/" target="_blank" rel="noopener">
+      <span class="hr-k">Le site complet · application Dash</span>
+      <b>Ouvrir la version Dash →</b>
+      <span class="hr-s">Tout ce site reproduit en Dash, page par page : le hall, la salle, les 16 dossiers, le studio, les jeux et la projection. Ici, tous les calculs sont faits en Python côté serveur.</span>
+    </a>
+    </div>
+
+    <div class="hall-grid">
+      <div class="letterboard">
+        <div class="lb-head">À l'affiche ce soir</div>
+        <ol id="hall-acts"></ol>
+        <div class="lb-foot">Les actes suivent la vie d'un film : on le conçoit, il sort, il vit en ligne, puis on tire le bilan.</div>
+      </div>
+      <div class="attractions" id="hall-attr"></div>
+    </div>
+
+    <div class="hall-rev">
+      <div class="sec-k">Recettes de la sélection, par genre</div>
+      <div class="stackbar" id="hall-stack"></div>
+      <ul class="flows" id="hall-flows"></ul>
+      <p class="small" id="hall-rev-note"></p>
+    </div>
+    <footer class="hall-foot" id="hall-foot"></footer>
+  </section>
+
+  <!-- ============ LA SALLE (carte) ============ -->
+  <section class="view" id="v-salle" hidden>
+    <canvas id="map" aria-label="Plan de salle : chaque fauteuil est un film"></canvas>
+    <div class="salle-head">
+      <div class="sec-k">Plan de salle</div>
+      <h2 id="salle-title">Chaque fauteuil est un film</h2>
+      <p id="salle-help"></p>
+    </div>
+    <div class="salle-legend">
+      <div class="sec-k">Couleur des fauteuils</div>
+      <div class="seg" id="colorby"></div>
       <ul id="legend"></ul>
-      <div class="shapes">
-        <span><i class="sh c"></i>original</span><span><i class="sh r"></i>franchise</span><span><i class="sh d"></i>jeu vidéo</span>
-        <span class="sz">taille = votes IMDb</span>
-      </div>
-    </div>
-  </aside>
-
-  <!-- ============ CARTE ============ -->
-  <main id="stage">
-    <canvas id="map" aria-label="Carte interactive des films"></canvas>
-    <div class="stage-info">
-      <div class="kicker" id="stage-k">CARTE · TOUS LES FILMS</div>
-      <div class="kicker">NOMS <button class="tog" id="names">OFF</button></div>
-      <div class="help" id="view-help"></div>
+      <p class="small">Fauteuil doré au dossier = franchise · losange = adaptation de jeu vidéo</p>
     </div>
     <div class="zoombar">
       <button id="zoom-in" title="Zoomer">+</button><button id="zoom-out" title="Dézoomer">−</button>
-      <button id="zoom-fit" title="Recentrer">◎</button><button id="zoom-shot" title="Exporter la carte en PNG">↓</button>
+      <button id="zoom-fit" title="Vue d'ensemble">◎</button><button id="zoom-shot" title="Exporter le plan en PNG">↓</button>
     </div>
-    <div id="readout"></div>
-    <div id="views"></div>
-  </main>
-
-  <!-- ============ COLONNE DROITE ============ -->
-  <aside id="right"></aside>
-
-  <!-- ============ DOSSIER (feuille qui glisse) ============ -->
-  <section id="dossier" hidden>
-    <div class="dossier-head">
-      <button class="back" id="dossier-close">← RETOUR À LA CARTE</button>
-      <div class="dossier-nav"><button id="dossier-prev">‹ PRÉC.</button><button id="dossier-next">SUIV. ›</button></div>
-    </div>
-    <div id="dossier-body"></div>
+    <div class="placements"><span class="sec-k">Placement</span><div id="placements"></div></div>
+    <aside id="ticket" hidden></aside>
   </section>
 
-  <!-- ============ PRÉSENTATION ============ -->
-  <section id="present" hidden>
-    <div class="p-top">
-      <div class="logo">CINÉMA<b>·</b>360</div>
-      <div class="kicker" id="p-count"></div>
-      <button class="ghost" id="p-close">QUITTER ✕</button>
+  <!-- ============ LES ACTES (dossiers) ============ -->
+  <section class="view" id="dossier" hidden>
+    <div class="curtain l" aria-hidden="true"></div><div class="curtain r" aria-hidden="true"></div>
+    <div class="acte-bar">
+      <div class="filmstrip" id="filmstrip"></div>
     </div>
-    <div id="p-slide"></div>
-    <div class="p-bottom">
-      <button class="ghost" id="p-prev">← PRÉCÉDENT</button>
-      <div id="p-dots"></div>
-      <button class="ghost" id="p-next">SUIVANT →</button>
+    <div class="acte-wrap">
+      <div class="acte-head" id="acte-head"></div>
+      <div id="dossier-body"></div>
+      <div class="acte-next" id="acte-next"></div>
     </div>
   </section>
-</div>
+
+  <!-- ============ LE STUDIO ============ -->
+  <section class="view" id="v-studio" hidden></section>
+
+  <!-- ============ LES JEUX ============ -->
+  <section class="view" id="v-jeux" hidden></section>
+</main>
+
+<!-- ============ FILTRES (billetterie) ============ -->
+<aside id="filters" hidden>
+  <div class="f-head"><div><div class="sec-k">La billetterie</div><h3>Choisir les films projetés</h3></div><button class="x" id="filters-close" aria-label="Fermer">✕</button></div>
+  <p class="small">Les filtres s'appliquent partout : la salle, les actes, le studio et les jeux.</p>
+  <label class="fl">Période <output id="year-out"></output></label>
+  <div class="dual"><input type="range" id="y0"><input type="range" id="y1"></div>
+  <label class="fl">Type de film</label>
+  <div class="seg" id="f-type"></div>
+  <label class="fl">Familles de genres <small>(aucune = toutes)</small></label>
+  <div class="chips" id="f-fams"></div>
+  <label class="fl">Votes IMDb minimum <output id="votes-out"></output></label>
+  <input type="range" id="f-votes" min="0" max="500000" step="5000" value="0">
+  <label class="fl">Langue originale</label>
+  <div class="seg" id="f-lang"></div>
+  <label class="chk"><input type="checkbox" id="f-money"> Budget et recettes connus uniquement</label>
+  <label class="chk"><input type="checkbox" id="f-infl"> Dollars constants 2025 (inflation US)</label>
+  <div class="f-count" id="f-count"></div>
+  <div class="row2">
+    <button class="btn-ghost" id="f-reset">Réinitialiser</button>
+    <button class="btn-ghost" id="f-export">Exporter en CSV ↓</button>
+  </div>
+</aside>
+
+<!-- ============ PROJECTION (présentation) ============ -->
+<section id="present" hidden>
+  <div class="p-top">
+    <div class="logo">CINÉMA<b>·</b>360</div>
+    <div class="p-count" id="p-count"></div>
+    <button class="btn-ghost" id="p-close">Quitter ✕</button>
+  </div>
+  <div id="p-slide"></div>
+  <div class="p-bottom">
+    <button class="btn-ghost" id="p-prev">← Précédent</button>
+    <div id="p-strip"></div>
+    <button class="btn-ghost" id="p-next">Suivant →</button>
+  </div>
+</section>
 
 <div id="tooltip" hidden></div>
+<div class="grain" aria-hidden="true"></div>
 
 <!-- affiche les erreurs au lieu d'une page vide -->
 <script>
@@ -144,11 +190,26 @@ window.addEventListener("error", function (e) {
 <script src="data/social.js?v=2"></script>
 <script src="data/netflix.js?v=2"></script>
 <script src="data/cpi.js?v=2"></script>
+<script src="data/analyses.js?v=4"></script>  <!-- analyses calculées en Python : scripts/compute_analyses.py -->
 <!-- application -->
-<script src="site/js/stats.js?v=2"></script>
-<script src="site/js/core.js?v=2"></script>
-<script src="site/js/map.js?v=2"></script>
-<script src="site/js/dossiers.js?v=2"></script>
-<script src="site/js/ui.js?v=2"></script>
+<script src="site/js/stats.js?v=4"></script>
+<script src="site/js/core.js?v=3"></script>
+<script src="site/js/salle.js?v=5"></script>
+<script src="site/js/dossiers.js?v=7"></script>
+<script src="site/js/methodes.js?v=5"></script>
+<script src="site/js/verdicts.js?v=4"></script>
+<script src="site/js/attractions.js?v=4"></script>
+<script src="site/js/ui.js?v=8"></script>
+<script>
+  // Adresse du rapport Dash. En local (fichier ouvert directement, ou serveur sur localhost) : le serveur Dash local.
+  // En ligne : /rapport/ sur le même domaine (voir la section « Déploiement » du README).
+  window.DASH_URL = window.DASH_URL || ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    ? "http://127.0.0.1:8050/" : "/rapport/");
+  document.querySelectorAll("[data-dash]").forEach(function (a) { a.href = window.DASH_URL; });
+  // Version Dash complète du site : serveur local 8051, ou /app/ en ligne.
+  window.DASH_SITE_URL = window.DASH_SITE_URL || ((location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/.test(location.hostname))
+    ? "http://127.0.0.1:8051/" : "/app/");
+  document.querySelectorAll("[data-dashsite]").forEach(function (a) { a.href = window.DASH_SITE_URL; });
+</script>
 </body>
 </html>
