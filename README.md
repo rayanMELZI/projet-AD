@@ -388,6 +388,6 @@ Si le rapport est servi ailleurs (sous-domaine, autre port), il suffit de défin
 ## Branches
 
 - **`main` : la branche principale, avec la version rendue.** Elle contient tout : le site, les calculs Python, le rapport Dash, la version Dash du site, le rapport LaTeX et ce README (fusion de la *pull request* n° 1).
-- `refonte-salle` et `analyses-python` : les branches de travail, désormais fusionnées dans `main`. Elles sont gardées pour l'historique.
+- `refonte-salle` et `analyses-python` : les branches de travail, fusionnées dans main (pull request n° 1) puis supprimées. main est désormais la seule branche.
 
 Pour récupérer la dernière version : `git checkout main && git pull`.
